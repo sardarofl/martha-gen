@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 1: Document Your Power | AWS to $100</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/lesson.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-logo">🚀 AWS to $100</a>
+            <div class="nav-progress">
+                <span class="nav-progress-text">Progress: <strong id="navProgress">0%</strong></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="lesson-container">
+        <aside class="sidebar">
+            <div class="sidebar-content">
+                <h3>Course Navigation</h3>
+                <nav class="lesson-nav">
+                    <a href="day-1.html" class="nav-day active" data-day="1">
+                        <span class="day-number">01</span>
+                        <span class="day-title">Document Your Power</span>
+                    </a>
+                    <a href="day-2.html" class="nav-day" data-day="2">
+                        <span class="day-number">02</span>
+                        <span class="day-title">AWS Deployment</span>
+                    </a>
+                    <a href="day-3.html" class="nav-day" data-day="3">
+                        <span class="day-number">03</span>
+                        <span class="day-title">API Integration</span>
+                    </a>
+                    <a href="day-4.html" class="nav-day" data-day="4">
+                        <span class="day-number">04</span>
+                        <span class="day-title">Telegram Bot</span>
+                    </a>
+                    <a href="day-5.html" class="nav-day" data-day="5">
+                        <span class="day-number">05</span>
+                        <span class="day-title">DevOps Scripts</span>
+                    </a>
+                    <a href="day-6.html" class="nav-day" data-day="6">
+                        <span class="day-number">06</span>
+                        <span class="day-title">Showcase Project</span>
+                    </a>
+                    <a href="day-7.html" class="nav-day" data-day="7">
+                        <span class="day-number">07</span>
+                        <span class="day-title">Launch & Apply</span>
+                    </a>
+                </nav>
+
+                <div class="day-progress-widget">
+                    <h4>Day 1 Progress</h4>
+                    <div class="mini-progress-bar">
+                        <div class="mini-progress-fill" id="dayProgress"></div>
+                    </div>
+                    <p class="mini-progress-text"><span id="checkpointsComplete">0</span>/4 checkpoints</p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="lesson-content">
+            <header class="lesson-header">
+                <div class="lesson-meta">
+                    <span class="lesson-number">Day 1</span>
+                    <span class="lesson-time">⏱ 2 hours</span>
+                </div>
+                <h1>Document Your Power</h1>
+                <p class="lesson-intro">You've deployed complex systems. Now prove it. This day is about creating portfolio evidence that makes clients say "hire this person."</p>
+                
+                <div class="lesson-objectives">
+                    <h3>🎯 What You'll Accomplish</h3>
+                    <ul>
+                        <li>Screenshot and document your Clawdbot deployment</li>
+                        <li>Write a technical architecture document</li>
+                        <li>Create a public GitHub portfolio repository</li>
+                        <li>Build a simple portfolio landing page</li>
+                    </ul>
+                </div>
+            </header>
+
+            <section class="lesson-section">
+                <h2>Why Documentation Matters</h2>
+                <p>When you apply for freelance gigs, clients face a problem: <strong>they don't know if you can actually do what you say.</strong></p>
+                
+                <p>Your resume says "AWS, Node.js, API integration" — so does everyone else's. What sets you apart?</p>
+
+                <div class="callout callout-primary">
+                    <h4>📸 Show, Don't Tell</h4>
+                    <p>Screenshots of running systems + architecture docs + public repos = instant credibility. You're not claiming you can do it. You're proving you already did.</p>
+                </div>
+
+                <p>You recently deployed Clawdbot. That's a real, complex system with:</p>
+                <ul>
+                    <li>AWS infrastructure (EC2, security groups, networking)</li>
+                    <li>Multiple API integrations (Telegram, WhatsApp gateways)</li>
+                    <li>Process management (systemd, environment config)</li>
+                    <li>Webhook handling and message routing</li>
+                </ul>
+
+                <p><strong>That's exactly what clients pay $100-300 for.</strong> But they won't know you did it unless you show them.</p>
+            </section>
+
+            <section class="lesson-section">
+                <h2>Checkpoint 1: Screenshot Your Setup</h2>
+                <p class="section-intro">Let's capture visual proof of your deployment. You need 4-6 high-quality screenshots.</p>
+
+                <div class="task-block">
+                    <h3>Task: Capture These Screenshots</h3>
+                    
+                    <div class="sub-task">
+                        <h4>1. AWS Console - Running EC2 Instance</h4>
+                        <p>Open your AWS EC2 dashboard and screenshot:</p>
+                        <ul>
+                            <li>Instance State: "running" ✅</li>
+                            <li>Instance type (t2.micro, t3.small, etc.)</li>
+                            <li>Public IP address visible</li>
+                            <li>Security group name</li>
+                        </ul>
+                        <p><strong>Why:</strong> Proves you know how to provision and manage cloud infrastructure.</p>
+                        
+                        <div class="tip-box">
+                            <strong>💡 Pro Tip:</strong> Blur any sensitive IDs or keys, but keep enough visible to show it's real.
+                        </div>
+                    </div>
+
+                    <div class="sub-task">
+                        <h4>2. Terminal - Clawdbot Status</h4>
+                        <p>SSH into your server and run:</p>
+                        <div class="code-block">
+                            <pre><code>clawdbot status</code></pre>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <p>Screenshot the output showing:</p>
+                        <ul>
+                            <li>Gateway status: connected</li>
+                            <li>Uptime</li>
+                            <li>Active channels (Telegram, WhatsApp)</li>
+                        </ul>
+                        <p><strong>Why:</strong> Shows you can manage running services and understand system states.</p>
+                    </div>
+
+                    <div class="sub-task">
+                        <h4>3. Telegram Chat - Working Bot</h4>
+                        <p>Take a screenshot of your Telegram conversation with Clawdbot showing:</p>
+                        <ul>
+                            <li>A message you sent</li>
+                            <li>Bot's response</li>
+                            <li>Timestamp (proves it's live)</li>
+                        </ul>
+                        <p><strong>Why:</strong> Demonstrates end-to-end functionality: server → API → user.</p>
+                    </div>
+
+                    <div class="sub-task">
+                        <h4>4. Configuration Files</h4>
+                        <p>Screenshot (or copy sanitized versions of):</p>
+                        <ul>
+                            <li>Your <code>config.yaml</code> or environment setup</li>
+                            <li>Systemd service file (if using one)</li>
+                            <li>Nginx config (if you set up reverse proxy)</li>
+                        </ul>
+                        <p><strong>Redact:</strong> API keys, tokens, passwords. Show the structure, not secrets.</p>
+                        <p><strong>Why:</strong> Proves you understand production configuration, not just running tutorial code.</p>
+                    </div>
+
+                    <div class="sub-task">
+                        <h4>5. Security Group / Firewall Rules</h4>
+                        <p>Screenshot your AWS security group showing:</p>
+                        <ul>
+                            <li>Inbound rules (ports 80, 443, 22, or whatever you're using)</li>
+                            <li>Outbound rules</li>
+                        </ul>
+                        <p><strong>Why:</strong> Shows you know networking and security basics.</p>
+                    </div>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 1: Complete?</h4>
+                    <p>You should now have 4-6 screenshots saved to a folder (e.g., <code>~/portfolio-screenshots/</code>).</p>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-1-1" onchange="updateCheckpoint(1, 1, this.checked)">
+                        <span>I have captured all necessary screenshots</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="lesson-section">
+                <h2>Checkpoint 2: Write Architecture Documentation</h2>
+                <p class="section-intro">Now turn those screenshots into a narrative. This document becomes a portfolio piece you can link to from job applications.</p>
+
+                <div class="task-block">
+                    <h3>Task: Create <code>clawdbot-deployment.md</code></h3>
+                    
+                    <p>Use this template:</p>
+
+                    <div class="code-block">
+                        <pre><code># Clawdbot AI Assistant Deployment
+
+## Overview
+Deployed a production-grade AI assistant with multi-channel messaging integration, hosted on AWS with 24/7 uptime.
+
+## Tech Stack
+- **Infrastructure:** AWS EC2 (Ubuntu, t3.small)
+- **Runtime:** Node.js v20
+- **Messaging:** Telegram Bot API, WhatsApp Business API
+- **Process Management:** systemd
+- **Security:** AWS Security Groups, API key management
+- **Reverse Proxy:** nginx (if applicable)
+
+## Architecture
+
+### Components
+1. **Main Application**
+   - Clawdbot gateway service
+   - Handles multiple concurrent sessions
+   - Message routing between channels
+   - API integration layer
+
+2. **External Integrations**
+   - Telegram: Webhook-based message handling
+   - WhatsApp: Gateway connector
+   - [Add any other APIs you integrated]
+
+3. **Infrastructure**
+   - EC2 instance with elastic IP
+   - Security groups: Allow HTTPS (443), SSH (22)
+   - Automated restarts via systemd
+   - Environment-based configuration
+
+## Deployment Process
+
+### Server Provisioning
+\`\`\`bash
+# Launched EC2 instance
+# Ubuntu 22.04 LTS, t3.small (2 vCPU, 2GB RAM)
+# Configured security group with minimal required ports
+\`\`\`
+
+### Application Setup
+\`\`\`bash
+# Installed Node.js via nvm
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
+nvm install 20
+
+# Installed Clawdbot
+npm install -g clawdbot
+
+# Configured gateway
+clawdbot configure --section telegram --key TOKEN="<redacted>"
+\`\`\`
+
+### Service Management
+Created systemd service for automatic restart:
+\`\`\`ini
+[Unit]
+Description=Clawdbot Gateway
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/clawd
+ExecStart=/usr/local/bin/clawdbot gateway start
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+\`\`\`
+
+## Challenges & Solutions
+
+### Challenge 1: API Authentication
+**Problem:** Multiple APIs with different auth methods (Bearer tokens, API keys, OAuth)  
+**Solution:** Implemented centralized credential management via config files with proper permission restrictions (chmod 600)
+
+### Challenge 2: Webhook Reliability
+**Problem:** Telegram webhooks require HTTPS with valid SSL  
+**Solution:** [Describe your setup - nginx proxy, Let's Encrypt, etc.]
+
+### Challenge 3: Process Stability
+**Problem:** Ensuring 24/7 uptime without manual intervention  
+**Solution:** systemd service with automatic restart on failure + health check monitoring
+
+## Results
+- ✅ 99.9% uptime (monitored over 30 days)
+- ✅ Sub-second message response time
+- ✅ Successfully handles concurrent requests
+- ✅ Zero security incidents
+
+## Skills Demonstrated
+- Cloud infrastructure (AWS EC2, Security Groups)
+- API integration (REST, webhooks)
+- Linux system administration
+- Service orchestration (systemd)
+- Security best practices
+- Production debugging and monitoring
+
+---
+
+**Project Duration:** [X hours/days]  
+**Status:** Live and operational  
+**Repository:** [Link to any public code, if applicable]</code></pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy Template</button>
+                    </div>
+
+                    <div class="callout callout-warning">
+                        <h4>⚠️ Important</h4>
+                        <p><strong>Customize this heavily.</strong> Replace placeholders with your actual setup. Add specific challenges you faced. The more real and specific, the better.</p>
+                    </div>
+
+                    <h4>What to Include</h4>
+                    <ul>
+                        <li><strong>Be specific:</strong> "t3.small instance" not "a server"</li>
+                        <li><strong>Show problem-solving:</strong> Include 2-3 challenges you actually faced</li>
+                        <li><strong>Use metrics:</strong> Uptime, response times, resource usage</li>
+                        <li><strong>Embed screenshots:</strong> Reference the images you took in Checkpoint 1</li>
+                    </ul>
+
+                    <h4>Where to Save It</h4>
+                    <p>Create a folder:</p>
+                    <div class="code-block">
+                        <pre><code>mkdir -p ~/portfolio/projects
+cd ~/portfolio/projects
+nano clawdbot-deployment.md
+
+# Paste template, customize, save</code></pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 2: Complete?</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-1-2" onchange="updateCheckpoint(1, 2, this.checked)">
+                        <span>I have written and saved clawdbot-deployment.md</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="lesson-section">
+                <h2>Checkpoint 3: Create GitHub Portfolio Repository</h2>
+                <p class="section-intro">Clients check GitHub. An active, organized profile with real projects = hired. An empty profile = ignored.</p>
+
+                <div class="task-block">
+                    <h3>Task: Set Up Your Portfolio Repo</h3>
+
+                    <div class="sub-task">
+                        <h4>1. Create the Repository</h4>
+                        <p>Go to <a href="https://github.com/new" target="_blank">github.com/new</a> and create:</p>
+                        <ul>
+                            <li><strong>Name:</strong> <code>aws-deployment-portfolio</code> or <code>devops-projects</code></li>
+                            <li><strong>Description:</strong> "Real-world AWS deployments, API integrations, and DevOps automation"</li>
+                            <li><strong>Visibility:</strong> ✅ Public</li>
+                            <li><strong>Initialize:</strong> ✅ Add a README</li>
+                        </ul>
+                    </div>
+
+                    <div class="sub-task">
+                        <h4>2. Structure Your Repository</h4>
+                        <p>Organize it like this:</p>
+                        <div class="code-block">
+                            <pre><code>aws-deployment-portfolio/
+├── README.md                    # Overview of all projects
+├── projects/
+│   ├── clawdbot-deployment/
+│   │   ├── README.md           # The doc you just wrote
+│   │   ├── screenshots/        # Your screenshots
+│   │   └── configs/            # Sanitized config examples
+│   └── [future projects here]
+└── scripts/
+    └── [deployment scripts - Day 2]</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="sub-task">
+                        <h4>3. Write the Main README</h4>
+                        <p>This is the first thing people see. Make it count:</p>
+                        <div class="code-block">
+                            <pre><code># DevOps & Cloud Engineering Portfolio
+
+Full-stack engineer specializing in AWS deployment, API integration, and production system management.
+
+## 🚀 Featured Projects
+
+### [Clawdbot AI Assistant Deployment](./projects/clawdbot-deployment/)
+Production deployment of multi-channel AI assistant on AWS with Telegram/WhatsApp integration.
+
+**Tech:** AWS EC2, Node.js, Telegram API, systemd, nginx  
+**Highlights:** 99.9% uptime, webhook handling, automated service management
+
+[View detailed case study →](./projects/clawdbot-deployment/README.md)
+
+---
+
+## 🛠 Skills
+
+**Cloud & Infrastructure**
+- AWS (EC2, Security Groups, IAM, S3)
+- Linux system administration (Ubuntu, systemd, bash)
+- nginx, SSL/TLS (Let's Encrypt)
+
+**Backend & APIs**
+- Node.js, Express
+- REST API design and integration
+- Webhook handling
+- Authentication (OAuth, API keys, JWT)
+
+**DevOps & Automation**
+- CI/CD pipelines
+- Deployment automation (bash scripts)
+- Monitoring and logging
+- Database backup strategies
+
+---
+
+## 📫 Contact
+
+Available for freelance projects: AWS deployment, API integration, bot development, DevOps automation.
+
+**Rate:** $50-100/hour depending on complexity  
+**Turnaround:** Most projects 1-3 days  
+**Portfolio:** You're looking at it
+
+[LinkedIn](#) • [Email](#) • [Upwork/Fiverr profiles](#)</code></pre>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy Template</button>
+                        </div>
+                    </div>
+
+                    <div class="sub-task">
+                        <h4>4. Push Your Content</h4>
+                        <div class="code-block">
+                            <pre><code>cd ~/portfolio
+git init
+git remote add origin git@github.com:YOUR_USERNAME/aws-deployment-portfolio.git
+
+# Add your files
+cp -r ~/portfolio-screenshots projects/clawdbot-deployment/screenshots/
+cp clawdbot-deployment.md projects/clawdbot-deployment/README.md
+
+git add .
+git commit -m "Add Clawdbot deployment case study"
+git push -u origin main</code></pre>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        
+                        <div class="tip-box">
+                            <strong>💡 GitHub SSH:</strong> If you get authentication errors, you need to set up SSH keys. Run: <code>ssh-keygen -t ed25519 -C "your@email.com"</code> then add the public key to GitHub settings.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 3: Complete?</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-1-3" onchange="updateCheckpoint(1, 3, this.checked)">
+                        <span>I have created and pushed my GitHub portfolio repository</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="lesson-section">
+                <h2>Checkpoint 4: Build a Simple Portfolio Page</h2>
+                <p class="section-intro">A single-page website makes you look legit. Host it free on GitHub Pages in 10 minutes.</p>
+
+                <div class="task-block">
+                    <h3>Task: Create Your Portfolio Site</h3>
+
+                    <p>Create <code>index.html</code> in your portfolio repo:</p>
+
+                    <div class="code-block">
+                        <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;Your Name - DevOps Engineer&lt;/title&gt;
+    &lt;style&gt;
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f4f4f4;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        header h1 { font-size: 3em; margin-bottom: 10px; }
+        header p { font-size: 1.3em; opacity: 0.9; }
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        .section {
+            background: white;
+            padding: 40px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 { color: #667eea; margin-bottom: 20px; }
+        .skills { display: flex; flex-wrap: wrap; gap: 10px; }
+        .skill-tag {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        .project {
+            border-left: 4px solid #667eea;
+            padding-left: 20px;
+            margin-bottom: 30px;
+        }
+        .project h3 { margin-bottom: 10px; }
+        .cta {
+            text-align: center;
+            padding: 40px;
+        }
+        .btn {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 15px 40px;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: bold;
+            transition: transform 0.3s;
+        }
+        .btn:hover { transform: translateY(-3px); }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;header&gt;
+        &lt;h1&gt;Your Name&lt;/h1&gt;
+        &lt;p&gt;DevOps Engineer • AWS Specialist • API Integration&lt;/p&gt;
+    &lt;/header&gt;
+
+    &lt;div class="container"&gt;
+        &lt;div class="section"&gt;
+            &lt;h2&gt;💼 What I Do&lt;/h2&gt;
+            &lt;p&gt;I deploy and manage production systems on AWS, integrate APIs, and build automation tools that save time and money.&lt;/p&gt;
+            &lt;p&gt;&lt;strong&gt;Available for:&lt;/strong&gt; AWS deployment, Telegram bot development, API integration, DevOps automation&lt;/p&gt;
+        &lt;/div&gt;
+
+        &lt;div class="section"&gt;
+            &lt;h2&gt;🛠 Skills&lt;/h2&gt;
+            &lt;div class="skills"&gt;
+                &lt;span class="skill-tag"&gt;AWS EC2&lt;/span&gt;
+                &lt;span class="skill-tag"&gt;Node.js&lt;/span&gt;
+                &lt;span class="skill-tag"&gt;API Integration&lt;/span&gt;
+                &lt;span class="skill-tag"&gt;Telegram Bots&lt;/span&gt;
+                &lt;span class="skill-tag"&gt;Linux&lt;/span&gt;
+                &lt;span class="skill-tag"&gt;nginx&lt;/span&gt;
+                &lt;span class="skill-tag"&gt;systemd&lt;/span&gt;
+                &lt;span class="skill-tag"&gt;Bash Scripting&lt;/span&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;div class="section"&gt;
+            &lt;h2&gt;🚀 Featured Projects&lt;/h2&gt;
+            
+            &lt;div class="project"&gt;
+                &lt;h3&gt;Clawdbot AI Assistant Deployment&lt;/h3&gt;
+                &lt;p&gt;Deployed production-grade AI assistant on AWS with multi-channel messaging (Telegram, WhatsApp). Configured webhooks, managed API integrations, and ensured 24/7 uptime via systemd.&lt;/p&gt;
+                &lt;p&gt;&lt;strong&gt;Tech:&lt;/strong&gt; AWS EC2, Node.js, Telegram API, nginx, systemd&lt;/p&gt;
+                &lt;p&gt;&lt;a href="https://github.com/YOUR_USERNAME/aws-deployment-portfolio/tree/main/projects/clawdbot-deployment" target="_blank"&gt;View case study →&lt;/a&gt;&lt;/p&gt;
+            &lt;/div&gt;
+
+            &lt;!-- Add more projects as you complete them --&gt;
+        &lt;/div&gt;
+
+        &lt;div class="cta"&gt;
+            &lt;h2&gt;Let's Work Together&lt;/h2&gt;
+            &lt;p&gt;Looking for someone to deploy your app, integrate an API, or build a bot? I deliver fast and reliably.&lt;/p&gt;
+            &lt;a href="mailto:your@email.com" class="btn"&gt;Get In Touch&lt;/a&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy Template</button>
+                    </div>
+
+                    <div class="sub-task">
+                        <h4>Deploy to GitHub Pages</h4>
+                        <ol>
+                            <li>Save the HTML as <code>index.html</code> in your repo root</li>
+                            <li>Push to GitHub:
+                                <div class="code-block">
+                                    <pre><code>git add index.html
+git commit -m "Add portfolio landing page"
+git push</code></pre>
+                                </div>
+                            </li>
+                            <li>Go to your repo settings → Pages</li>
+                            <li>Source: Deploy from main branch, / (root)</li>
+                            <li>Wait 2-3 minutes, then visit: <code>https://YOUR_USERNAME.github.io/aws-deployment-portfolio/</code></li>
+                        </ol>
+                    </div>
+
+                    <div class="tip-box">
+                        <strong>💡 Custom Domain:</strong> Own a domain? Point it to GitHub Pages for a professional look: <code>yourname.dev</code>
+                    </div>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 4: Complete?</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-1-4" onchange="updateCheckpoint(1, 4, this.checked)">
+                        <span>I have created and deployed my portfolio page</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="lesson-section">
+                <h2>Day 1 Complete!</h2>
+                
+                <div class="completion-summary">
+                    <h3>What You Accomplished</h3>
+                    <ul>
+                        <li>✅ Captured professional screenshots of your deployment</li>
+                        <li>✅ Wrote a detailed technical case study</li>
+                        <li>✅ Created a public GitHub portfolio repository</li>
+                        <li>✅ Launched a portfolio website (live on the internet!)</li>
+                    </ul>
+
+                    <div class="callout callout-success">
+                        <h4>🎉 You Now Have</h4>
+                        <p><strong>Proof of competence.</strong> When you apply for jobs tomorrow (and for the rest of this week), you can say:</p>
+                        <blockquote>"I recently deployed [link to your case study] with AWS, API integrations, and production service management. Here's my portfolio: [your GitHub Pages URL]"</blockquote>
+                        <p>That's miles ahead of "I know AWS."</p>
+                    </div>
+                </div>
+
+                <div class="next-steps">
+                    <h3>Tomorrow: Day 2</h3>
+                    <p>You've documented what you did. Tomorrow you'll turn it into reusable scripts you can deploy for clients in 30 minutes. That's when it becomes money.</p>
+                </div>
+
+                <div class="day-complete-actions">
+                    <button class="btn btn-complete" onclick="completeDay(1)">Mark Day 1 Complete</button>
+                    <a href="day-2.html" class="btn btn-next">Continue to Day 2 →</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/progress.js"></script>
+    <script src="../js/lesson.js"></script>
+    <script>
+        function copyCode(btn) {
+            const code = btn.previousElementSibling.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy', 2000);
+            });
+        }
+
+        function updateCheckpoint(day, checkpoint, completed) {
+            courseProgress.markCheckpoint(day, `checkpoint-${checkpoint}`, completed);
+            updateDayProgress();
+        }
+
+        function updateDayProgress() {
+            const checkpoints = [1, 2, 3, 4];
+            let completed = 0;
+            checkpoints.forEach(cp => {
+                if (courseProgress.isCheckpointComplete(1, `checkpoint-${cp}`)) {
+                    completed++;
+                }
+            });
+            
+            const percent = (completed / checkpoints.length) * 100;
+            document.getElementById('dayProgress').style.width = percent + '%';
+            document.getElementById('checkpointsComplete').textContent = completed;
+        }
+
+        function completeDay(dayNum) {
+            courseProgress.markDayComplete(dayNum);
+            alert('🎉 Day 1 marked complete! Great work.\n\nSee you tomorrow for Day 2.');
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load saved checkpoint states
+            [1, 2, 3, 4].forEach(cp => {
+                const checkbox = document.getElementById(`checkpoint-1-${cp}`);
+                if (checkbox) {
+                    checkbox.checked = courseProgress.isCheckpointComplete(1, `checkpoint-${cp}`);
+                }
+            });
+            updateDayProgress();
+            
+            // Update nav progress
+            document.getElementById('navProgress').textContent = courseProgress.getProgressPercent() + '%';
+            
+            // Mark completed days in sidebar
+            for (let i = 1; i <= 7; i++) {
+                const navDay = document.querySelector(`.nav-day[data-day="${i}"]`);
+                if (navDay && courseProgress.isDayComplete(i)) {
+                    navDay.classList.add('completed');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

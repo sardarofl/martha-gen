@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 3: Network Video Recorders | Professional CCTV Course</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/lesson.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-logo">🎥 Professional CCTV Systems</a>
+            <div class="nav-progress">
+                <span class="nav-progress-text">Progress: <strong id="navProgress">0%</strong></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="lesson-container">
+        <aside class="sidebar">
+            <div class="sidebar-content">
+                <h3>Course Navigation</h3>
+                <nav class="lesson-nav">
+                    <a href="section-1.html" class="nav-day" data-day="1">
+                        <span class="day-number">01</span>
+                        <span class="day-title">CCTV Fundamentals</span>
+                    </a>
+                    <a href="section-2.html" class="nav-day" data-day="2">
+                        <span class="day-number">02</span>
+                        <span class="day-title">IP Camera Tech</span>
+                    </a>
+                    <a href="section-3.html" class="nav-day active" data-day="3">
+                        <span class="day-number">03</span>
+                        <span class="day-title">NVRs & Storage</span>
+                    </a>
+                    <a href="#" class="nav-day" data-day="4">
+                        <span class="day-number">04</span>
+                        <span class="day-title">Network Design</span>
+                    </a>
+                    <a href="#" class="nav-day" data-day="5">
+                        <span class="day-number">05</span>
+                        <span class="day-title">System Design</span>
+                    </a>
+                </nav>
+
+                <div class="day-progress-widget">
+                    <h4>Section 3 Progress</h4>
+                    <div class="mini-progress-bar">
+                        <div class="mini-progress-fill" id="dayProgress"></div>
+                    </div>
+                    <p class="mini-progress-text"><span id="checkpointsComplete">0</span>/7 checkpoints</p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="lesson-content">
+            <header class="lesson-header">
+                <div class="lesson-meta">
+                    <span class="lesson-number">Section 3</span>
+                    <span class="lesson-time">⏱ 120 minutes</span>
+                </div>
+                <h1>Network Video Recorders (NVRs) & Storage</h1>
+                <p class="lesson-intro">Nothing kills a CCTV project faster than running out of storage or having video corrupt. This section covers NVR selection, storage calculations, RAID configurations, recording modes, and retention strategies. Master this and you'll design systems that last.</p>
+                
+                <div class="lesson-objectives">
+                    <h3>🎯 What You'll Learn</h3>
+                    <ul>
+                        <li>NVR vs DVR: Complete comparison</li>
+                        <li>Storage calculation formulas with examples</li>
+                        <li>RAID configurations for surveillance (5, 6, 10)</li>
+                        <li>NVR hardware selection criteria</li>
+                        <li>Recording modes and strategies</li>
+                        <li>Event triggers and intelligent recording</li>
+                        <li>Retention policies and cost optimization</li>
+                    </ul>
+                </div>
+            </header>
+
+            <!-- Module 3.1: NVR vs DVR -->
+            <section class="lesson-section">
+                <h2>3.1: NVR vs DVR - The Complete Comparison</h2>
+                <p>DVRs were for analog cameras. NVRs are for IP cameras. Understanding the differences is crucial for modern installations.</p>
+
+                <h3>DVR (Digital Video Recorder)</h3>
+                <p><strong>Designed for:</strong> Analog cameras (coaxial cable)</p>
+
+                <p><strong>How it works:</strong></p>
+                <ul>
+                    <li>Analog signal → BNC connector → DVR input</li>
+                    <li>DVR converts analog to digital</li>
+                    <li>DVR handles compression and storage</li>
+                </ul>
+
+                <p><strong>Pros:</strong></p>
+                <ul>
+                    <li>Simple (no network required)</li>
+                    <li>Works with existing analog cameras</li>
+                    <li>Cheap for small systems</li>
+                </ul>
+
+                <p><strong>Cons:</strong></p>
+                <ul>
+                    <li>Limited to analog cameras</li>
+                    <li>Low resolution (max ~2MP with HD-TVI)</li>
+                    <li>Difficult to scale (limited inputs)</li>
+                    <li>Poor remote viewing</li>
+                </ul>
+
+                <h3>NVR (Network Video Recorder)</h3>
+                <p><strong>Designed for:</strong> IP cameras (Ethernet network)</p>
+
+                <p><strong>How it works:</strong></p>
+                <ul>
+                    <li>IP camera → Ethernet → NVR</li>
+                    <li>Camera handles compression</li>
+                    <li>NVR receives digital streams</li>
+                </ul>
+
+                <p><strong>Pros:</strong></p>
+                <ul>
+                    <li>High resolution (4K, 8K+)</li>
+                    <li>Scalable (hundreds of cameras)</li>
+                    <li>Excellent remote viewing</li>
+                    <li>Advanced features (analytics)</li>
+                    <li>Flexible architecture</li>
+                </ul>
+
+                <p><strong>Cons:</strong></p>
+                <ul>
+                    <li>Requires network infrastructure</li>
+                    <li>More complex setup</li>
+                    <li>Higher bandwidth requirements</li>
+                </ul>
+
+                <h3>Comparison Table</h3>
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <thead>
+                        <tr style="background: var(--bg-light);">
+                            <th style="padding: 12px; border: 1px solid var(--border);">Feature</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">DVR</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">NVR</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Camera Type</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Analog</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">IP</td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 12px; border: 1px solid var(--border);">Resolution</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Max 2MP</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">8MP+</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Cable</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Coaxial</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Ethernet</td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 12px; border: 1px solid var(--border);">Max Cameras</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">32</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Hundreds</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Remote View</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Poor</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Excellent</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="callout callout-success">
+                    <h4>🎯 The Future</h4>
+                    <p>By 2026, NVRs will dominate new installations. DVRs are legacy. If you're starting now, learn NVRs.</p>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 3.1</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-3-1" onchange="updateCheckpoint(3, 1, this.checked)">
+                        <span>I understand NVR vs DVR differences and when to use each</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 3.2: Storage Calculation -->
+            <section class="lesson-section">
+                <h2>3.2: Storage Calculation Formulas</h2>
+                <p>The #1 reason CCTV projects fail is insufficient storage. Master these calculations and you'll never make that mistake.</p>
+
+                <h3>Basic Formula</h3>
+                <div class="code-block">
+                    <pre><code>Storage (GB/day) = (Bitrate Mbps × 86,400 seconds/day × # cameras) / 8 / 1,024 / 1,024
+
+Simplified for 1 camera:
+Bitrate (Mbps) × 0.0104 = GB/day
+
+Examples:
+4 Mbps camera = 4 × 0.0104 = 0.0416 GB/hour = 1 GB/day
+8 Mbps camera = 8 × 0.0104 = 0.0832 GB/hour = 2 GB/day</code></pre>
+                </div>
+
+                <h3>Real-World Examples</h3>
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <thead>
+                        <tr style="background: var(--bg-light);">
+                            <th style="padding: 12px; border: 1px solid var(--border);">System</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);"># Cameras</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">Bitrate</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">GB/Day</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">30 Days</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">90 Days</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Small Retail</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">8</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">4 Mbps</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">8 GB</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">240 GB</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">720 GB</td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 12px; border: 1px solid var(--border);">Office Building</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">32</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">6 Mbps</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">62 GB</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">1.86 TB</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">5.58 TB</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Enterprise Campus</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">128</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">8 Mbps</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">265 GB</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">7.95 TB</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">23.85 TB</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="callout callout-warning">
+                    <h4>⚠️ Always Add 25% Buffer</h4>
+                    <p>Calculate storage, then add 25% for:</p>
+                    <ul>
+                        <li>Software overhead</li>
+                        <li>RAID overhead</li>
+                        <li>Future expansion</li>
+                        <li>Unexpected events</li>
+                    </ul>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 3.2</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-3-2" onchange="updateCheckpoint(3, 2, this.checked)">
+                        <span>I can calculate storage requirements for any CCTV system</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 3.3: RAID Configurations -->
+            <section class="lesson-section">
+                <h2>3.3: RAID for Surveillance Storage</h2>
+                <p>RAID (Redundant Array of Independent Disks) protects your video evidence. Single disk failure = lost footage = client lawsuit.</p>
+
+                <h3>RAID Levels for NVRs</h3>
+
+                <div class="sub-task">
+                    <h4>RAID 0 (Striping)</h4>
+                    <ul>
+                        <li><strong>Performance:</strong> Fastest</li>
+                        <li><strong>Capacity:</strong> 100% usable</li>
+                        <li><strong>Reliability:</strong> Worst (any disk failure = total loss)</li>
+                        <li><strong>When to use:</strong> Never for surveillance</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>RAID 5</h4>
+                    <ul>
+                        <li><strong>Performance:</strong> Good read, moderate write</li>
+                        <li><strong>Capacity:</strong> (N-1) disks usable</li>
+                        <li><strong>Reliability:</strong> Survives 1 disk failure</li>
+                        <li><strong>When to use:</strong> Small systems (&lt;6 drives)</li>
+                        <li><strong>Warning:</strong> Rebuild time = 24+ hours for large drives</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>RAID 6</h4>
+                    <ul>
+                        <li><strong>Performance:</strong> Good read, slower write than RAID 5</li>
+                        <li><strong>Capacity:</strong> (N-2) disks usable</li>
+                        <li><strong>Reliability:</strong> Survives 2 disk failures</li>
+                        <li><strong>When to use:</strong> Medium systems (6-12 drives)</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>RAID 10</h4>
+                    <ul>
+                        <li><strong>Performance:</strong> Best read/write</li>
+                        <li><strong>Capacity:</strong> 50% usable</li>
+                        <li><strong>Reliability:</strong> Survives multiple failures (if not all mirrors fail)</li>
+                        <li><strong>When to use:</strong> Critical systems, high performance needs</li>
+                    </ul>
+                </div>
+
+                <h3>RAID Selection Guide</h3>
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <thead>
+                        <tr style="background: var(--bg-light);">
+                            <th style="padding: 12px; border: 1px solid var(--border);">System Size</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">Recommended RAID</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Small (1-6 cameras)</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Single disk or RAID 1</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Simple, cost-effective</td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 12px; border: 1px solid var(--border);">Medium (8-32 cameras)</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">RAID 5 (6 drives)</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Cost-effective redundancy</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Large (32+ cameras)</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">RAID 6 or RAID 10</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">High reliability</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="callout callout-warning">
+                    <h4>⚠️ RAID is NOT Backup</h4>
+                    <p>RAID protects against disk failure. It does NOT protect against:</p>
+                    <ul>
+                        <li>Power surges</li>
+                        <li>Virus/ransomware</li>
+                        <li>Human error (delete wrong file)</li>
+                        <li>Fire/flood/theft</li>
+                    </ul>
+                    <p><strong>Always have offsite backup.</strong></p>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 3.3</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-3-3" onchange="updateCheckpoint(3, 3, this.checked)">
+                        <span>I understand RAID configurations and can recommend the right setup</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 3.4: NVR Hardware Selection -->
+            <section class="lesson-section">
+                <h2>3.4: NVR Hardware Selection</h2>
+                <p>Cheap NVRs fail. Expensive ones are overkill. Here's how to choose the right one.</p>
+
+                <h3>Key Specifications</h3>
+
+                <div class="sub-task">
+                    <h4>1. Channel Capacity</h4>
+                    <p>Maximum number of cameras the NVR can handle.</p>
+                    <ul>
+                        <li>4-8 channels: Home/small business</li>
+                        <li>16-32 channels: Retail/office</li>
+                        <li>64-128 channels: Medium enterprise</li>
+                        <li>256+ channels: Large campus (often clustered)</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Incoming Bandwidth</h4>
+                    <p>Total throughput the NVR can handle.</p>
+                    <ul>
+                        <li><strong>80 Mbps:</strong> 8 × 1080p cameras (10 Mbps each)</li>
+                        <li><strong>160 Mbps:</strong> 16 × 1080p or 8 × 4K</li>
+                        <li><strong>320 Mbps:</strong> 32 × 1080p or 16 × 4K</li>
+                    </ul>
+                    <p><strong>Rule:</strong> Total camera bitrates ≤ 80% of NVR bandwidth</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Decode Bandwidth</h4>
+                    <p>Live view and playback performance.</p>
+                    <ul>
+                        <li>128 Mbps: 16 × 8MP live view</li>
+                        <li>256 Mbps: 32 × 8MP live view</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>4. Storage Capacity</h4>
+                    <p>Number and size of internal bays.</p>
+                    <ul>
+                        <li>2-4 bays: Small systems</li>
+                        <li>8 bays: Medium systems</li>
+                        <li>16+ bays: Large systems</li>
+                    </ul>
+                </div>
+
+                <h3>Vendor-Specific Considerations</h3>
+
+                <div class="sub-task">
+                    <h4>Dahua NVRs</h4>
+                    <ul>
+                        <li><strong>Strengths:</strong> Price/performance leader, WizSense AI</li>
+                        <li><strong>Channels:</strong> 4-384</li>
+                        <li><strong>Best for:</strong> Budget-conscious projects</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Hikvision NVRs</h4>
+                    <ul>
+                        <li><strong>Strengths:</strong> AcuSense AI, wide range</li>
+                        <li><strong>Channels:</strong> 4-256</li>
+                        <li><strong>Best for:</strong> Standard commercial</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Axis NVRs</h4>
+                    <ul>
+                        <li><strong>Strengths:</strong> Enterprise-grade, cybersecurity focus</li>
+                        <li><strong>Channels:</strong> 32-256</li>
+                        <li><strong>Best for:</strong> Government/corporate</li>
+                    </ul>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 3.4</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-3-4" onchange="updateCheckpoint(3, 4, this.checked)">
+                        <span>I can select the right NVR hardware for any project size</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 3.5: Recording Modes -->
+            <section class="lesson-section">
+                <h2>3.5: Recording Modes & Strategies</h2>
+                <p>Continuous recording eats storage. Motion detection saves it. Intelligent recording optimizes both.</p>
+
+                <h3>Continuous Recording</h3>
+                <p>Records 24/7 every camera.</p>
+                
+                <ul>
+                    <li><strong>Pros:</strong> Never miss anything</li>
+                    <li><strong>Cons:</strong> Massive storage (10x more than motion)</li>
+                    <li><strong>When to use:</strong> Critical areas (cash registers, vaults)</li>
+                </ul>
+
+                <h3>Motion Detection Recording</h3>
+                <p>Records only when motion detected.</p>
+
+                <ul>
+                    <li><strong>Pros:</strong> 80-90% storage savings</li>
+                    <li><strong>Cons:</strong> Can miss events if sensitivity wrong</li>
+                    <li><strong>When to use:</strong> General areas (hallways, parking)</li>
+                </ul>
+
+                <h3>Hybrid Recording</h3>
+                <p>Combines both.</p>
+                
+                <ul>
+                    <li>Critical cameras: Continuous</li>
+                    <li>General cameras: Motion detection</li>
+                    <li><strong>Result:</strong> Balanced storage/coverage</li>
+                </ul>
+
+                <h3>Intelligent Recording</h3>
+                <p>AI-powered. Records only relevant events.</p>
+
+                <div class="sub-task">
+                    <h4>Person/Vehicle Detection</h4>
+                    <ul>
+                        <li>Records only when person/vehicle detected</li>
+                        <li><strong>Savings:</strong> 95%+ storage reduction</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Line Crossing</h4>
+                    <ul>
+                        <li>Records when object crosses virtual line</li>
+                        <li><strong>Example:</strong> Perimeter breach detection</li>
+                    </ul>
+                </div>
+
+                <div class="callout callout-success">
+                    <h4>🎯 Recommended Strategy</h4>
+                    <ul>
+                        <li><strong>Critical (cash registers, exits):</strong> Continuous</li>
+                        <li><strong>Medium (offices, hallways):</strong> Motion detection</li>
+                        <li><strong>Low (parking, exterior):</strong> Intelligent (person/vehicle)</li>
+                        <li><strong>Result:</strong> 70% storage savings vs all continuous</li>
+                    </ul>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 3.5</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-3-5" onchange="updateCheckpoint(3, 5, this.checked)">
+                        <span>I can design optimal recording strategies for different areas</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 3.6: Event Triggers -->
+            <section class="lesson-section">
+                <h2>3.6: Event Triggers & Alarms</h2>
+                <p>Modern NVRs don't just record—they respond to events.</p>
+
+                <h3>Common Triggers</h3>
+
+                <div class="sub-task">
+                    <h4>Motion Detection</h4>
+                    <ul>
+                        <li>Triggers recording, email, app notification</li>
+                        <li><strong>Sensitivity:</strong> 1-100 (lower = less false alarms)</li>
+                        <li><strong>Zones:</strong> Draw areas to ignore (trees, AC units)</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Tamper Detection</h4>
+                    <ul>
+                        <li>Detects if camera is blocked, rotated, defocused</li>
+                        <li>Triggers alarm immediately</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Line Crossing</h4>
+                    <ul>
+                        <li>Draw virtual line on screen</li>
+                        <li>Trigger when object crosses it</li>
+                        <li><strong>Example:</strong> Perimeter breach</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Object Detection (AI)</h4>
+                    <ul>
+                        <li>Person, vehicle, face detection</li>
+                        <li><strong>Accuracy:</strong> 95%+ with modern AI</li>
+                    </ul>
+                </div>
+
+                <h3>Actions</h3>
+                <ul>
+                    <li>Start recording</li>
+                    <li>Email notification</li>
+                    <li>SMS alert</li>
+                    <li>Push notification to app</li>
+                    <li>Relay trigger (turn on lights/sirens)</li>
+                    <li>Upload clip to FTP/cloud</li>
+                </ul>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 3.6</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-3-6" onchange="updateCheckpoint(3, 6, this.checked)">
+                        <span>I understand event triggers and alarm actions</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 3.7: Retention & Cost Optimization -->
+            <section class="lesson-section">
+                <h2>3.7: Retention Policies & Cost Optimization</h2>
+                <p>Video storage is expensive. Smart retention saves money without compromising coverage.</p>
+
+                <h3>Retention Strategy</h3>
+
+                <div class="sub-task">
+                    <h4>By Area Priority</h4>
+                    <ul>
+                        <li><strong>Critical (cash registers):</strong> 90 days</li>
+                        <li><strong>Medium (offices):</strong> 30 days</li>
+                        <li><strong>Low (parking):</strong> 7 days</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>By Event Type</h4>
+                    <ul>
+                        <li><strong>Normal recording:</strong> 14 days</li>
+                        <li><strong>Motion events:</strong> 30 days</li>
+                        <li><strong>Alarms:</strong> 90 days</li>
+                        <li><strong>Manual bookmarks:</strong> Never delete</li>
+                    </ul>
+                </div>
+
+                <h3>Cost Optimization</h3>
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <thead>
+                        <tr style="background: var(--bg-light);">
+                            <th style="padding: 12px; border: 1px solid var(--border);">Strategy</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">Storage Savings</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">Cost Impact</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Motion detection</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">80-90%</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">$8,000 → $800/year</td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 12px; border: 1px solid var(--border);">Intelligent recording</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">95%+</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">$8,000 → $400/year</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Tiered retention</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">60%</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">$8,000 → $3,200/year</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 3.7</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-3-7" onchange="updateCheckpoint(3, 7, this.checked)">
+                        <span>I can design cost-effective retention policies</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Section Complete -->
+            <section class="lesson-section">
+                <h2>Section 3 Complete! ✅</h2>
+                
+                <div class="completion-summary">
+                    <h3>What You've Mastered</h3>
+                    <ul>
+                        <li>✅ NVR vs DVR comparison</li>
+                        <li>✅ Storage calculation formulas</li>
+                        <li>✅ RAID configurations for surveillance</li>
+                        <li>✅ NVR hardware selection</li>
+                        <li>✅ Recording modes and strategies</li>
+                        <li>✅ Event triggers and alarms</li>
+                        <li>✅ Retention policies and cost optimization</li>
+                    </ul>
+
+                    <div class="callout callout-success">
+                        <h4>🎯 You're Storage-Ready</h4>
+                        <p>You can now design NVR systems that won't run out of storage or lose footage. Next section: Network design.</p>
+                    </div>
+                </div>
+
+                <div class="next-steps">
+                    <h3>Up Next: Section 4</h3>
+                    <p><strong>Network Design for CCTV</strong></p>
+                    <p>Switches, cabling, VLANs, QoS, redundancy.</p>
+                </div>
+
+                <div class="day-complete-actions">
+                    <button class="btn btn-complete" onclick="completeDay(3)">Mark Section 3 Complete</button>
+                    <a href="../index.html" class="btn btn-next">← Course Home</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/progress.js"></script>
+    <script src="../js/lesson.js"></script>
+    <script>
+        function updateCheckpoint(section, checkpoint, completed) {
+            courseProgress.markCheckpoint(section, `checkpoint-${checkpoint}`, completed);
+            updateDayProgress();
+        }
+
+        function updateDayProgress() {
+            const checkpoints = [1, 2, 3, 4, 5, 6, 7];
+            let completed = 0;
+            checkpoints.forEach(cp => {
+                if (courseProgress.isCheckpointComplete(3, `checkpoint-${cp}`)) {
+                    completed++;
+                }
+            });
+            
+            const percent = (completed / checkpoints.length) * 100;
+            document.getElementById('dayProgress').style.width = percent + '%';
+            document.getElementById('checkpointsComplete').textContent = completed;
+        }
+
+        function completeDay(sectionNum) {
+            courseProgress.markDayComplete(sectionNum);
+            alert('🎉 Section 3 complete! You now understand NVRs and storage.');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            [1, 2, 3, 4, 5, 6, 7].forEach(cp => {
+                const checkbox = document.getElementById(`checkpoint-3-${cp}`);
+                if (checkbox) {
+                    checkbox.checked = courseProgress.isCheckpointComplete(3, `checkpoint-${cp}`);
+                }
+            });
+            updateDayProgress();
+            document.getElementById('navProgress').textContent = courseProgress.getProgressPercent() + '%';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 5: System Design & VMS | Professional CCTV Course</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/lesson.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-logo">🎥 Professional CCTV Systems</a>
+            <div class="nav-progress">
+                <span class="nav-progress-text">Progress: <strong id="navProgress">0%</strong></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="lesson-container">
+        <aside class="sidebar">
+            <div class="sidebar-content">
+                <h3>Course Navigation</h3>
+                <nav class="lesson-nav">
+                    <a href="section-1.html" class="nav-day" data-day="1">
+                        <span class="day-number">01</span>
+                        <span class="day-title">Fundamentals</span>
+                    </a>
+                    <a href="section-2.html" class="nav-day" data-day="2">
+                        <span class="day-number">02</span>
+                        <span class="day-title">IP Cameras</span>
+                    </a>
+                    <a href="section-3.html" class="nav-day" data-day="3">
+                        <span class="day-number">03</span>
+                        <span class="day-title">NVRs</span>
+                    </a>
+                    <a href="section-4.html" class="nav-day" data-day="4">
+                        <span class="day-number">04</span>
+                        <span class="day-title">Network Design</span>
+                    </a>
+                    <a href="section-5.html" class="nav-day active" data-day="5">
+                        <span class="day-number">05</span>
+                        <span class="day-title">System Design</span>
+                    </a>
+                </nav>
+
+                <div class="day-progress-widget">
+                    <h4>Section 5 Progress</h4>
+                    <div class="mini-progress-bar">
+                        <div class="mini-progress-fill" id="dayProgress"></div>
+                    </div>
+                    <p class="mini-progress-text"><span id="checkpointsComplete">0</span>/8 checkpoints</p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="lesson-content">
+            <header class="lesson-header">
+                <div class="lesson-meta">
+                    <span class="lesson-number">Section 5</span>
+                    <span class="lesson-time">⏱ 150 minutes</span>
+                </div>
+                <h1>System Design & VMS Architecture</h1>
+                <p class="lesson-intro">This is where everything comes together. Site surveys, camera placement, network design, storage planning, and VMS architecture. Plus complete Milestone XProtect system breakdown.</p>
+                
+                <div class="lesson-objectives">
+                    <h3>🎯 What You'll Learn</h3>
+                    <ul>
+                        <li>Complete site survey checklist</li>
+                        <li>Camera placement formulas and diagrams</li>
+                        <li>VMS architecture (servers, storage, management)</li>
+                        <li>Milestone XProtect complete breakdown</li>
+                        <li>Privacy compliance requirements</li>
+                        <li>BOM (Bill of Materials) creation</li>
+                    </ul>
+                </div>
+            </header>
+
+            <section class="lesson-section">
+                <h2>5.1: Complete Site Survey Checklist</h2>
+                <p>Site survey is the foundation of every successful CCTV project. Miss something here and you'll pay for it during installation.</p>
+
+                <div class="code-block">
+                    <pre><code>**CCTV SITE SURVEY CHECKLIST**
+
+1. GENERAL
+- [ ] Building drawings (floor plans, elevations)
+- [ ] Access to roof, mechanical rooms, electrical closets
+- [ ] Power availability (PoE switches, outlets)
+- [ ] Network infrastructure (existing switches, cabling)
+- [ ] Existing CCTV systems (upgrade or replacement)
+
+2. SECURITY REQUIREMENTS
+- [ ] Critical areas (cash registers, vaults, entrances)
+- [ ] Retention requirements (30 days, 90 days, 1 year)
+- [ ] Remote access requirements (mobile app, web)
+- [ ] Integration requirements (alarms, access control)
+
+3. ENVIRONMENTAL
+- [ ] Lighting conditions (interior, exterior, low-light areas)
+- [ ] Temperature extremes (heat, cold, humidity)
+- [ ] Dust, moisture, corrosive environments
+- [ ] Vandalism risk (high-security areas)
+
+4. COVERAGE AREAS
+- [ ] Entry/exit points
+- [ ] Corridors and hallways
+- [ ] Parking areas
+- [ ] High-value areas
+- [ ] Blind spots and chokepoints
+
+5. NETWORK
+- [ ] Switch locations and PoE budget
+- [ ] Cable runs (distance, pathway, conduit)
+- [ ] Existing VLANs and IP ranges
+- [ ] Firewall rules needed
+
+6. POWER
+- [ ] PoE switch locations
+- [ ] Backup power (UPS requirements)
+- [ ] NVR rack space and cooling
+
+7. SPECIAL REQUIREMENTS
+- [ ] License plate capture
+- [ ] Facial recognition
+- [ ] PTZ coverage
+- [ ] Wireless areas</code></pre>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy Checklist</button>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 5.1</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-5-1" onchange="updateCheckpoint(5, 1, this.checked)">
+                        <span>I have the complete site survey checklist</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="lesson-section">
+                <h2>5.2: Camera Placement Formulas</h2>
+                <p>Use these formulas to ensure proper coverage and identification capability.</p>
+
+                <h3>Field of View Calculation</h3>
+                <div class="code-block">
+                    <pre><code>Horizontal FOV (degrees) = 2 × arctan(16mm / (2 × focal length))
+
+Simplified:
+2.8mm = 107° (wide room coverage)
+4mm = 88° (full room)
+6mm = 58° (focused area)
+8mm = 43° (doorway)
+12mm = 28° (specific object)</code></pre>
+                </div>
+
+                <h3>Identification Distance</h3>
+                <div class="code-block">
+                    <pre><code>Pixels on target = (Target size mm × Camera resolution MP) / Distance meters
+
+Example: Face identification (100mm face, 4MP camera):
+Distance = (100 × 4) / 200 pixels = 2 meters for reliable ID
+
+Rule of thumb:
+Face ID: 2-5 meters
+License plate: 5-15 meters
+Activity verification: 15-30 meters</code></pre>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 5.2</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-5-2" onchange="updateCheckpoint(5, 2, this.checked)">
+                        <span>I understand camera placement calculations</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="lesson-section">
+                <h2>5.3: VMS Architecture</h2>
+                <p>VMS (Video Management System) is enterprise-grade software that scales beyond NVRs. Here's the complete architecture.</p>
+
+                <h3>Core Components</h3>
+                <div class="code-block">
+                    <pre><code>VMS ARCHITECTURE
+
+Management Server (1)
+├── Database Server (SQL Server/PostgreSQL)
+├── Event Server (handles alarms, notifications)
+└── Web Server (browser interface)
+
+Recording Servers (N)
+├── 1-128 camera channels each
+├── RAID storage (RAID 6 recommended)
+└── Failover clustering support
+
+Client Workstations (N)
+├── Operator workstations
+├── Administrator workstations
+└── Mobile apps
+
+Storage Servers (Optional)
+├── Scale-out storage (NAS/SAN)
+├── Cloud backup integration
+
+Network
+├── Management VLAN (servers)
+├── Camera VLAN (IP cameras)
+├── Client VLAN (workstations)
+└── Storage VLAN (high throughput)</code></pre>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 5.3</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-5-3" onchange="updateCheckpoint(5, 3, this.checked)">
+                        <span>I understand VMS architecture</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="lesson-section">
+                <h2>5.4: Milestone XProtect Architecture</h2>
+                <p>Complete breakdown of Milestone's enterprise VMS.</p>
+
+                <div class="code-block">
+                    <pre><code>MILESTONE XPROTECT ARCHITECTURE
+
+Management Server
+├── Windows Server 2019+
+├── SQL Server Express/Standard
+├── XProtect Management Server service
+├── Event Server (built-in)
+
+Recording Servers
+├── Windows Server
+├── XProtect Recording Server service
+├── 1-256 channels per server
+├── RAID 6 storage (minimum 8 drives)
+├── 10Gbps NIC recommended
+
+VMS Clients
+├── XProtect Smart Client (desktop)
+├── XProtect Web Client (browser)
+├── Mobile Client (iOS/Android)
+
+Federated Architecture (Enterprise)
+├── Multiple Management Servers
+├── Centralized mobile access
+├── Load balancing
+
+Storage Options
+├── Direct-attached storage (DAS)
+├── Network-attached storage (NAS)
+├── Storage Area Network (SAN)
+
+Failover & HA
+├── Recording Server failover
+├── Management Server clustering
+├── Database mirroring</code></pre>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 5.4</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-5-4" onchange="updateCheckpoint(5, 4, this.checked)">
+                        <span>I understand Milestone XProtect architecture</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="lesson-section">
+                <h2>5.5: BOM Creation Template</h2>
+                <div class="code-block">
+                    <pre><code>CCTV BILL OF MATERIALS TEMPLATE
+
+1. CAMERAS (Qty × Unit Price)
+2.8mm 4MP Dome Cameras: 12 × $150 = $1,800
+8mm 4MP Bullet Cameras: 8 × $180 = $1,440
+
+2. NETWORKING
+PoE Switch 48-port 740W: 1 × $1,200 = $1,200
+Cat6 Cable 500m: 1 × $300 = $300
+
+3. NVR/STORAGE
+NVR 64-channel 320Mbps: 1 × $2,500 = $2,500
+8TB HDD (RAID 6): 6 × $250 = $1,500
+
+4. ACCESSORIES
+Camera Mounts: 20 × $25 = $500
+PoE Injectors: 4 × $30 = $120
+
+**SUBTOTAL: $9,360**
+**Tax (14%): $1,310**
+**TOTAL: $10,670**
+
+**Installation Labor: $5,000**
+**GRAND TOTAL: $15,670**</code></pre>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy BOM Template</button>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 5.5</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-5-5" onchange="updateCheckpoint(5, 5, this.checked)">
+                        <span>I have the complete BOM template</span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="lesson-section">
+                <h2>5.6: Reference Summary</h2>
+                <p>All key formulas and definitions for quick reference.</p>
+
+                <div class="code-block">
+                    <pre><code>QUICK REFERENCE SHEET
+
+FOV Calculation:
+2.8mm = 107°, 4mm = 88°, 6mm = 58°, 8mm = 43°
+
+Storage Formula:
+Bitrate Mbps × 0.0104 = GB/day per camera
+
+PoE Budget:
+# cameras × power each + 20% buffer
+
+Identification Distance:
+(Target size × MP) / 200 pixels = meters
+
+Network Rule:
+Total bitrate ≤ 80% of NVR capacity
+
+RAID Selection:
+1-6 drives: RAID 5
+6-12 drives: RAID 6
+12+ drives: RAID 10</code></pre>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy Reference</button>
+                </div>
+            </section>
+
+            <section class="lesson-section">
+                <h2>Section 5 Complete! 🎉</h2>
+                <div class="completion-summary">
+                    <h3>System Design Mastered</h3>
+                    <ul>
+                        <li>✅ Site survey checklist</li>
+                        <li>✅ Camera placement formulas</li>
+                        <li>✅ VMS architecture</li>
+                        <li>✅ Milestone XProtect</li>
+                        <li>✅ BOM template</li>
+                        <li>✅ Reference sheet</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/progress.js"></script>
+    <script src="../js/lesson.js"></script>
+</body>
+</html>

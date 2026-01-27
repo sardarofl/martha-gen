@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 2: AWS Deployment Mastery | AWS to $100</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/lesson.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-logo">🚀 AWS to $100</a>
+            <div class="nav-progress">
+                <span class="nav-progress-text">Progress: <strong id="navProgress">0%</strong></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="lesson-container">
+        <aside class="sidebar">
+            <div class="sidebar-content">
+                <h3>Course Navigation</h3>
+                <nav class="lesson-nav">
+                    <a href="day-1.html" class="nav-day" data-day="1">
+                        <span class="day-number">01</span>
+                        <span class="day-title">Document Your Power</span>
+                    </a>
+                    <a href="day-2.html" class="nav-day active" data-day="2">
+                        <span class="day-number">02</span>
+                        <span class="day-title">AWS Deployment</span>
+                    </a>
+                    <a href="day-3.html" class="nav-day" data-day="3">
+                        <span class="day-number">03</span>
+                        <span class="day-title">API Integration</span>
+                    </a>
+                    <a href="day-4.html" class="nav-day" data-day="4">
+                        <span class="day-number">04</span>
+                        <span class="day-title">Telegram Bot</span>
+                    </a>
+                    <a href="day-5.html" class="nav-day" data-day="5">
+                        <span class="day-number">05</span>
+                        <span class="day-title">DevOps Scripts</span>
+                    </a>
+                    <a href="day-6.html" class="nav-day" data-day="6">
+                        <span class="day-number">06</span>
+                        <span class="day-title">Showcase Project</span>
+                    </a>
+                    <a href="day-7.html" class="nav-day" data-day="7">
+                        <span class="day-number">07</span>
+                        <span class="day-title">Launch & Apply</span>
+                    </a>
+                </nav>
+            </div>
+        </aside>
+
+        <main class="lesson-content">
+            <div class="lesson-section">
+                <h1>Day 2: AWS Deployment Mastery</h1>
+                <p class="section-intro">⏱ 2.5 hours</p>
+
+                <div class="callout callout-warning">
+                    <h4>🚧 Under Construction</h4>
+                    <p>Martha is still building out this day's full interactive content. Check back soon!</p>
+                </div>
+
+                <h2>What You'll Learn</h2>
+                <ul>
+                    <li>Create a master deployment script for Node.js apps on AWS</li>
+                    <li>Set up EC2 instances from scratch</li>
+                    <li>Configure nginx as a reverse proxy</li>
+                    <li>Automate SSL certificate setup with Let's Encrypt</li>
+                    <li>Create systemd services for auto-restart</li>
+                    <li>Deploy a test app in under 30 minutes</li>
+                </ul>
+
+                <h2>Key Deliverables</h2>
+                <ul>
+                    <li>✅ Production-ready <code>deploy-node-app.sh</code></li>
+                    <li>✅ AWS quick-reference cheatsheet</li>
+                    <li>✅ Successfully deployed test application</li>
+                </ul>
+
+                <div class="next-steps">
+                    <h3>Want to start anyway?</h3>
+                    <p>While I finish building this, you can:</p>
+                    <ol>
+                        <li>Complete Day 1 if you haven't yet</li>
+                        <li>Ask me (Martha) to help you build deployment scripts manually</li>
+                        <li>Review AWS EC2 documentation</li>
+                    </ol>
+                </div>
+
+                <div class="day-complete-actions">
+                    <a href="day-1.html" class="btn btn-next">← Back to Day 1</a>
+                    <a href="../index.html" class="btn btn-complete">Return to Course Home</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../js/progress.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('navProgress').textContent = courseProgress.getProgressPercent() + '%';
+            for (let i = 1; i <= 7; i++) {
+                const navDay = document.querySelector(`.nav-day[data-day="${i}"]`);
+                if (navDay && courseProgress.isDayComplete(i)) {
+                    navDay.classList.add('completed');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

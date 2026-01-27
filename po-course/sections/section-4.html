@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 4: Product Owner Tools | PO Mastery</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/lesson.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-logo">📊 Product Owner Mastery</a>
+            <div class="nav-progress">
+                <span class="nav-progress-text">Progress: <strong id="navProgress">0%</strong></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="lesson-container">
+        <aside class="sidebar">
+            <div class="sidebar-content">
+                <h3>Course Navigation</h3>
+                <nav class="lesson-nav">
+                    <a href="section-1.html" class="nav-day" data-day="1">
+                        <span class="day-number">01</span>
+                        <span class="day-title">The PO Role</span>
+                    </a>
+                    <a href="section-2.html" class="nav-day" data-day="2">
+                        <span class="day-number">02</span>
+                        <span class="day-title">Research & Planning</span>
+                    </a>
+                    <a href="section-3.html" class="nav-day" data-day="3">
+                        <span class="day-number">03</span>
+                        <span class="day-title">Estimation & Priority</span>
+                    </a>
+                    <a href="section-4.html" class="nav-day active" data-day="4">
+                        <span class="day-number">04</span>
+                        <span class="day-title">Tools Mastery</span>
+                    </a>
+                    <a href="section-5.html" class="nav-day" data-day="5">
+                        <span class="day-number">05</span>
+                        <span class="day-title">Career Path</span>
+                    </a>
+                </nav>
+
+                <div class="day-progress-widget">
+                    <h4>Section 4 Progress</h4>
+                    <div class="mini-progress-bar">
+                        <div class="mini-progress-fill" id="dayProgress"></div>
+                    </div>
+                    <p class="mini-progress-text"><span id="checkpointsComplete">0</span>/5 checkpoints</p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="lesson-content">
+            <header class="lesson-header">
+                <div class="lesson-meta">
+                    <span class="lesson-number">Section 4</span>
+                    <span class="lesson-time">⏱ 2.5 hours</span>
+                </div>
+                <h1>Essential Product Owner Tools</h1>
+                <p class="lesson-intro">The best Product Owners don't just understand strategy—they master the tools that make execution possible. In this section, you'll get hands-on with Jira, Trello, Miro, Zoom, and Slack: the five tools you'll use every single day.</p>
+                
+                <div class="lesson-objectives">
+                    <h3>🎯 Learning Outcomes</h3>
+                    <ul>
+                        <li>Master Jira for backlog management, sprint planning, and tracking</li>
+                        <li>Use Trello for simple kanban workflows and team boards</li>
+                        <li>Facilitate workshops and brainstorming sessions in Miro</li>
+                        <li>Run effective remote ceremonies via Zoom</li>
+                        <li>Collaborate asynchronously using Slack best practices</li>
+                    </ul>
+                </div>
+            </header>
+
+            <!-- Module 4.1: Jira Mastery -->
+            <section class="lesson-section">
+                <h2>4.1: Jira for Product Owners</h2>
+                <p>Jira is the industry-standard tool for Agile teams. It's powerful but overwhelming if you don't know what you're doing. Let's cut through the complexity and focus on what you actually need.</p>
+
+                <h3>Core Jira Concepts</h3>
+
+                <div class="sub-task">
+                    <h4>1. Projects</h4>
+                    <p>A project is a container for all your work. Most companies have one project per product or team.</p>
+                    <p><strong>Example:</strong> "Mobile App" project, "Backend API" project</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Issue Types</h4>
+                    <p>Different kinds of work items:</p>
+                    <ul>
+                        <li><strong>Epic:</strong> Large body of work (e.g., "Redesign Onboarding")</li>
+                        <li><strong>Story:</strong> Single feature or requirement (e.g., "Add Google Sign-In")</li>
+                        <li><strong>Task:</strong> Work that doesn't deliver user value directly (e.g., "Write API documentation")</li>
+                        <li><strong>Bug:</strong> Something broken that needs fixing</li>
+                        <li><strong>Subtask:</strong> Breakdown of a story (e.g., "Design login button", "Implement OAuth flow")</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Workflows</h4>
+                    <p>How issues move through states:</p>
+                    <p><strong>Typical workflow:</strong> To Do → In Progress → In Review → Done</p>
+                    <p>You can customize this based on your team's process.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>4. Boards</h4>
+                    <p>Visual representation of work:</p>
+                    <ul>
+                        <li><strong>Scrum Board:</strong> Focused on sprints. Shows what's in the current sprint.</li>
+                        <li><strong>Kanban Board:</strong> Continuous flow. Shows all work in progress.</li>
+                    </ul>
+                </div>
+
+                <h3>Your Daily Jira Workflow as a PO</h3>
+
+                <div class="callout callout-primary">
+                    <h4>🔄 Typical Day in Jira</h4>
+                    <ol>
+                        <li><strong>Morning:</strong> Check the sprint board. Are any stories blocked? Move them if needed.</li>
+                        <li><strong>Mid-day:</strong> Answer questions on stories (team @mentions you in comments)</li>
+                        <li><strong>Afternoon:</strong> Triage new bugs. Prioritize them in the backlog.</li>
+                        <li><strong>Backlog refinement days:</strong> Create and refine stories for upcoming sprints</li>
+                        <li><strong>Sprint planning:</strong> Move top-priority stories from backlog into the sprint</li>
+                    </ol>
+                </div>
+
+                <h3>Creating a User Story in Jira</h3>
+
+                <p><strong>Step-by-step:</strong></p>
+                <ol>
+                    <li>Click "Create" button (top nav)</li>
+                    <li>Issue Type: <strong>Story</strong></li>
+                    <li>Summary: Short title (e.g., "User can reset password via email")</li>
+                    <li>Description: Use this template:
+                        <div class="code-block">
+                            <pre><code>**User Story**
+As a user,
+I want to reset my password via email,
+So that I can regain access if I forget my password.
+
+**Acceptance Criteria**
+- [ ] "Forgot Password?" link visible on login page
+- [ ] Clicking it prompts user for email address
+- [ ] System sends reset email within 2 minutes
+- [ ] Email contains a secure reset link valid for 24 hours
+- [ ] User can set new password and log in immediately
+
+**Notes**
+- Use existing email service (SendGrid)
+- Ensure reset tokens expire after use
+- Log all password reset attempts for security auditing</code></pre>
+                            <button class="copy-btn" onclick="copyCode(this)">Copy Template</button>
+                        </div>
+                    </li>
+                    <li>Priority: Set appropriately (Highest, High, Medium, Low)</li>
+                    <li>Story Points: Leave blank for now (team estimates during refinement)</li>
+                    <li>Epic Link: Link to parent epic if applicable</li>
+                    <li>Labels: Add tags like "authentication", "security"</li>
+                    <li>Assignee: Leave unassigned (team self-assigns during sprint planning)</li>
+                    <li>Click Create</li>
+                </ol>
+
+                <h3>Managing Epics</h3>
+                <p>Epics are your themes/initiatives. They group related stories.</p>
+
+                <p><strong>Example Epic Structure:</strong></p>
+                <div class="code-block">
+                    <pre><code>Epic: Improve User Onboarding
+├── Story: Simplify signup form (reduce fields from 10 to 4)
+├── Story: Add progress indicator to onboarding steps
+├── Story: Create welcome email series (3 emails over 1 week)
+├── Story: Add interactive product tour
+└── Story: Implement "Skip for now" option on non-critical steps</code></pre>
+                </div>
+
+                <p><strong>To create an Epic:</strong></p>
+                <ol>
+                    <li>Create → Issue Type: Epic</li>
+                    <li>Epic Name: Short title (e.g., "Improve Onboarding")</li>
+                    <li>Summary: Same as Epic Name</li>
+                    <li>Description: Explain the goal, success metrics, and why it matters</li>
+                </ol>
+
+                <h3>Sprint Management</h3>
+
+                <div class="sub-task">
+                    <h4>Creating a Sprint</h4>
+                    <ol>
+                        <li>Go to Backlog view</li>
+                        <li>Click "Create Sprint"</li>
+                        <li>Name it: "Sprint 42" or "Feb 1-14 Sprint"</li>
+                        <li>Set Start Date and Duration (usually 2 weeks)</li>
+                    </ol>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Starting a Sprint</h4>
+                    <ol>
+                        <li>Drag stories from backlog into the sprint</li>
+                        <li>Check total story points vs. team velocity (e.g., if velocity is 30 points, don't add 50)</li>
+                        <li>Click "Start Sprint"</li>
+                    </ol>
+                </div>
+
+                <div class="sub-task">
+                    <h4>During the Sprint</h4>
+                    <ul>
+                        <li>Monitor the <strong>Sprint Burndown Chart</strong> (shows if you're on track)</li>
+                        <li>Move stories across columns as they progress</li>
+                        <li>If new urgent work appears, add it and remove equal story points worth of other work</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Completing a Sprint</h4>
+                    <ol>
+                        <li>Click "Complete Sprint"</li>
+                        <li>Jira asks what to do with unfinished stories:
+                            <ul>
+                                <li>Move to next sprint (if still relevant)</li>
+                                <li>Move back to backlog (if priority dropped)</li>
+                            </ul>
+                        </li>
+                        <li>Review velocity and burndown for retrospective discussion</li>
+                    </ol>
+                </div>
+
+                <h3>Jira Filters & Dashboards</h3>
+
+                <p><strong>Useful Filters:</strong></p>
+                <ul>
+                    <li><strong>"My Open Stories":</strong> <code>assignee = currentUser() AND status != Done</code></li>
+                    <li><strong>"High Priority Bugs":</strong> <code>type = Bug AND priority = High</code></li>
+                    <li><strong>"Ready for Sprint":</strong> <code>status = "Ready" AND sprint is EMPTY</code></li>
+                </ul>
+
+                <p><strong>Create a Dashboard:</strong></p>
+                <ol>
+                    <li>Dashboards → Create Dashboard</li>
+                    <li>Add gadgets:
+                        <ul>
+                            <li>Sprint Burndown</li>
+                            <li>Sprint Health (completed vs remaining)</li>
+                            <li>Created vs Resolved Chart (bug trends)</li>
+                            <li>Filter Results (show high-priority items)</li>
+                        </ul>
+                    </li>
+                    <li>Share with team</li>
+                </ol>
+
+                <div class="tip-box">
+                    <strong>💡 Pro Tip:</strong> Create a "PO Dashboard" with: Sprint Health, Top 10 Backlog Items, Bug Count, and Velocity Chart. Check it every morning.
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 4.1: Jira Proficiency</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-4-1" onchange="updateCheckpoint(4, 1, this.checked)">
+                        <span>I can create stories, manage sprints, and use Jira for backlog management</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 4.2: Trello for Kanban -->
+            <section class="lesson-section">
+                <h2>4.2: Trello for Simple Workflows</h2>
+                <p class="section-intro">Not every team needs Jira's complexity. Trello is perfect for small teams, simple projects, or when you just need a quick visual board.</p>
+
+                <h3>When to Use Trello vs Jira</h3>
+
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <thead>
+                        <tr style="background: var(--bg-light);">
+                            <th style="padding: 12px; border: 1px solid var(--border);">Use Trello When...</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">Use Jira When...</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Team &lt; 10 people</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Team &gt; 10 people or multiple teams</td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 12px; border: 1px solid var(--border);">Simple kanban flow (To Do → Doing → Done)</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Complex workflows, sprints, epics</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Early-stage product, rapid iteration</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Mature product, compliance/audit needs</td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 12px; border: 1px solid var(--border);">Marketing, design, or operations teams</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Engineering-heavy projects</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Setting Up a Product Board in Trello</h3>
+
+                <p><strong>Basic Board Structure:</strong></p>
+                <ol>
+                    <li>Create a new board: "Product Backlog"</li>
+                    <li>Create lists (columns):
+                        <ul>
+                            <li><strong>Icebox:</strong> Ideas we might explore someday</li>
+                            <li><strong>Backlog:</strong> Prioritized work, not yet started</li>
+                            <li><strong>This Week:</strong> What we're committing to this week</li>
+                            <li><strong>In Progress:</strong> Actively being worked on</li>
+                            <li><strong>In Review:</strong> Done, waiting for approval/testing</li>
+                            <li><strong>Done:</strong> Shipped!</li>
+                        </ul>
+                    </li>
+                </ol>
+
+                <h3>Creating Cards (User Stories)</h3>
+
+                <p><strong>Card Template:</strong></p>
+                <div class="code-block">
+                    <pre><code>**Title:** User can export reports to PDF
+
+**Description:**
+As a sales manager,
+I want to export my monthly report to PDF,
+So I can share it with my team via email.
+
+**Acceptance Criteria:**
+☐ "Export to PDF" button on report page
+☐ PDF includes all charts and data tables
+☐ Maintains brand styling and logo
+☐ Download completes in <5 seconds
+
+**Effort:** ~3 days
+**Priority:** High</code></pre>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy Template</button>
+                </div>
+
+                <h3>Trello Power-Ups</h3>
+                <p>Power-Ups extend Trello's functionality. Enable these as a PO:</p>
+
+                <div class="sub-task">
+                    <h4>1. Custom Fields</h4>
+                    <p>Add fields like Story Points, Priority, or Customer Name to cards.</p>
+                    <p><strong>Setup:</strong> Board menu → Power-Ups → Enable "Custom Fields"</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Card Aging</h4>
+                    <p>Cards fade out if untouched for too long. Great for spotting stale work.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Calendar</h4>
+                    <p>View cards on a calendar by due date. Useful for release planning.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>4. Voting</h4>
+                    <p>Team members can vote on cards. Great for lightweight prioritization.</p>
+                </div>
+
+                <h3>Trello Workflow Tips</h3>
+
+                <ul>
+                    <li><strong>Use labels for categories:</strong> Red = Bug, Green = Feature, Blue = Improvement</li>
+                    <li><strong>Set due dates on high-priority cards</strong> to create urgency</li>
+                    <li><strong>Add checklists inside cards</strong> for subtasks</li>
+                    <li><strong>@mention team members in comments</strong> to ask questions or notify</li>
+                    <li><strong>Archive cards regularly</strong> (move Done items to archive to keep board clean)</li>
+                </ul>
+
+                <div class="callout callout-success">
+                    <h4>💼 Real Example: Startup Product Board</h4>
+                    <p>A 5-person startup uses Trello instead of Jira:</p>
+                    <ul>
+                        <li><strong>Icebox:</strong> 50+ ideas users suggested</li>
+                        <li><strong>Backlog:</strong> 20 prioritized stories (top 5 have due dates)</li>
+                        <li><strong>This Week:</strong> 5 cards the team committed to</li>
+                        <li><strong>In Progress:</strong> 3 cards being actively worked on</li>
+                        <li><strong>Done:</strong> Cleared weekly, archived monthly</li>
+                    </ul>
+                    <p>Every Monday, the PO moves cards from Backlog → This Week during a 15-minute planning call.</p>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 4.2: Trello Workflows</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-4-2" onchange="updateCheckpoint(4, 2, this.checked)">
+                        <span>I can set up and manage a Trello board for product work</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 4.3: Miro for Workshops -->
+            <section class="lesson-section">
+                <h2>4.3: Miro for Collaboration & Workshops</h2>
+                <p class="section-intro">Miro is a virtual whiteboard. It's essential for remote brainstorming, user story mapping, roadmap planning, and workshop facilitation.</p>
+
+                <h3>When You'll Use Miro as a PO</h3>
+
+                <ul>
+                    <li><strong>User Story Mapping:</strong> Visual breakdown of user journeys</li>
+                    <li><strong>Brainstorming Sessions:</strong> Generate ideas with sticky notes</li>
+                    <li><strong>Retrospectives:</strong> "What went well / What didn't" boards</li>
+                    <li><strong>Roadmap Planning:</strong> Drag-and-drop feature cards across quarters</li>
+                    <li><strong>Persona Workshops:</strong> Build user personas collaboratively</li>
+                </ul>
+
+                <h3>Miro Board Templates for POs</h3>
+
+                <div class="sub-task">
+                    <h4>1. User Story Mapping</h4>
+                    <p><strong>How it works:</strong></p>
+                    <ol>
+                        <li>Create a board from the "User Story Mapping" template</li>
+                        <li>Top row: User activities (e.g., "Sign Up", "Create Project", "Invite Team")</li>
+                        <li>Below each: User stories that support that activity</li>
+                        <li>Color-code by priority:
+                            <ul>
+                                <li>Red = MVP (must have)</li>
+                                <li>Yellow = Phase 2</li>
+                                <li>Blue = Future</li>
+                            </ul>
+                        </li>
+                    </ol>
+
+                    <p><strong>Example layout:</strong></p>
+                    <div class="code-block">
+                        <pre><code>┌─────────────┬─────────────┬─────────────┐
+│  Sign Up    │ Create Proj │ Invite Team │  (User Activities)
+├─────────────┼─────────────┼─────────────┤
+│ [Red] Email │ [Red] Name  │ [Yellow]    │
+│ signup      │ project     │ Send invite │
+├─────────────┼─────────────┼─────────────┤
+│ [Red] OAuth │ [Yellow]    │ [Blue]      │
+│ Google      │ Templates   │ Permissions │
+└─────────────┴─────────────┴─────────────┘</code></pre>
+                    </div>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Brainstorming Session</h4>
+                    <p><strong>Setup:</strong></p>
+                    <ol>
+                        <li>Create blank board</li>
+                        <li>Add a prompt: "How might we improve user onboarding?"</li>
+                        <li>Each person gets a color for their sticky notes</li>
+                        <li>Set a timer: 5 minutes of silent idea generation</li>
+                        <li>Everyone adds sticky notes simultaneously</li>
+                        <li>After time's up: group similar ideas, vote on top 3</li>
+                    </ol>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Sprint Retrospective</h4>
+                    <p><strong>Board structure:</strong></p>
+                    <ul>
+                        <li>Column 1: "What went well? 😊"</li>
+                        <li>Column 2: "What didn't go well? 😞"</li>
+                        <li>Column 3: "Action items 🚀"</li>
+                    </ul>
+                    <p>Team adds sticky notes, discusses, then commits to 2-3 action items.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>4. Roadmap Planning</h4>
+                    <p><strong>Setup:</strong></p>
+                    <ol>
+                        <li>Create columns: Q1, Q2, Q3, Q4</li>
+                        <li>Add feature cards (each card = an epic or theme)</li>
+                        <li>Drag them across quarters based on priority</li>
+                        <li>Use connectors to show dependencies</li>
+                    </ol>
+                </div>
+
+                <h3>Facilitating a Remote Workshop in Miro</h3>
+
+                <div class="callout callout-primary">
+                    <h4>🎯 Workshop Facilitation Checklist</h4>
+                    <ol>
+                        <li><strong>Before:</strong>
+                            <ul>
+                                <li>Create the board ahead of time</li>
+                                <li>Add instructions (text boxes explaining each section)</li>
+                                <li>Share link with "Can edit" permissions</li>
+                                <li>Do a tech check (everyone can access? knows how to add sticky notes?)</li>
+                            </ul>
+                        </li>
+                        <li><strong>During:</strong>
+                            <ul>
+                                <li>Start with an icebreaker (e.g., "Add a sticky note with your favorite productivity hack")</li>
+                                <li>Use Miro's timer feature for time-boxed activities</li>
+                                <li>Use voting dots to prioritize ideas democratically</li>
+                                <li>Narrate what you're doing ("I'm now grouping similar ideas...")</li>
+                            </ul>
+                        </li>
+                        <li><strong>After:</strong>
+                            <ul>
+                                <li>Take a screenshot or export as PDF</li>
+                                <li>Share summary with action items</li>
+                                <li>Move action items into Jira/Trello</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+
+                <h3>Miro Keyboard Shortcuts</h3>
+                <ul>
+                    <li><strong>N:</strong> Add sticky note</li>
+                    <li><strong>T:</strong> Add text</li>
+                    <li><strong>C:</strong> Add comment</li>
+                    <li><strong>F:</strong> Add frame (container for grouping)</li>
+                    <li><strong>Space + drag:</strong> Pan the board</li>
+                    <li><strong>Cmd/Ctrl + D:</strong> Duplicate selection</li>
+                </ul>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 4.3: Miro Collaboration</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-4-3" onchange="updateCheckpoint(4, 3, this.checked)">
+                        <span>I can facilitate workshops and visual planning sessions in Miro</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 4.4: Zoom for Remote Ceremonies -->
+            <section class="lesson-section">
+                <h2>4.4: Running Effective Remote Ceremonies via Zoom</h2>
+                <p class="section-intro">As a Product Owner, you'll run or participate in many meetings: sprint planning, reviews, retrospectives, stakeholder demos. Here's how to make them not suck.</p>
+
+                <h3>Zoom Setup for Professionalism</h3>
+
+                <div class="sub-task">
+                    <h4>1. Settings to Enable</h4>
+                    <ul>
+                        <li><strong>Enable video by default:</strong> Face-to-face builds trust</li>
+                        <li><strong>Enable waiting room:</strong> Prevents random people from crashing</li>
+                        <li><strong>Mute participants on entry:</strong> Avoids chaos at the start</li>
+                        <li><strong>Enable screen sharing (host only or everyone):</strong> Depends on meeting type</li>
+                        <li><strong>Record to cloud:</strong> For retrospectives and stakeholder reviews</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Your Setup</h4>
+                    <ul>
+                        <li><strong>Good lighting:</strong> Face a window or use a ring light</li>
+                        <li><strong>Neutral background:</strong> Or use virtual background (blurred or brand logo)</li>
+                        <li><strong>Headset with mic:</strong> Better audio quality than laptop mic</li>
+                        <li><strong>Camera at eye level:</strong> Don't look down at laptop camera</li>
+                    </ul>
+                </div>
+
+                <h3>Meeting-Specific Best Practices</h3>
+
+                <div class="sub-task">
+                    <h4>Sprint Planning (2 hours)</h4>
+                    <p><strong>Agenda:</strong></p>
+                    <ol>
+                        <li>(10 min) Review sprint goal and top backlog priorities</li>
+                        <li>(60 min) Team pulls stories into sprint, discusses approach</li>
+                        <li>(40 min) Break down stories into tasks, estimate</li>
+                        <li>(10 min) Confirm commitment and sprint goal</li>
+                    </ol>
+                    <p><strong>Zoom tips:</strong></p>
+                    <ul>
+                        <li>Share your screen (Jira board)</li>
+                        <li>Use breakout rooms if team needs to discuss complex stories separately</li>
+                        <li>Record meeting for anyone who couldn't attend</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Daily Standup (15 min)</h4>
+                    <p><strong>Format:</strong> Each person shares: What I did yesterday, What I'm doing today, Any blockers</p>
+                    <p><strong>Zoom tips:</strong></p>
+                    <ul>
+                        <li>Don't share screen (quick verbal updates only)</li>
+                        <li>Use gallery view so everyone sees each other</li>
+                        <li>Mute yourself when not speaking</li>
+                        <li>Save deeper discussions for after ("let's take that offline")</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Sprint Review / Demo (1 hour)</h4>
+                    <p><strong>Agenda:</strong></p>
+                    <ol>
+                        <li>(5 min) PO recaps sprint goal</li>
+                        <li>(35 min) Team demos completed work</li>
+                        <li>(15 min) Stakeholder feedback and questions</li>
+                        <li>(5 min) Preview next sprint priorities</li>
+                    </ol>
+                    <p><strong>Zoom tips:</strong></p>
+                    <ul>
+                        <li>Developer shares screen to demo features</li>
+                        <li>PO manages Q&A (don't let one person dominate)</li>
+                        <li>Record for stakeholders who couldn't attend</li>
+                        <li>Use polling feature if you want quick feedback ("Should we prioritize mobile next? Yes/No")</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Sprint Retrospective (45 min)</h4>
+                    <p><strong>Agenda:</strong></p>
+                    <ol>
+                        <li>(10 min) Review action items from last retro</li>
+                        <li>(20 min) What went well / What didn't / Ideas for improvement</li>
+                        <li>(10 min) Vote on top 2-3 action items</li>
+                        <li>(5 min) Assign owners and due dates</li>
+                    </ol>
+                    <p><strong>Zoom tips:</strong></p>
+                    <ul>
+                        <li>Share Miro board for collaborative sticky notes</li>
+                        <li>Use breakout rooms for smaller group discussions</li>
+                        <li>Encourage cameras on (builds psychological safety)</li>
+                    </ul>
+                </div>
+
+                <h3>Handling Common Zoom Issues</h3>
+
+                <div class="callout callout-warning">
+                    <h4>⚠️ Problem: Low Engagement</h4>
+                    <p><strong>Signs:</strong> People multitasking, not responding, cameras off</p>
+                    <p><strong>Solutions:</strong></p>
+                    <ul>
+                        <li>Start with a check-in question ("On a scale 1-5, how's your energy today?")</li>
+                        <li>Call on people by name ("Sarah, what's your take on this?")</li>
+                        <li>Use polls or reactions to get quick feedback</li>
+                        <li>Keep meetings shorter (45 min > 60 min)</li>
+                    </ul>
+                </div>
+
+                <div class="callout callout-warning">
+                    <h4>⚠️ Problem: Meeting Hijacked by One Person</h4>
+                    <p><strong>Solutions:</strong></p>
+                    <ul>
+                        <li>"Great point, let's hear from others too"</li>
+                        <li>"In the interest of time, let's take this offline"</li>
+                        <li>Use a "talking token" rule (only speaker has unmuted mic)</li>
+                    </ul>
+                </div>
+
+                <div class="callout callout-warning">
+                    <h4>⚠️ Problem: Technical Difficulties</h4>
+                    <p><strong>Prevention:</strong></p>
+                    <ul>
+                        <li>Start meetings 2 minutes early to troubleshoot</li>
+                        <li>Have a backup plan (phone dial-in numbers)</li>
+                        <li>Test screen sharing before important demos</li>
+                    </ul>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 4.4: Remote Facilitation</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-4-4" onchange="updateCheckpoint(4, 4, this.checked)">
+                        <span>I can run effective Agile ceremonies via Zoom</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 4.5: Slack for Async Collaboration -->
+            <section class="lesson-section">
+                <h2>4.5: Slack Best Practices for Product Owners</h2>
+                <p class="section-intro">Slack is where most daily communication happens. Used well, it's efficient and transparent. Used poorly, it's an always-on distraction machine.</p>
+
+                <h3>Channel Organization</h3>
+
+                <p><strong>Channels to create/join as a PO:</strong></p>
+
+                <div class="sub-task">
+                    <h4>1. #product-team</h4>
+                    <p><strong>Purpose:</strong> Daily coordination between PO, designers, and devs</p>
+                    <p><strong>Use for:</strong> Quick questions, status updates, links to Jira stories</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. #engineering</h4>
+                    <p><strong>Purpose:</strong> Developer discussions</p>
+                    <p><strong>Use for:</strong> Technical questions, deployment notifications</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. #product-feedback</h4>
+                    <p><strong>Purpose:</strong> Collect feature requests and user pain points</p>
+                    <p><strong>Use for:</strong> Anyone (sales, support, marketing) can drop feedback here</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>4. #launches</h4>
+                    <p><strong>Purpose:</strong> Announce new features and releases</p>
+                    <p><strong>Use for:</strong> Celebrate wins, keep everyone informed</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>5. #incidents</h4>
+                    <p><strong>Purpose:</strong> Production issues and bugs</p>
+                    <p><strong>Use for:</strong> Real-time coordination during outages</p>
+                </div>
+
+                <h3>Slack Communication Best Practices</h3>
+
+                <div class="callout callout-primary">
+                    <h4>✅ Do This</h4>
+                    <ul>
+                        <li><strong>Use threads:</strong> Reply in thread to keep channels organized</li>
+                        <li><strong>Broadcast important updates:</strong> After threading, click "Also send to #channel" for visibility</li>
+                        <li><strong>Use @here (only online people) vs @channel (everyone):</strong> Respect people's time</li>
+                        <li><strong>Link to Jira/docs:</strong> "See PROD-123 for details" instead of retyping everything</li>
+                        <li><strong>Use status updates:</strong> Set status to 🗓️ "In a meeting" or 🏠 "Out until 2pm"</li>
+                        <li><strong>Schedule send:</strong> Write message now, schedule it to send during work hours</li>
+                    </ul>
+                </div>
+
+                <div class="callout callout-warning">
+                    <h4>❌ Don't Do This</h4>
+                    <ul>
+                        <li><strong>Don't DM questions that should be public:</strong> Sharing knowledge benefits everyone</li>
+                        <li><strong>Don't expect instant responses:</strong> Slack is async. Give people 2-4 hours to reply.</li>
+                        <li><strong>Don't use Slack for complex decisions:</strong> Schedule a meeting or use a doc</li>
+                        <li><strong>Don't say "Hi" and wait:</strong> Just ask your question immediately</li>
+                    </ul>
+                </div>
+
+                <h3>Slack Workflows & Automations</h3>
+
+                <div class="sub-task">
+                    <h4>1. Daily Standup Bot</h4>
+                    <p>Set up a bot that prompts team members at 9am: "What are you working on today?"</p>
+                    <p><strong>Tools:</strong> Geekbot, Standuply, or Slack's built-in workflow builder</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Jira Integration</h4>
+                    <p>Connect Jira to Slack so updates post automatically:</p>
+                    <ul>
+                        <li>"PROD-123 moved to In Review" → posts to #product-team</li>
+                        <li>"New bug created" → posts to #incidents</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Feedback Collection</h4>
+                    <p>Create a Slack command: <code>/feedback [your idea]</code></p>
+                    <p>Automatically creates a Jira ticket and posts to #product-feedback</p>
+                </div>
+
+                <h3>Managing Notifications</h3>
+
+                <p><strong>Suggested settings:</strong></p>
+                <ul>
+                    <li><strong>Notification schedule:</strong> 9am-6pm only (mute outside work hours)</li>
+                    <li><strong>Notify for:</strong> Direct messages, @mentions, and keywords like "urgent" or your name</li>
+                    <li><strong>Do Not Disturb:</strong> Enable during deep work blocks (e.g., 2-4pm daily)</li>
+                    <li><strong>Mobile:</strong> Only notify for DMs and @mentions (not every channel message)</li>
+                </ul>
+
+                <div class="tip-box">
+                    <strong>💡 Pro Tip:</strong> Close Slack during sprint planning and backlog refinement. Those meetings need full attention. Check Slack after.
+                </div>
+
+                <h3>Using Slack for Stakeholder Updates</h3>
+
+                <p>Create a weekly update template:</p>
+
+                <div class="code-block">
+                    <pre><code>**📊 Product Update - Week of Jan 22**
+
+**✅ Shipped This Week:**
+- Improved onboarding flow (15% increase in activation!)
+- Fixed password reset bug affecting 200 users
+- Launched dark mode (beta)
+
+**🚧 In Progress:**
+- Team collaboration features (60% complete)
+- Mobile app design phase
+
+**🔜 Next Week:**
+- Sprint planning for Q1 initiatives
+- User research interviews (5 scheduled)
+
+**🚨 Blockers:**
+- Waiting on legal review for T&C updates
+
+Questions? Reply in thread 👇</code></pre>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy Template</button>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 4.5: Slack Mastery</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-4-5" onchange="updateCheckpoint(4, 5, this.checked)">
+                        <span>I can use Slack effectively for async collaboration and stakeholder updates</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Section Complete -->
+            <section class="lesson-section">
+                <h2>Section 4 Complete! 🎉</h2>
+                
+                <div class="completion-summary">
+                    <h3>You Now Master These Tools</h3>
+                    <ul>
+                        <li>✅ Jira: Backlog management, sprint planning, and tracking</li>
+                        <li>✅ Trello: Simple kanban workflows for small teams</li>
+                        <li>✅ Miro: Visual collaboration for workshops and planning</li>
+                        <li>✅ Zoom: Running effective remote Agile ceremonies</li>
+                        <li>✅ Slack: Async communication and stakeholder updates</li>
+                    </ul>
+
+                    <div class="callout callout-success">
+                        <h4>🎓 You're Tool-Ready</h4>
+                        <p>You can now walk into any product team and immediately contribute using the industry-standard tools. These five platforms cover 90% of a Product Owner's daily work.</p>
+                        <p><strong>Final section:</strong> Section 5 teaches you how to land your first Product Owner role and build your career.</p>
+                    </div>
+                </div>
+
+                <div class="next-steps">
+                    <h3>Up Next: Section 5</h3>
+                    <p><strong>Your Product Owner Career Path</strong></p>
+                    <p>Resume building, interview preparation, certification options, and how to continue growing as a Product Owner.</p>
+                </div>
+
+                <div class="day-complete-actions">
+                    <button class="btn btn-complete" onclick="completeDay(4)">Mark Section 4 Complete</button>
+                    <a href="section-5.html" class="btn btn-next">Continue to Section 5 →</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/progress.js"></script>
+    <script src="../js/lesson.js"></script>
+    <script>
+        function copyCode(btn) {
+            const code = btn.previousElementSibling.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy', 2000);
+            });
+        }
+
+        function updateCheckpoint(section, checkpoint, completed) {
+            courseProgress.markCheckpoint(section, `checkpoint-${checkpoint}`, completed);
+            updateDayProgress();
+        }
+
+        function updateDayProgress() {
+            const checkpoints = [1, 2, 3, 4, 5];
+            let completed = 0;
+            checkpoints.forEach(cp => {
+                if (courseProgress.isCheckpointComplete(4, `checkpoint-${cp}`)) {
+                    completed++;
+                }
+            });
+            
+            const percent = (completed / checkpoints.length) * 100;
+            document.getElementById('dayProgress').style.width = percent + '%';
+            document.getElementById('checkpointsComplete').textContent = completed;
+        }
+
+        function completeDay(sectionNum) {
+            courseProgress.markDayComplete(sectionNum);
+            alert('🎉 Section 4 complete! You now master the essential PO tools.\n\nReady for the final section?');
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            [1, 2, 3, 4, 5].forEach(cp => {
+                const checkbox = document.getElementById(`checkpoint-4-${cp}`);
+                if (checkbox) {
+                    checkbox.checked = courseProgress.isCheckpointComplete(4, `checkpoint-${cp}`);
+                }
+            });
+            updateDayProgress();
+            
+            document.getElementById('navProgress').textContent = courseProgress.getProgressPercent() + '%';
+            
+            for (let i = 1; i <= 5; i++) {
+                const navDay = document.querySelector(`.nav-day[data-day="${i}"]`);
+                if (navDay && courseProgress.isDayComplete(i)) {
+                    navDay.classList.add('completed');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

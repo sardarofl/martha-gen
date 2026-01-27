@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS to $100 - Interactive Course</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+    <div class="hero">
+        <div class="container">
+            <h1>🚀 AWS to $100</h1>
+            <p class="tagline">7-Day Interactive Course: Engineer to Paid Freelancer</p>
+            
+            <div class="hero-stats">
+                <div class="stat-box">
+                    <div class="stat-number">7</div>
+                    <div class="stat-label">Days</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">$100+</div>
+                    <div class="stat-label">First Gig</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">15-20</div>
+                    <div class="stat-label">Hours Total</div>
+                </div>
+            </div>
+
+            <div class="progress-overview">
+                <h3>Your Progress</h3>
+                <div class="progress-bar-large">
+                    <div class="progress-fill" id="overallProgress" style="width: 0%"></div>
+                </div>
+                <p class="progress-text"><span id="progressPercent">0</span>% Complete • <span id="completedDays">0</span>/7 Days</p>
+            </div>
+
+            <a href="days/day-1.html" class="cta-button">Start Course →</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <section class="course-overview">
+            <h2>What You'll Build</h2>
+            <div class="outcomes-grid">
+                <div class="outcome-card">
+                    <div class="outcome-icon">📁</div>
+                    <h3>Portfolio</h3>
+                    <p>3 GitHub repos proving your skills</p>
+                </div>
+                <div class="outcome-card">
+                    <div class="outcome-icon">🤖</div>
+                    <h3>Telegram Bot</h3>
+                    <p>Live bot deployed on AWS</p>
+                </div>
+                <div class="outcome-card">
+                    <div class="outcome-icon">🌐</div>
+                    <h3>Full-Stack App</h3>
+                    <p>Dashboard showcasing integration skills</p>
+                </div>
+                <div class="outcome-card">
+                    <div class="outcome-icon">💼</div>
+                    <h3>Freelance Profiles</h3>
+                    <p>Upwork/Fiverr ready to receive clients</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="curriculum">
+            <h2>Course Curriculum</h2>
+            <div class="day-list">
+                <a href="days/day-1.html" class="day-item" data-day="1">
+                    <div class="day-check" id="check-1">
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="day-info">
+                        <div class="day-header-row">
+                            <h3>Day 1: Document Your Power</h3>
+                            <span class="time-badge">⏱ 2h</span>
+                        </div>
+                        <p>Create portfolio proof of your deployed systems</p>
+                        <div class="day-topics">
+                            <span class="topic-tag">Screenshots</span>
+                            <span class="topic-tag">Architecture Docs</span>
+                            <span class="topic-tag">GitHub Setup</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="days/day-2.html" class="day-item" data-day="2">
+                    <div class="day-check" id="check-2">
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="day-info">
+                        <div class="day-header-row">
+                            <h3>Day 2: AWS Deployment Mastery</h3>
+                            <span class="time-badge">⏱ 2.5h</span>
+                        </div>
+                        <p>Build reusable deployment scripts for quick client delivery</p>
+                        <div class="day-topics">
+                            <span class="topic-tag">EC2 Setup</span>
+                            <span class="topic-tag">Deployment Scripts</span>
+                            <span class="topic-tag">SSL/Nginx</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="days/day-3.html" class="day-item" data-day="3">
+                    <div class="day-check" id="check-3">
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="day-info">
+                        <div class="day-header-row">
+                            <h3>Day 3: API Integration Patterns</h3>
+                            <span class="time-badge">⏱ 2h</span>
+                        </div>
+                        <p>Universal patterns for connecting any REST API</p>
+                        <div class="day-topics">
+                            <span class="topic-tag">REST/HTTP</span>
+                            <span class="topic-tag">Auth Methods</span>
+                            <span class="topic-tag">Error Handling</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="days/day-4.html" class="day-item" data-day="4">
+                    <div class="day-check" id="check-4">
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="day-info">
+                        <div class="day-header-row">
+                            <h3>Day 4: Build a Telegram Bot</h3>
+                            <span class="time-badge">⏱ 2.5h</span>
+                        </div>
+                        <p>Create and deploy a production-ready bot from scratch</p>
+                        <div class="day-topics">
+                            <span class="topic-tag">Bot API</span>
+                            <span class="topic-tag">Webhooks</span>
+                            <span class="topic-tag">Deployment</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="days/day-5.html" class="day-item" data-day="5">
+                    <div class="day-check" id="check-5">
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="day-info">
+                        <div class="day-header-row">
+                            <h3>Day 5: DevOps Automation</h3>
+                            <span class="time-badge">⏱ 2h</span>
+                        </div>
+                        <p>Build 5 scripts clients will pay for</p>
+                        <div class="day-topics">
+                            <span class="topic-tag">Backups</span>
+                            <span class="topic-tag">Monitoring</span>
+                            <span class="topic-tag">Log Management</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="days/day-6.html" class="day-item" data-day="6">
+                    <div class="day-check" id="check-6">
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="day-info">
+                        <div class="day-header-row">
+                            <h3>Day 6: Showcase Project</h3>
+                            <span class="time-badge">⏱ 3h</span>
+                        </div>
+                        <p>Full-stack dashboard that proves you can do everything</p>
+                        <div class="day-topics">
+                            <span class="topic-tag">Backend API</span>
+                            <span class="topic-tag">Frontend</span>
+                            <span class="topic-tag">Integration</span>
+                        </div>
+                    </div>
+                </a>
+
+                <a href="days/day-7.html" class="day-item" data-day="7">
+                    <div class="day-check" id="check-7">
+                        <svg class="check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="day-info">
+                        <div class="day-header-row">
+                            <h3>Day 7: Launch & Apply</h3>
+                            <span class="time-badge">⏱ 3h</span>
+                        </div>
+                        <p>Polish profiles, write proposals, apply to 15+ jobs</p>
+                        <div class="day-topics">
+                            <span class="topic-tag">Upwork</span>
+                            <span class="topic-tag">Fiverr</span>
+                            <span class="topic-tag">Proposals</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="faq">
+            <h2>Course Details</h2>
+            <div class="faq-grid">
+                <div class="faq-item">
+                    <h3>Who is this for?</h3>
+                    <p>Engineers with basic coding/AWS experience who want to start freelancing fast. Not for complete beginners.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>What if I get stuck?</h3>
+                    <p>Ask Martha (me!) for help at any point. I can debug, review code, write proposals, etc.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>How long until first $100?</h3>
+                    <p>Realistic timeline: 1-2 weeks after Day 7. Best case: 2-3 days. Depends on how aggressively you apply.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>Can I sell this course?</h3>
+                    <p>Yes! There's a bonus section on how to rebrand and sell it for $50-100 on Gumroad.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="cta-section">
+            <h2>Ready to make your first $100?</h2>
+            <a href="days/day-1.html" class="cta-button">Start Day 1 →</a>
+        </div>
+    </div>
+
+    <footer>
+        <p>Built for engineers, by engineers • 2026</p>
+    </footer>
+
+    <script src="js/progress.js"></script>
+</body>
+</html>

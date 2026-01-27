@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 2: Customer Research & Product Planning | PO Mastery</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/lesson.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-logo">📊 Product Owner Mastery</a>
+            <div class="nav-progress">
+                <span class="nav-progress-text">Progress: <strong id="navProgress">0%</strong></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="lesson-container">
+        <aside class="sidebar">
+            <div class="sidebar-content">
+                <h3>Course Navigation</h3>
+                <nav class="lesson-nav">
+                    <a href="section-1.html" class="nav-day" data-day="1">
+                        <span class="day-number">01</span>
+                        <span class="day-title">The PO Role</span>
+                    </a>
+                    <a href="section-2.html" class="nav-day active" data-day="2">
+                        <span class="day-number">02</span>
+                        <span class="day-title">Research & Planning</span>
+                    </a>
+                    <a href="section-3.html" class="nav-day" data-day="3">
+                        <span class="day-number">03</span>
+                        <span class="day-title">Estimation & Priority</span>
+                    </a>
+                    <a href="section-4.html" class="nav-day" data-day="4">
+                        <span class="day-number">04</span>
+                        <span class="day-title">Tools Mastery</span>
+                    </a>
+                    <a href="section-5.html" class="nav-day" data-day="5">
+                        <span class="day-number">05</span>
+                        <span class="day-title">Career Path</span>
+                    </a>
+                </nav>
+
+                <div class="day-progress-widget">
+                    <h4>Section 2 Progress</h4>
+                    <div class="mini-progress-bar">
+                        <div class="mini-progress-fill" id="dayProgress"></div>
+                    </div>
+                    <p class="mini-progress-text"><span id="checkpointsComplete">0</span>/5 checkpoints</p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="lesson-content">
+            <header class="lesson-header">
+                <div class="lesson-meta">
+                    <span class="lesson-number">Section 2</span>
+                    <span class="lesson-time">⏱ 2.5 hours</span>
+                </div>
+                <h1>Customer Research & Product Planning</h1>
+                <p class="lesson-intro">Great products aren't built on hunches—they're built on real customer insights. In this section, you'll learn how to discover what users actually need, validate ideas before building, and create roadmaps that align teams around a shared vision.</p>
+                
+                <div class="lesson-objectives">
+                    <h3>🎯 Learning Outcomes</h3>
+                    <ul>
+                        <li>Conduct effective user interviews that uncover real problems</li>
+                        <li>Build user personas that guide product decisions</li>
+                        <li>Create product roadmaps that communicate strategy</li>
+                        <li>Define MVPs (Minimum Viable Products) that validate assumptions</li>
+                        <li>Translate research insights into actionable user stories</li>
+                    </ul>
+                </div>
+            </header>
+
+            <!-- Module 2.1: Why Customer Research Matters -->
+            <section class="lesson-section">
+                <h2>2.1: Why Customer Research Matters</h2>
+                <p>Here's the uncomfortable truth: most product features fail. They get built, shipped, and... nobody uses them.</p>
+
+                <div class="callout callout-warning">
+                    <h4>⚠️ The Stats</h4>
+                    <p>According to research from Pendo:</p>
+                    <ul>
+                        <li><strong>80% of features are rarely or never used</strong></li>
+                        <li>The average feature takes 3-6 months to build</li>
+                        <li>Companies waste millions building things customers don't want</li>
+                    </ul>
+                </div>
+
+                <h3>The Root Cause</h3>
+                <p>Why does this happen? Because teams build based on:</p>
+                <ul>
+                    <li><strong>Assumptions:</strong> "I think users want X"</li>
+                    <li><strong>HiPPO (Highest Paid Person's Opinion):</strong> The CEO said to build it</li>
+                    <li><strong>Competitor copying:</strong> They have it, so we need it too</li>
+                    <li><strong>Gut feelings:</strong> "This feels like the right move"</li>
+                </ul>
+
+                <p>None of these are inherently wrong, but they're <strong>not validated with real users.</strong></p>
+
+                <h3>What Customer Research Does</h3>
+                <p>Good customer research:</p>
+                <ol>
+                    <li><strong>Reduces risk:</strong> You know there's demand before investing months of dev time</li>
+                    <li><strong>Uncovers hidden problems:</strong> Users often struggle with things you never considered</li>
+                    <li><strong>Validates (or invalidates) assumptions:</strong> You learn you were wrong before it's expensive</li>
+                    <li><strong>Builds empathy:</strong> You understand users as real people, not abstract "personas"</li>
+                    <li><strong>Aligns the team:</strong> When everyone hears customer pain firsthand, priorities become obvious</li>
+                </ol>
+
+                <div class="callout callout-success">
+                    <h4>💡 Real Example: Slack</h4>
+                    <p>Slack started as an internal tool for a gaming company. They only turned it into a product after noticing <strong>other teams asking to use it.</strong> They researched why—discovered teams loved async communication—and built features around that insight.</p>
+                    <p><strong>Result:</strong> $27 billion company. All because they listened to real user needs.</p>
+                </div>
+
+                <h3>The Product Owner's Research Mindset</h3>
+                <p>As a PO, you're not a researcher in the academic sense. You're a <strong>problem detective.</strong> Your job:</p>
+                <ul>
+                    <li>Talk to users constantly (not just once during "research phase")</li>
+                    <li>Observe how they actually use the product (not how you think they use it)</li>
+                    <li>Ask "why" relentlessly until you uncover the real problem</li>
+                    <li>Stay curious, even when you think you already know the answer</li>
+                </ul>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 2.1: Research Foundation</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-2-1" onchange="updateCheckpoint(2, 1, this.checked)">
+                        <span>I understand why customer research is critical and what it accomplishes</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 2.2: Conducting User Interviews -->
+            <section class="lesson-section">
+                <h2>2.2: Conducting Effective User Interviews</h2>
+                <p class="section-intro">User interviews are your most powerful research tool. Done right, they reveal problems you never knew existed. Done wrong, they confirm what you already believe (confirmation bias).</p>
+
+                <h3>Before the Interview: Preparation</h3>
+
+                <div class="sub-task">
+                    <h4>1. Define Your Research Goal</h4>
+                    <p>Don't interview just to "learn about users." Be specific:</p>
+                    <ul>
+                        <li><strong>Bad:</strong> "Learn what users think about our app"</li>
+                        <li><strong>Good:</strong> "Understand why users abandon the onboarding flow after step 2"</li>
+                        <li><strong>Good:</strong> "Discover what daily workflow looks like for sales managers using CRMs"</li>
+                    </ul>
+                    <p>Specific goals lead to actionable insights.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Recruit the Right People</h4>
+                    <p><strong>Who to talk to:</strong></p>
+                    <ul>
+                        <li><strong>Current users</strong> (especially power users and those who recently churned)</li>
+                        <li><strong>Target users</strong> (people in your ideal customer profile who don't use you yet)</li>
+                        <li><strong>Edge cases</strong> (users with unusual workflows can reveal hidden assumptions)</li>
+                    </ul>
+
+                    <p><strong>How many interviews?</strong></p>
+                    <p>5-8 interviews usually surface 80% of major insights. After that, you start hearing repeated themes.</p>
+
+                    <p><strong>Where to find them:</strong></p>
+                    <ul>
+                        <li>Email your user base (offer a small incentive like a $25 gift card)</li>
+                        <li>Post in relevant communities (LinkedIn groups, Reddit, Slack communities)</li>
+                        <li>Ask customer support to connect you with users who filed tickets</li>
+                        <li>Use tools like UserInterviews.com or Respondent.io</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Write an Interview Guide</h4>
+                    <p>Prepare 8-12 open-ended questions. Here's a template:</p>
+
+                    <div class="code-block">
+                        <pre><code>**User Interview Guide Template**
+
+**Warm-up (5 min)**
+1. Tell me about your role and what a typical day looks like for you.
+2. What are the biggest challenges you face in your work?
+
+**Context (10 min)**
+3. Walk me through the last time you [did the task your product helps with].
+   - What triggered you to do it?
+   - What steps did you take?
+   - What went well? What was frustrating?
+
+4. What tools do you currently use to solve this problem?
+   - What do you love about them?
+   - What drives you crazy?
+
+**Problem Exploration (15 min)**
+5. If you could wave a magic wand and fix one thing about [problem area], what would it be?
+
+6. Tell me about a time when [problem] caused a real issue for you.
+   - What happened?
+   - How did you work around it?
+   - What was the impact?
+
+7. How much time do you spend dealing with [problem] per week?
+
+**Solution Validation (if applicable) (10 min)**
+8. [Show mockup/prototype] What's your first reaction to this?
+
+9. How would this fit into your current workflow?
+
+10. What would make this a "must-have" vs "nice-to-have" for you?
+
+**Wrap-up (5 min)**
+11. Is there anything I didn't ask about that you think is important?
+
+12. Would you be open to a follow-up conversation once we build this?</code></pre>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy Template</button>
+                    </div>
+                </div>
+
+                <h3>During the Interview: Best Practices</h3>
+
+                <div class="callout callout-primary">
+                    <h4>🎯 The Golden Rule</h4>
+                    <p><strong>Ask about past behavior, not future intent.</strong></p>
+                    <p>❌ "Would you use a feature that does X?" → People will say yes to be polite<br>
+                    ✅ "Tell me about the last time you needed X" → Reveals real behavior</p>
+                </div>
+
+                <h4>Do's:</h4>
+                <ul>
+                    <li><strong>Ask open-ended questions:</strong> "Tell me about..." not "Do you like...?"</li>
+                    <li><strong>Dig deeper with "why":</strong> When they mention something, ask "Why is that important?" or "Tell me more about that"</li>
+                    <li><strong>Listen more than you talk:</strong> Aim for 80% them, 20% you</li>
+                    <li><strong>Embrace silence:</strong> After they answer, pause for 3 seconds. They'll often add more valuable details.</li>
+                    <li><strong>Record the session:</strong> (with permission) so you can focus on listening, not note-taking</li>
+                    <li><strong>Observe their environment:</strong> If in person, look at their desk/screen. You'll see workarounds and tools they didn't mention.</li>
+                </ul>
+
+                <h4>Don'ts:</h4>
+                <ul>
+                    <li><strong>Don't pitch your solution:</strong> "We're building X, would you use it?" biases their answers</li>
+                    <li><strong>Don't ask leading questions:</strong> "Don't you hate when Y happens?" → they'll agree</li>
+                    <li><strong>Don't explain or defend:</strong> If they criticize your product, just ask "Tell me more about that frustration"</li>
+                    <li><strong>Don't fill the silence:</strong> Let them think. The best insights come after a pause.</li>
+                </ul>
+
+                <h3>After the Interview: Synthesis</h3>
+                <p>Raw interviews are useless until you extract patterns.</p>
+
+                <div class="sub-task">
+                    <h4>1. Take Notes Immediately</h4>
+                    <p>Right after the call, spend 10 minutes writing:</p>
+                    <ul>
+                        <li>Key quotes (verbatim, especially pain points)</li>
+                        <li>Surprising insights</li>
+                        <li>Patterns you're noticing across multiple interviews</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Look for Patterns Across 5+ Interviews</h4>
+                    <p>Create a simple spreadsheet:</p>
+                    
+                    <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.9em;">
+                        <thead>
+                            <tr style="background: var(--bg-light);">
+                                <th style="padding: 10px; border: 1px solid var(--border);">Theme</th>
+                                <th style="padding: 10px; border: 1px solid var(--border);">How Many Mentioned It</th>
+                                <th style="padding: 10px; border: 1px solid var(--border);">Sample Quote</th>
+                                <th style="padding: 10px; border: 1px solid var(--border);">Priority</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid var(--border);">Onboarding too complex</td>
+                                <td style="padding: 10px; border: 1px solid var(--border);">7 out of 8</td>
+                                <td style="padding: 10px; border: 1px solid var(--border);">"I gave up after the 3rd setup screen"</td>
+                                <td style="padding: 10px; border: 1px solid var(--border);">🔴 High</td>
+                            </tr>
+                            <tr style="background: var(--bg-light);">
+                                <td style="padding: 10px; border: 1px solid var(--border);">Need mobile access</td>
+                                <td style="padding: 10px; border: 1px solid var(--border);">3 out of 8</td>
+                                <td style="padding: 10px; border: 1px solid var(--border);">"I'd use it more if it had an app"</td>
+                                <td style="padding: 10px; border: 1px solid var(--border);">🟡 Medium</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid var(--border);">Export to Excel</td>
+                                <td style="padding: 10px; border: 1px solid var(--border);">2 out of 8</td>
+                                <td style="padding: 10px; border: 1px solid var(--border);">"I always export and work in Excel"</td>
+                                <td style="padding: 10px; border: 1px solid var(--border);">🟢 Low</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p>If 5+ people mention the same pain point, it's real. That goes in your backlog.</p>
+                </div>
+
+                <div class="callout callout-success">
+                    <h4>💼 Real Example</h4>
+                    <p>A SaaS company interviewed 12 churned users. 9 of them mentioned: <strong>"I couldn't figure out how to invite my team."</strong></p>
+                    <p><strong>Action taken:</strong> Redesigned onboarding to make team invites the 2nd step (not buried in settings).</p>
+                    <p><strong>Result:</strong> Churn dropped 22% in the next quarter.</p>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 2.2: Interview Skills</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-2-2" onchange="updateCheckpoint(2, 2, this.checked)">
+                        <span>I can prepare for, conduct, and synthesize insights from user interviews</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 2.3: Building User Personas -->
+            <section class="lesson-section">
+                <h2>2.3: Creating User Personas That Actually Help</h2>
+                <p class="section-intro">Personas get a bad rap because most are useless: "Meet Sarah, 32, likes yoga and lattes." Who cares? Good personas help you make decisions. Bad ones gather dust in a Google Doc.</p>
+
+                <h3>What Makes a Good Persona?</h3>
+                <p>A useful persona answers:</p>
+                <ul>
+                    <li><strong>Who is this person?</strong> (role, not demographics)</li>
+                    <li><strong>What are they trying to accomplish?</strong> (goals)</li>
+                    <li><strong>What's blocking them?</strong> (pain points)</li>
+                    <li><strong>How do they currently solve this?</strong> (existing behavior)</li>
+                    <li><strong>What would make them switch to us?</strong> (motivations)</li>
+                </ul>
+
+                <h3>Persona Template</h3>
+                <div class="code-block">
+                    <pre><code>**Persona: [Give them a name]**
+
+**Role:** [Job title and responsibilities]
+**Company Size:** [If B2B - small team, mid-size company, enterprise]
+
+**🎯 Primary Goal**
+[What they're trying to achieve in their work]
+
+**😤 Pain Points**
+1. [Specific problem they face daily]
+2. [Another frustration]
+3. [Third major pain point]
+
+**🔧 Current Tools & Workarounds**
+- [Tool 1 they use and why]
+- [Tool 2 they use and why]
+- [Hacky workaround they've built]
+
+**💭 Jobs to Be Done**
+When [situation], I want to [motivation], so I can [expected outcome].
+
+**✅ What Success Looks Like**
+[How they measure if a tool is working for them]
+
+**🚫 Deal Breakers**
+- [Something that would make them NOT use your product]
+- [Another red flag]
+
+**💬 Quote from Research**
+"[Actual quote from an interview that captures their mindset]"</code></pre>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy Template</button>
+                </div>
+
+                <h3>Example: Real Persona</h3>
+                <div class="callout callout-primary">
+                    <h4>Persona: "Busy Brenda" - Marketing Manager</h4>
+                    <p><strong>Role:</strong> Marketing Manager at a 50-person SaaS company. Manages 3 direct reports, reports to CMO.</p>
+
+                    <p><strong>🎯 Primary Goal:</strong> Prove marketing's impact on revenue without spending all day in spreadsheets.</p>
+
+                    <p><strong>😤 Pain Points:</strong></p>
+                    <ul>
+                        <li>Data scattered across 7 tools (Google Analytics, HubSpot, ads platforms, Salesforce)</li>
+                        <li>CEO asks "what's our CAC?" and it takes her 2 hours to calculate it manually</li>
+                        <li>No time to analyze data because she's pulling reports all day</li>
+                    </ul>
+
+                    <p><strong>🔧 Current Tools:</strong></p>
+                    <ul>
+                        <li><strong>Google Sheets:</strong> Manually consolidates data from 7 sources every Monday</li>
+                        <li><strong>Google Data Studio:</strong> Tried it, too complex to set up, gave up</li>
+                        <li><strong>HubSpot Reports:</strong> Good for email metrics, terrible for full-funnel view</li>
+                    </ul>
+
+                    <p><strong>💭 Jobs to Be Done:</strong><br>
+                    When my CEO asks about marketing performance, I want to pull up a real-time dashboard, so I can answer in 30 seconds instead of scrambling for 2 hours.</p>
+
+                    <p><strong>✅ Success Looks Like:</strong></p>
+                    <ul>
+                        <li>One dashboard with all key metrics updated automatically</li>
+                        <li>Can answer "what's working?" in under 5 minutes</li>
+                        <li>Spend time optimizing campaigns, not building reports</li>
+                    </ul>
+
+                    <p><strong>🚫 Deal Breakers:</strong></p>
+                    <ul>
+                        <li>If it takes more than 30 minutes to set up, she won't finish</li>
+                        <li>If it requires SQL knowledge, she'll bounce</li>
+                    </ul>
+
+                    <p><strong>💬 Quote:</strong><br>
+                    "I just want to know if our ads are working without spending my entire Monday in Excel hell."</p>
+                </div>
+
+                <h3>How to Use Personas</h3>
+                <p>Once you have 2-4 personas, use them for:</p>
+
+                <div class="sub-task">
+                    <h4>1. Feature Prioritization</h4>
+                    <p>When debating features, ask: <strong>"Which persona does this serve? How critical is it to their goal?"</strong></p>
+                    <p>If it doesn't map to a primary persona goal, it's probably low priority.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. User Story Writing</h4>
+                    <p>Start stories with the persona name:</p>
+                    <div class="code-block">
+                        <pre><code>As Busy Brenda,
+I want to see all my marketing metrics in one dashboard,
+So I can quickly assess performance without manual data pulls.</code></pre>
+                    </div>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Design Reviews</h4>
+                    <p>Show designs and ask: <strong>"Would Brenda understand this? Would she find this valuable?"</strong></p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>4. Onboarding Optimization</h4>
+                    <p>Build your onboarding flow specifically for your primary persona's workflow.</p>
+                </div>
+
+                <div class="tip-box">
+                    <strong>💡 Pro Tip:</strong> Print personas and put them on the wall near your team. Reference them by name in meetings. "This feature is for Brenda, not for Brian." It keeps the team aligned.
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 2.3: Personas</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-2-3" onchange="updateCheckpoint(2, 3, this.checked)">
+                        <span>I can create actionable user personas based on research insights</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 2.4: Product Roadmapping -->
+            <section class="lesson-section">
+                <h2>2.4: Creating Product Roadmaps</h2>
+                <p class="section-intro">A roadmap is your product's story over time. It answers: "What are we building, when, and why?" Done well, it aligns stakeholders and gives the team direction. Done poorly, it becomes a list of empty promises.</p>
+
+                <h3>What a Roadmap Is (and Isn't)</h3>
+
+                <div class="callout callout-warning">
+                    <h4>⚠️ Common Mistake</h4>
+                    <p><strong>Roadmap ≠ Project Plan</strong></p>
+                    <p>A roadmap is NOT a commitment to specific features on specific dates. That's a project plan. Roadmaps are strategic and flexible. Plans are tactical and fixed.</p>
+                </div>
+
+                <p><strong>A good roadmap communicates:</strong></p>
+                <ul>
+                    <li><strong>Themes:</strong> "Improve onboarding" not "Add 12 specific buttons"</li>
+                    <li><strong>Why:</strong> The problem you're solving, not just features</li>
+                    <li><strong>Timeframes:</strong> "Q2" or "Next 3 months", not "April 15th"</li>
+                    <li><strong>Trade-offs:</strong> What you're NOT doing (just as important)</li>
+                </ul>
+
+                <h3>Types of Roadmaps</h3>
+
+                <div class="sub-task">
+                    <h4>1. Theme-Based Roadmap (Recommended)</h4>
+                    <p>Organize by goals, not features.</p>
+                    
+                    <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                        <thead>
+                            <tr style="background: var(--bg-light);">
+                                <th style="padding: 12px; border: 1px solid var(--border);">Timeframe</th>
+                                <th style="padding: 12px; border: 1px solid var(--border);">Theme</th>
+                                <th style="padding: 12px; border: 1px solid var(--border);">Why It Matters</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 12px; border: 1px solid var(--border);"><strong>Now</strong><br>(This quarter)</td>
+                                <td style="padding: 12px; border: 1px solid var(--border);">Improve New User Onboarding</td>
+                                <td style="padding: 12px; border: 1px solid var(--border);">50% of new users drop off in first session. Reducing friction → more conversions</td>
+                            </tr>
+                            <tr style="background: var(--bg-light);">
+                                <td style="padding: 12px; border: 1px solid var(--border);"><strong>Next</strong><br>(Q2)</td>
+                                <td style="padding: 12px; border: 1px solid var(--border);">Team Collaboration Features</td>
+                                <td style="padding: 12px; border: 1px solid var(--border);">Users keep asking to share work with teammates. Unlocks team pricing tier.</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 12px; border: 1px solid var(--border);"><strong>Later</strong><br>(Q3-Q4)</td>
+                                <td style="padding: 12px; border: 1px solid var(--border);">Mobile App</td>
+                                <td style="padding: 12px; border: 1px solid var(--border);">Power users want on-the-go access. Increases engagement frequency.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>Why this works:</strong> Themes are flexible. If "Improve Onboarding" means adding a tutorial video or redesigning the signup flow, you can decide based on research. You're not locked into specific features.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Now-Next-Later Roadmap</h4>
+                    <p>Simple 3-column view:</p>
+                    <ul>
+                        <li><strong>Now:</strong> What we're actively building (this sprint/month)</li>
+                        <li><strong>Next:</strong> What's coming in 1-3 months</li>
+                        <li><strong>Later:</strong> Ideas we're exploring (6+ months out)</li>
+                    </ul>
+                    <p><strong>Pros:</strong> Low commitment. Easy to move things between columns as priorities shift.</p>
+                    <p><strong>Cons:</strong> Doesn't show dependencies or strategy clearly.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Outcome-Based Roadmap</h4>
+                    <p>Focus on metrics you're trying to move, not features.</p>
+
+                    <div class="code-block">
+                        <pre><code>**Q1 Goal: Increase Trial-to-Paid Conversion by 15%**
+
+Why: Current conversion is 8%. Industry benchmark is 15%.
+
+Initiatives:
+- Simplify pricing page (A/B test 3 variants)
+- Add in-app prompts during high-engagement moments
+- Improve sales handoff process (reduce response time from 24h to 2h)
+
+Success metrics:
+- Trial-to-paid: 8% → 12% (target 15% by EOQ)
+- Time to first value: 48 hours → 24 hours</code></pre>
+                    </div>
+
+                    <p><strong>Why this works:</strong> The team understands the <em>why</em> behind the work. They can suggest creative solutions because you've defined the outcome, not the solution.</p>
+                </div>
+
+                <h3>How to Build Your Roadmap</h3>
+
+                <p><strong>Step 1: Gather Input</strong></p>
+                <ul>
+                    <li>Customer research (what pain points emerged?)</li>
+                    <li>Support tickets (what keeps breaking?)</li>
+                    <li>Sales feedback (what features close deals?)</li>
+                    <li>Analytics (where are users dropping off?)</li>
+                    <li>Business goals (what moves the needle for revenue/growth?)</li>
+                </ul>
+
+                <p><strong>Step 2: Theme and Prioritize</strong></p>
+                <ul>
+                    <li>Group similar ideas into themes</li>
+                    <li>Score each theme using RICE (we'll cover this in Section 3)</li>
+                    <li>Align with company OKRs/goals</li>
+                </ul>
+
+                <p><strong>Step 3: Draft and Share</strong></p>
+                <ul>
+                    <li>Create a visual roadmap (tools: ProductPlan, Roadmunk, Aha!, or even Google Slides)</li>
+                    <li>Share with stakeholders for feedback</li>
+                    <li>Present in a roadmap review meeting</li>
+                </ul>
+
+                <p><strong>Step 4: Communicate Constantly</strong></p>
+                <ul>
+                    <li>Update monthly</li>
+                    <li>When things shift, explain why publicly</li>
+                    <li>Celebrate when themes complete</li>
+                </ul>
+
+                <div class="callout callout-primary">
+                    <h4>🎯 Roadmap Communication Template</h4>
+                    <p>When sharing your roadmap with stakeholders:</p>
+                    <div class="code-block">
+                        <pre><code>Hi team,
+
+Here's our product roadmap for Q2:
+
+**Theme: Improve New User Onboarding**
+- Why: 50% drop-off after signup. Research shows users don't understand core value.
+- What success looks like: Activation rate 40% → 65%
+- Key initiatives: Guided tutorial, simplified first-time flow, welcome email series
+
+**Theme: Team Collaboration**
+- Why: #1 feature request (mentioned by 80% of users in interviews)
+- What success looks like: 30% of users invite at least 1 teammate
+- Key initiatives: Share buttons, @mentions, activity feed
+
+**What we're NOT doing (and why):**
+- Mobile app: Important, but onboarding has bigger impact on growth right now
+- Integrations: Low usage of existing ones; will revisit after collaboration ships
+
+Questions? Let's discuss in Friday's roadmap review.
+
+[Your name]</code></pre>
+                    </div>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 2.4: Roadmapping</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-2-4" onchange="updateCheckpoint(2, 4, this.checked)">
+                        <span>I can create and communicate a strategic product roadmap</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 2.5: Defining MVPs -->
+            <section class="lesson-section">
+                <h2>2.5: Defining MVPs (Minimum Viable Products)</h2>
+                <p class="section-intro">MVP is the most misunderstood concept in product development. It doesn't mean "launch a half-broken product." It means: <strong>build the smallest thing that validates your biggest assumption.</strong></p>
+
+                <h3>What MVP Really Means</h3>
+
+                <p>MVP was coined by Eric Ries (author of The Lean Startup). The idea:</p>
+                <ol>
+                    <li>You have an assumption: "Users need X"</li>
+                    <li>Instead of spending 6 months building X perfectly, you build the simplest version</li>
+                    <li>You launch it to real users</li>
+                    <li>You learn: Was your assumption right? What did you miss?</li>
+                    <li>You iterate based on real feedback</li>
+                </ol>
+
+                <div class="callout callout-warning">
+                    <h4>❌ Common MVP Mistakes</h4>
+                    <p><strong>Mistake 1: Minimum = Crappy</strong><br>
+                    MVP doesn't mean buggy or broken. It means <em>focused</em>. One thing done well beats ten things done poorly.</p>
+
+                    <p><strong>Mistake 2: Shipping Without Learning</strong><br>
+                    If you launch an MVP but don't measure results or talk to users, you wasted the effort. The "viable" part means it's good enough to teach you something.</p>
+
+                    <p><strong>Mistake 3: Building Too Much</strong><br>
+                    "Let's add just one more feature before launch." Repeat 10 times. Six months later, you still haven't shipped. Resist perfectionism.</p>
+                </div>
+
+                <h3>How to Define Your MVP</h3>
+
+                <div class="sub-task">
+                    <h4>Step 1: State Your Riskiest Assumption</h4>
+                    <p>What's the ONE thing that, if wrong, kills the whole idea?</p>
+                    
+                    <p><strong>Example assumptions:</strong></p>
+                    <ul>
+                        <li>"Sales managers will pay for a forecasting tool"</li>
+                        <li>"Users want to book appointments inside our app instead of calling"</li>
+                        <li>"People will use a Chrome extension for this, not a full app"</li>
+                    </ul>
+
+                    <p>Your MVP exists to test THIS assumption, not to build the full vision.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Step 2: Design the Smallest Experiment</h4>
+                    <p>What's the absolute minimum you could build to test your assumption?</p>
+
+                    <p><strong>Example: Testing "Users want appointment booking"</strong></p>
+
+                    <p><strong>Full vision:</strong> AI-powered scheduling app with calendar sync, payment processing, reminders, rescheduling, analytics dashboard</p>
+
+                    <p><strong>MVP version:</strong> A simple landing page with a Calendly embed. "Book a time with us." Track how many people actually book.</p>
+
+                    <p><strong>Why this works:</strong> If nobody books appointments even with Calendly (which is super easy), building a custom scheduler won't help. You just validated demand with zero dev work.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Step 3: Define Success Criteria</h4>
+                    <p>Before you build, decide: <strong>"What results would prove this is worth building?"</strong></p>
+
+                    <p><strong>Examples:</strong></p>
+                    <ul>
+                        <li>"At least 20 people sign up for the beta in the first week"</li>
+                        <li>"10% of trial users activate the new feature"</li>
+                        <li>"5 customers say they'd pay for this"</li>
+                    </ul>
+
+                    <p>If you don't hit the criteria, you either pivot or kill the idea. <strong>That's the value of MVP: learning fast.</strong></p>
+                </div>
+
+                <h3>MVP Techniques</h3>
+
+                <div class="callout callout-success">
+                    <h4>🛠️ MVP Tactics You Can Use Today</h4>
+
+                    <p><strong>1. Wizard of Oz MVP</strong><br>
+                    The user thinks it's automated, but you're doing it manually behind the scenes.</p>
+                    <p><em>Example:</em> Zapier's founders manually connected apps for the first users to validate demand before building automation.</p>
+
+                    <p><strong>2. Concierge MVP</strong><br>
+                    You do the service manually for a few users.</p>
+                    <p><em>Example:</em> Food on Demand started by calling restaurants manually for each order before building their platform.</p>
+
+                    <p><strong>3. Landing Page MVP</strong><br>
+                    Build a page describing the product with a "Sign up for early access" form. See if people actually want it.</p>
+                    <p><em>Example:</em> Dropbox's famous explainer video MVP got 75,000 signups before they built the product.</p>
+
+                    <p><strong>4. Feature Flag MVP</strong><br>
+                    Launch the feature to 5% of users. Measure usage. Expand if successful.</p>
+                    <p><em>Example:</em> Facebook does this constantly. New features get tested on small groups first.</p>
+                </div>
+
+                <h3>Writing MVP User Stories</h3>
+                <p>When planning your MVP sprint, write stories that explicitly call out what's OUT of scope:</p>
+
+                <div class="code-block">
+                    <pre><code>**User Story: Appointment Booking MVP**
+
+As a potential customer,
+I want to book a consultation time,
+So I can speak with a sales rep.
+
+**MVP Scope (IN):**
+- Display available time slots (pulled from Calendly API)
+- User can select a slot
+- Confirmation email sent
+
+**Post-MVP (OUT for now):**
+- ❌ Payment collection (we'll validate demand first)
+- ❌ Rescheduling (manual for MVP)
+- ❌ Reminder emails (use Calendly's built-in ones)
+- ❌ Custom branding (default Calendly UI is fine)
+
+**Success Metric:**
+At least 15 bookings in the first 2 weeks = validates demand</code></pre>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy Template</button>
+                </div>
+
+                <p>This clarity prevents scope creep and keeps the team focused on learning, not building the perfect solution.</p>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 2.5: MVP Definition</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-2-5" onchange="updateCheckpoint(2, 5, this.checked)">
+                        <span>I can define an MVP that tests assumptions without overbuilding</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Section Complete -->
+            <section class="lesson-section">
+                <h2>Section 2 Complete! 🎉</h2>
+                
+                <div class="completion-summary">
+                    <h3>What You've Mastered</h3>
+                    <ul>
+                        <li>✅ Why customer research is critical to product success</li>
+                        <li>✅ How to conduct user interviews that uncover real problems</li>
+                        <li>✅ Building actionable user personas from research insights</li>
+                        <li>✅ Creating strategic product roadmaps that align teams</li>
+                        <li>✅ Defining MVPs that validate assumptions quickly</li>
+                    </ul>
+
+                    <div class="callout callout-success">
+                        <h4>🎓 You Now Have</h4>
+                        <p>The skills to discover what customers need, plan what to build, and communicate product strategy. You can conduct research, synthesize insights, and translate them into roadmaps and MVPs.</p>
+                        <p><strong>Next up:</strong> Section 3 teaches you how to estimate work, prioritize ruthlessly, and manage stakeholder feedback like a pro.</p>
+                    </div>
+                </div>
+
+                <div class="next-steps">
+                    <h3>Up Next: Section 3</h3>
+                    <p><strong>Estimation, Prioritization & Feedback</strong></p>
+                    <p>Learn story points, RICE scoring, MoSCoW method, how to run effective backlog refinement, and strategies for gathering and acting on stakeholder feedback.</p>
+                </div>
+
+                <div class="day-complete-actions">
+                    <button class="btn btn-complete" onclick="completeDay(2)">Mark Section 2 Complete</button>
+                    <a href="section-3.html" class="btn btn-next">Continue to Section 3 →</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/progress.js"></script>
+    <script src="../js/lesson.js"></script>
+    <script>
+        function copyCode(btn) {
+            const code = btn.previousElementSibling.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy', 2000);
+            });
+        }
+
+        function updateCheckpoint(section, checkpoint, completed) {
+            courseProgress.markCheckpoint(section, `checkpoint-${checkpoint}`, completed);
+            updateDayProgress();
+        }
+
+        function updateDayProgress() {
+            const checkpoints = [1, 2, 3, 4, 5];
+            let completed = 0;
+            checkpoints.forEach(cp => {
+                if (courseProgress.isCheckpointComplete(2, `checkpoint-${cp}`)) {
+                    completed++;
+                }
+            });
+            
+            const percent = (completed / checkpoints.length) * 100;
+            document.getElementById('dayProgress').style.width = percent + '%';
+            document.getElementById('checkpointsComplete').textContent = completed;
+        }
+
+        function completeDay(sectionNum) {
+            courseProgress.markDayComplete(sectionNum);
+            alert('🎉 Section 2 complete! You now know how to research customers and plan products.\n\nReady for Section 3?');
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            [1, 2, 3, 4, 5].forEach(cp => {
+                const checkbox = document.getElementById(`checkpoint-2-${cp}`);
+                if (checkbox) {
+                    checkbox.checked = courseProgress.isCheckpointComplete(2, `checkpoint-${cp}`);
+                }
+            });
+            updateDayProgress();
+            
+            document.getElementById('navProgress').textContent = courseProgress.getProgressPercent() + '%';
+            
+            for (let i = 1; i <= 5; i++) {
+                const navDay = document.querySelector(`.nav-day[data-day="${i}"]`);
+                if (navDay && courseProgress.isDayComplete(i)) {
+                    navDay.classList.add('completed');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

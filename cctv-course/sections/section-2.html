@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 2: IP Camera Technology | Professional CCTV Course</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/lesson.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-logo">🎥 Professional CCTV Systems</a>
+            <div class="nav-progress">
+                <span class="nav-progress-text">Progress: <strong id="navProgress">0%</strong></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="lesson-container">
+        <aside class="sidebar">
+            <div class="sidebar-content">
+                <h3>Course Navigation</h3>
+                <nav class="lesson-nav">
+                    <a href="section-1.html" class="nav-day" data-day="1">
+                        <span class="day-number">01</span>
+                        <span class="day-title">CCTV Fundamentals</span>
+                    </a>
+                    <a href="section-2.html" class="nav-day active" data-day="2">
+                        <span class="day-number">02</span>
+                        <span class="day-title">IP Camera Tech</span>
+                    </a>
+                    <a href="#" class="nav-day" data-day="3">
+                        <span class="day-number">03</span>
+                        <span class="day-title">NVRs</span>
+                    </a>
+                    <a href="#" class="nav-day" data-day="4">
+                        <span class="day-number">04</span>
+                        <span class="day-title">Network Design</span>
+                    </a>
+                    <a href="#" class="nav-day" data-day="5">
+                        <span class="day-number">05</span>
+                        <span class="day-title">System Design</span>
+                    </a>
+                </nav>
+
+                <div class="day-progress-widget">
+                    <h4>Section 2 Progress</h4>
+                    <div class="mini-progress-bar">
+                        <div class="mini-progress-fill" id="dayProgress"></div>
+                    </div>
+                    <p class="mini-progress-text"><span id="checkpointsComplete">0</span>/6 checkpoints</p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="lesson-content">
+            <header class="lesson-header">
+                <div class="lesson-meta">
+                    <span class="lesson-number">Section 2</span>
+                    <span class="lesson-time">⏱ 120 minutes</span>
+                </div>
+                <h1>IP Camera Technology</h1>
+                <p class="lesson-intro">IP cameras are the future of CCTV. This section covers how they work, the network fundamentals you must understand, video compression, PoE power delivery, and bandwidth planning. Master these concepts and you'll design systems that actually work.</p>
+                
+                <div class="lesson-objectives">
+                    <h3>🎯 What You'll Learn</h3>
+                    <ul>
+                        <li>How IP cameras transmit video over networks</li>
+                        <li>Network protocols (ONVIF, RTSP, HTTP)</li>
+                        <li>Video compression (H.264, H.265, H.265+)</li>
+                        <li>Power over Ethernet (PoE standards)</li>
+                        <li>Bandwidth calculation for different resolutions</li>
+                        <li>Camera configuration and advanced features</li>
+                    </ul>
+                </div>
+            </header>
+
+            <!-- Module 2.1: How IP Cameras Work -->
+            <section class="lesson-section">
+                <h2>2.1: How IP Cameras Work</h2>
+                <p>Unlike analog cameras that send composite video signals over coaxial cable, IP cameras convert video to digital packets and transmit them over standard Ethernet networks.</p>
+
+                <h3>The IP Camera Signal Chain</h3>
+                <p>Here's what happens inside the camera:</p>
+
+                <div class="code-block">
+                    <pre><code>Light → Lens → Image Sensor (CMOS/CCD) → 
+Image Processing (WDR, Noise Reduction) → 
+Video Compression (H.264/H.265) → 
+Network Stack (RTSP/HTTP) → 
+Ethernet Packet → Network Switch → NVR/VMS</code></pre>
+                </div>
+
+                <h3>Key Components</h3>
+
+                <div class="sub-task">
+                    <h4>1. Image Sensor</h4>
+                    <p><strong>CMOS vs CCD:</strong></p>
+                    <ul>
+                        <li><strong>CMOS:</strong> Most modern cameras. Cheaper, good quality, power efficient</li>
+                        <li><strong>CCD:</strong> Older technology. Better low-light, but expensive</li>
+                    </ul>
+                    <p><strong>Sensor size:</strong> Larger = better low-light performance (1/2.8" > 1/3")</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Processor</h4>
+                    <p>Handles image processing and compression. Modern cameras have powerful ARM processors that do:</p>
+                    <ul>
+                        <li>Wide Dynamic Range (WDR)</li>
+                        <li>3D Noise Reduction</li>
+                        <li>Video analytics (motion detection, line crossing)</li>
+                        <li>On-board storage (SD card)</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Network Interface</h4>
+                    <p>10/100/1000 Mbps Ethernet port. Most cameras support:</p>
+                    <ul>
+                        <li>DHCP/IPv4/IPv6</li>
+                        <li>IEEE 802.3af/at/bt PoE</li>
+                    </ul>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 2.1</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-2-1" onchange="updateCheckpoint(2, 1, this.checked)">
+                        <span>I understand the IP camera signal chain and key components</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 2.2: Network Protocols -->
+            <section class="lesson-section">
+                <h2>2.2: Network Protocols for IP Cameras</h2>
+                <p>IP cameras use standard network protocols. Understanding them is crucial for troubleshooting and integration.</p>
+
+                <h3>ONVIF (Open Network Video Interface Forum)</h3>
+                <p>The industry standard for IP camera interoperability. Most professional cameras support ONVIF Profile S/G/T.</p>
+
+                <div class="sub-task">
+                    <h4>What ONVIF Does</h4>
+                    <ul>
+                        <li><strong>Device Discovery:</strong> Find cameras on network automatically</li>
+                        <li><strong>Configuration:</strong> PTZ control, image settings, network config</li>
+                        <li><strong>Video Streaming:</strong> Standardized RTSP streams</li>
+                        <li><strong>Events:</strong> Motion detection, tamper alerts</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>ONVIF Profiles</h4>
+                    <ul>
+                        <li><strong>Profile S:</strong> Basic streaming and configuration</li>
+                        <li><strong>Profile G:</strong> Storage management</li>
+                        <li><strong>Profile T:</strong> Advanced video streaming</li>
+                        <li><strong>Profile Q:</strong> Quick install (simplified setup)</li>
+                    </ul>
+                </div>
+
+                <h3>RTSP (Real Time Streaming Protocol)</h3>
+                <p>The most common video streaming protocol for IP cameras.</p>
+
+                <div class="code-block">
+                    <pre><code>rtsp://[username]:[password]@[camera-ip]/Streaming/Channels/101</code></pre>
+                </div>
+
+                <p><strong>Typical RTSP URLs:</strong></p>
+                <ul>
+                    <li>Main stream (high res): `/Streaming/Channels/101`</li>
+                    <li>Sub stream (low res): `/Streaming/Channels/102`</li>
+                </ul>
+
+                <h3>HTTP Streaming</h3>
+                <p>Some cameras use HTTP MJPEG or HLS for web viewing.</p>
+
+                <div class="code-block">
+                    <pre><code>http://[camera-ip]/cgi-bin/mjpg/video.cgi?channel=0&subtype=0</code></pre>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 2.2</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-2-2" onchange="updateCheckpoint(2, 2, this.checked)">
+                        <span>I understand ONVIF profiles, RTSP, and HTTP streaming protocols</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 2.3: Video Compression -->
+            <section class="lesson-section">
+                <h2>2.3: Video Compression Standards</h2>
+                <p>Compression reduces bandwidth and storage requirements without sacrificing too much quality. Understanding these is essential for system design.</p>
+
+                <h3>H.264 (AVC)</h3>
+                <p>The industry standard for 15+ years. Still widely used.</p>
+
+                <ul>
+                    <li><strong>Quality:</strong> Good</li>
+                    <li><strong>Compression ratio:</strong> ~100:1</li>
+                    <li><strong>1080p bandwidth:</strong> 4-8 Mbps</li>
+                    <li><strong>Storage:</strong> ~1 TB/month for 1080p 24/7</li>
+                </ul>
+
+                <h3>H.265 (HEVC)</h3>
+                <p>Next generation standard. Twice the compression efficiency of H.264.</p>
+
+                <ul>
+                    <li><strong>Quality:</strong> Same as H.264 at half the bitrate</li>
+                    <li><strong>1080p bandwidth:</strong> 2-4 Mbps</li>
+                    <li><strong>Storage:</strong> ~500 GB/month for 1080p 24/7</li>
+                    <li><strong>Cons:</strong> Higher CPU usage for decoding</li>
+                </ul>
+
+                <h3>H.265+ (Enhanced)</h3>
+                <p>Proprietary improvements (Dahua, Hikvision).</p>
+
+                <ul>
+                    <li><strong>1080p bandwidth:</strong> 1-2 Mbps</li>
+                    <li><strong>Storage:</strong> ~250 GB/month</li>
+                </ul>
+
+                <h3>Compression Comparison</h3>
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <thead>
+                        <tr style="background: var(--bg-light);">
+                            <th style="padding: 12px; border: 1px solid var(--border);">Format</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">1080p Bitrate</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">Storage/Month</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">Quality</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">H.264</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">4-8 Mbps</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">1 TB</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Good</td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 12px; border: 1px solid var(--border);">H.265</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">2-4 Mbps</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">500 GB</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Excellent</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">H.265+</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">1-2 Mbps</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">250 GB</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Very Good</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 2.3</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-2-3" onchange="updateCheckpoint(2, 3, this.checked)">
+                        <span>I understand video compression formats and their impact on bandwidth/storage</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 2.4: Power over Ethernet (PoE) -->
+            <section class="lesson-section">
+                <h2>2.4: Power over Ethernet (PoE)</h2>
+                <p>PoE delivers power and data over a single Ethernet cable. It's the biggest installation advantage of IP cameras over analog.</p>
+
+                <h3>PoE Standards</h3>
+
+                <div class="sub-task">
+                    <h4>IEEE 802.3af (PoE)</h4>
+                    <ul>
+                        <li><strong>Power:</strong> 15.4W at source, ~12.95W at device</li>
+                        <li><strong>Voltage:</strong> 44-57V</li>
+                        <li><strong>Current:</strong> 350mA max</li>
+                        <li><strong>Typical use:</strong> Basic IP cameras (1080p, no IR, no heaters)</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>IEEE 802.3at (PoE+)</h4>
+                    <ul>
+                        <li><strong>Power:</strong> 30W at source, ~25.5W at device</li>
+                        <li><strong>Voltage:</strong> 50-57V</li>
+                        <li><strong>Current:</strong> 600mA max</li>
+                        <li><strong>Typical use:</strong> PTZ cameras, 4K cameras, cameras with IR</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>IEEE 802.3bt (PoE++ / 4PPoE)</h4>
+                    <ul>
+                        <li><strong>Type 3:</strong> 60W at source, ~51W at device</li>
+                        <li><strong>Type 4:</strong> 100W at source, ~71W at device</li>
+                        <li><strong>Typical use:</strong> PTZ with heaters, high-power analytics cameras, video phones</li>
+                    </ul>
+                </div>
+
+                <h3>PoE Compatibility</h3>
+                <p>Devices are backward compatible:</p>
+                <ul>
+                    <li>PoE device → PoE+ port = PoE power (15.4W)</li>
+                    <li>PoE+ device → PoE port = PoE power (15.4W)</li>
+                </ul>
+
+                <p><strong>Rule:</strong> Always match or exceed device requirements.</p>
+
+                <h3>PoE Switch Selection</h3>
+
+                <div class="code-block">
+                    <pre><code>SWITCH CALCULATOR:
+Total power budget = # cameras × power per camera + 20% buffer
+
+Example: 20 × 4MP cameras (12W each) = 240W + 20% = 288W minimum switch
+
+Switch specs to check:
+- PoE budget (total available watts)
+- Port PoE rating (per port max)
+- Switch capacity (total throughput)</code></pre>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 2.4</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-2-4" onchange="updateCheckpoint(2, 4, this.checked)">
+                        <span>I understand PoE standards and how to select the right switch</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 2.5: Bandwidth Calculation -->
+            <section class="lesson-section">
+                <h2>2.5: Bandwidth and Storage Planning</h2>
+                <p>Nothing kills a CCTV project like running out of bandwidth or storage. Proper planning prevents expensive upgrades later.</p>
+
+                <h3>Bandwidth Formula</h3>
+                <div class="code-block">
+                    <pre><code>Bandwidth (Mbps) = Bitrate (Mbps)
+Storage (GB/day) = Bitrate (Mbps) × 86,400 / 8 / 1,024 / 1,024 × 1,000
+
+Simplified:
+1080p H.264 (4 Mbps) = 1.8 GB/hour = 43 GB/day
+4K H.265 (8 Mbps) = 3.6 GB/hour = 86 GB/day</code></pre>
+                </div>
+
+                <h3>Real-World Examples</h3>
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <thead>
+                        <tr style="background: var(--bg-light);">
+                            <th style="padding: 12px; border: 1px solid var(--border);">Resolution</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">Compression</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">Bitrate</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">Bandwidth</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">Storage/Day</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">1080p</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">H.264</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">4 Mbps</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">4 Mbps</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">43 GB</td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 12px; border: 1px solid var(--border);">1080p</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">H.265</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">2 Mbps</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">2 Mbps</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">22 GB</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">4K</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">H.265</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">8 Mbps</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">8 Mbps</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">86 GB</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>Network Switch Capacity</h3>
+                <p><strong>Total bandwidth = # cameras × bitrate per camera</strong></p>
+
+                <div class="code-block">
+                    <pre><code>Example: 20 × 4K cameras (8 Mbps each)
+20 × 8 Mbps = 160 Mbps total
+
+Switch requirements:
+- 1Gbps switch minimum (20% buffer)
+- Gigabit uplinks to NVR/server
+- QoS enabled (video traffic priority)</code></pre>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 2.5</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-2-5" onchange="updateCheckpoint(2, 5, this.checked)">
+                        <span>I can calculate bandwidth and storage requirements for any camera system</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 2.6: Camera Configuration -->
+            <section class="lesson-section">
+                <h2>2.6: Camera Configuration & Advanced Features</h2>
+                <p>Modern IP cameras have powerful web interfaces. Here's what you need to configure.</p>
+
+                <h3>Basic Network Settings</h3>
+                <ul>
+                    <li><strong>IP Address:</strong> Static or DHCP</li>
+                    <li><strong>Subnet Mask:</strong> Match your network</li>
+                    <li><strong>Gateway:</strong> Your network gateway</li>
+                    <li><strong>DNS:</strong> Usually 8.8.8.8</li>
+                </ul>
+
+                <h3>Video Settings</h3>
+
+                <div class="sub-task">
+                    <h4>Resolution & Frame Rate</h4>
+                    <ul>
+                        <li><strong>Resolution:</strong> Match your needs (1080p, 4K)</li>
+                        <li><strong>Frame Rate:</strong> 15-25 fps (higher = more bandwidth)</li>
+                        <li><strong>Bitrate:</strong> Variable or CBR (Constant Bit Rate)</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Image Quality</h4>
+                    <ul>
+                        <li><strong>Brightness/Contrast:</strong> Adjust for your environment</li>
+                        <li><strong>Sharpness:</strong> 50-70% (too high = noise)</li>
+                        <li><strong>Saturation:</strong> 50% (natural colors)</li>
+                    </ul>
+                </div>
+
+                <h3>Advanced Features</h3>
+
+                <div class="sub-task">
+                    <h4>WDR (Wide Dynamic Range)</h4>
+                    <p>Balances bright and dark areas in the same scene. Essential for entrances with exterior light.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3DNR (3D Noise Reduction)</h4>
+                    <p>Reduces noise in low-light conditions. Essential for night footage.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Motion Detection</h4>
+                    <p>Triggers recording/events. Configure sensitivity and zones carefully to avoid false alarms.</p>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 2.6</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-2-6" onchange="updateCheckpoint(2, 6, this.checked)">
+                        <span>I know how to configure IP cameras for optimal performance</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Section Complete -->
+            <section class="lesson-section">
+                <h2>Section 2 Complete! ✅</h2>
+                
+                <div class="completion-summary">
+                    <h3>What You've Mastered</h3>
+                    <ul>
+                        <li>✅ How IP cameras work (signal chain, components)</li>
+                        <li>✅ Network protocols (ONVIF, RTSP, HTTP)</li>
+                        <li>✅ Video compression (H.264 vs H.265)</li>
+                        <li>✅ PoE power standards and switch selection</li>
+                        <li>✅ Bandwidth and storage calculations</li>
+                        <li>✅ Camera configuration best practices</li>
+                    </ul>
+
+                    <div class="callout callout-success">
+                        <h4>🎯 You're Ready for Real Systems</h4>
+                        <p>You now understand the technical foundation of IP CCTV. Next section covers NVRs and storage systems.</p>
+                    </div>
+                </div>
+
+                <div class="next-steps">
+                    <h3>Up Next: Section 3</h3>
+                    <p><strong>Network Video Recorders (NVRs)</strong></p>
+                    <p>Learn NVR vs DVR, storage calculations, RAID configurations, and NVR setup.</p>
+                </div>
+
+                <div class="day-complete-actions">
+                    <button class="btn btn-complete" onclick="completeDay(2)">Mark Section 2 Complete</button>
+                    <a href="../index.html" class="btn btn-next">← Course Home</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/progress.js"></script>
+    <script src="../js/lesson.js"></script>
+    <script>
+        function updateCheckpoint(section, checkpoint, completed) {
+            courseProgress.markCheckpoint(section, `checkpoint-${checkpoint}`, completed);
+            updateDayProgress();
+        }
+
+        function updateDayProgress() {
+            const checkpoints = [1, 2, 3, 4, 5, 6];
+            let completed = 0;
+            checkpoints.forEach(cp => {
+                if (courseProgress.isCheckpointComplete(2, `checkpoint-${cp}`)) {
+                    completed++;
+                }
+            });
+            
+            const percent = (completed / checkpoints.length) * 100;
+            document.getElementById('dayProgress').style.width = percent + '%';
+            document.getElementById('checkpointsComplete').textContent = completed;
+        }
+
+        function completeDay(sectionNum) {
+            courseProgress.markDayComplete(sectionNum);
+            alert('🎉 Section 2 complete! You now understand IP camera technology.');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            [1, 2, 3, 4, 5, 6].forEach(cp => {
+                const checkbox = document.getElementById(`checkpoint-2-${cp}`);
+                if (checkbox) {
+                    checkbox.checked = courseProgress.isCheckpointComplete(2, `checkpoint-${cp}`);
+                }
+            });
+            updateDayProgress();
+            document.getElementById('navProgress').textContent = courseProgress.getProgressPercent() + '%';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 1: Understanding the Product Owner Role | PO Mastery</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/lesson.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-logo">📊 Product Owner Mastery</a>
+            <div class="nav-progress">
+                <span class="nav-progress-text">Progress: <strong id="navProgress">0%</strong></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="lesson-container">
+        <aside class="sidebar">
+            <div class="sidebar-content">
+                <h3>Course Navigation</h3>
+                <nav class="lesson-nav">
+                    <a href="section-1.html" class="nav-day active" data-day="1">
+                        <span class="day-number">01</span>
+                        <span class="day-title">The PO Role</span>
+                    </a>
+                    <a href="section-2.html" class="nav-day" data-day="2">
+                        <span class="day-number">02</span>
+                        <span class="day-title">Research & Planning</span>
+                    </a>
+                    <a href="section-3.html" class="nav-day" data-day="3">
+                        <span class="day-number">03</span>
+                        <span class="day-title">Estimation & Priority</span>
+                    </a>
+                    <a href="section-4.html" class="nav-day" data-day="4">
+                        <span class="day-number">04</span>
+                        <span class="day-title">Tools Mastery</span>
+                    </a>
+                    <a href="section-5.html" class="nav-day" data-day="5">
+                        <span class="day-number">05</span>
+                        <span class="day-title">Career Path</span>
+                    </a>
+                </nav>
+
+                <div class="day-progress-widget">
+                    <h4>Section 1 Progress</h4>
+                    <div class="mini-progress-bar">
+                        <div class="mini-progress-fill" id="dayProgress"></div>
+                    </div>
+                    <p class="mini-progress-text"><span id="checkpointsComplete">0</span>/5 checkpoints</p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="lesson-content">
+            <header class="lesson-header">
+                <div class="lesson-meta">
+                    <span class="lesson-number">Section 1</span>
+                    <span class="lesson-time">⏱ 2 hours</span>
+                </div>
+                <h1>Understanding the Product Owner Role in Agile Teams</h1>
+                <p class="lesson-intro">The Product Owner is the bridge between business stakeholders and development teams. In this section, you'll learn exactly what a PO does, why the role exists, and how to excel at it from day one.</p>
+                
+                <div class="lesson-objectives">
+                    <h3>🎯 Learning Outcomes</h3>
+                    <ul>
+                        <li>Define the Product Owner role and key responsibilities</li>
+                        <li>Understand how POs fit within Scrum and Agile frameworks</li>
+                        <li>Identify the skills and mindset needed to succeed</li>
+                        <li>Learn how to collaborate with developers, stakeholders, and Scrum Masters</li>
+                        <li>Recognize common PO mistakes and how to avoid them</li>
+                    </ul>
+                </div>
+            </header>
+
+            <!-- Module 1.1: What is a Product Owner? -->
+            <section class="lesson-section">
+                <h2>1.1: What Is a Product Owner?</h2>
+                <p>Let's start with the fundamentals. The Product Owner role emerged from the Scrum framework in the early 2000s, but it's become central to how modern software products are built.</p>
+
+                <h3>The Core Definition</h3>
+                <p>A <strong>Product Owner</strong> is the person responsible for <em>maximizing the value</em> of the product resulting from the work of the development team.</p>
+
+                <div class="callout callout-primary">
+                    <h4>🎯 In Plain English</h4>
+                    <p>You're the person who decides <strong>what</strong> the team builds and <strong>why</strong> it matters. Developers decide <strong>how</strong> to build it. Together, you create valuable products that solve real problems.</p>
+                </div>
+
+                <h3>Why This Role Exists</h3>
+                <p>Before Product Owners, teams had two common problems:</p>
+                <ol>
+                    <li><strong>Too many voices:</strong> Developers got conflicting requirements from multiple stakeholders, leading to confusion and wasted effort.</li>
+                    <li><strong>No ownership:</strong> Nobody took responsibility for whether the product actually solved customer problems or made business sense.</li>
+                </ol>
+
+                <p>The Product Owner role solves both issues by being the <strong>single source of truth</strong> for product direction.</p>
+
+                <h3>What You're NOT</h3>
+                <p>Common misconceptions about Product Owners:</p>
+                <ul>
+                    <li>❌ You're <strong>not</strong> a project manager (you don't manage timelines or resources)</li>
+                    <li>❌ You're <strong>not</strong> a product designer (though you collaborate closely with them)</li>
+                    <li>❌ You're <strong>not</strong> a business analyst (though you do analyze requirements)</li>
+                    <li>❌ You're <strong>not</strong> a manager of the dev team (they're self-organizing)</li>
+                </ul>
+
+                <div class="callout callout-warning">
+                    <h4>⚠️ Real-World Reality</h4>
+                    <p>In practice, especially at smaller companies, POs often wear multiple hats. You might do some design work, some analysis, and some stakeholder management. That's normal. But your <em>core responsibility</em> is always: <strong>maximize product value.</strong></p>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 1.1: Core Understanding</h4>
+                    <p>Before moving forward, make sure you can answer:</p>
+                    <ul>
+                        <li>What is the primary responsibility of a Product Owner?</li>
+                        <li>Why was this role created?</li>
+                        <li>What is a PO <em>not</em> responsible for?</li>
+                    </ul>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-1-1" onchange="updateCheckpoint(1, 1, this.checked)">
+                        <span>I understand what a Product Owner is and why the role exists</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 1.2: Key Responsibilities -->
+            <section class="lesson-section">
+                <h2>1.2: Key Product Owner Responsibilities</h2>
+                <p class="section-intro">Being a PO means juggling multiple responsibilities daily. Here are the core duties that define the role.</p>
+
+                <h3>1. Own the Product Backlog</h3>
+                <p>The <strong>product backlog</strong> is a prioritized list of everything that might be needed in the product. As the PO, you:</p>
+                <ul>
+                    <li><strong>Create and maintain</strong> backlog items (user stories, features, bugs, tech debt)</li>
+                    <li><strong>Prioritize</strong> what gets built first based on value, urgency, and dependencies</li>
+                    <li><strong>Refine</strong> items so they're clear enough for the team to estimate and build</li>
+                    <li><strong>Remove</strong> outdated or low-value items</li>
+                </ul>
+
+                <div class="callout callout-primary">
+                    <h4>📝 Example: Bad vs Good Backlog Item</h4>
+                    <p><strong>Bad:</strong> "Improve the dashboard"</p>
+                    <p><strong>Good:</strong> "As a sales manager, I want to see this month's revenue compared to last month on the dashboard, so I can quickly assess performance trends."</p>
+                    <p><strong>Why it's better:</strong> Specifies the user, the need, and the value. The team knows exactly what success looks like.</p>
+                </div>
+
+                <h3>2. Define the Product Vision & Strategy</h3>
+                <p>You're not just managing a to-do list. You need a <strong>product vision</strong> - a clear picture of where the product is headed and why it matters.</p>
+
+                <p><strong>Product Vision Example:</strong></p>
+                <blockquote>"We're building the simplest project management tool for remote teams. Unlike complex enterprise tools, ours works out of the box in 5 minutes and focuses on async communication."</blockquote>
+
+                <p>This vision guides every decision. When someone asks for a feature, you ask: "Does this align with our vision?"</p>
+
+                <h3>3. Collaborate with Stakeholders</h3>
+                <p>Stakeholders include:</p>
+                <ul>
+                    <li><strong>Business leaders</strong> (CEO, VP of Product) - care about revenue, growth, strategy</li>
+                    <li><strong>Customers/Users</strong> - care about solving their problems</li>
+                    <li><strong>Marketing & Sales</strong> - care about competitive features and messaging</li>
+                    <li><strong>Customer Support</strong> - care about reducing tickets and improving UX</li>
+                </ul>
+
+                <p>Your job: <strong>listen to all of them, but make the final call yourself.</strong> You synthesize their input into a coherent product direction.</p>
+
+                <div class="callout callout-warning">
+                    <h4>⚠️ Common Trap: "Order Taker" Syndrome</h4>
+                    <p>New POs often become order takers - just adding every stakeholder request to the backlog. Don't do this. Your job is to <strong>say no</strong> to things that don't maximize value, even if someone important asks for them.</p>
+                </div>
+
+                <h3>4. Work with the Development Team</h3>
+                <p>You spend a lot of time with developers. Your relationship with them is critical. You need to:</p>
+                <ul>
+                    <li><strong>Explain the "why"</strong> behind features (not just "build this button")</li>
+                    <li><strong>Answer questions</strong> during development</li>
+                    <li><strong>Accept or reject work</strong> based on whether it meets acceptance criteria</li>
+                    <li><strong>Trust their technical decisions</strong> - you don't tell them how to code</li>
+                </ul>
+
+                <p><strong>Example Interaction:</strong></p>
+                <p><em>Developer:</em> "This feature will take 2 weeks. If we cut the custom animations, we can deliver in 3 days."</p>
+                <p><em>PO:</em> "What's the user benefit of the animations?"</p>
+                <p><em>Developer:</em> "Makes it feel polished, but the core functionality works without it."</p>
+                <p><em>PO:</em> "Let's ship in 3 days without animations. We can add polish later if users ask for it."</p>
+
+                <p>This is <strong>value-driven decision making</strong> in action.</p>
+
+                <h3>5. Participate in Scrum Ceremonies</h3>
+                <p>If your team uses Scrum (most Agile teams do), you'll attend these meetings:</p>
+                
+                <div class="task-block">
+                    <h4>Sprint Planning</h4>
+                    <p><strong>What it is:</strong> The team decides what to build in the next sprint (usually 1-2 weeks)</p>
+                    <p><strong>Your role:</strong> Present the highest-priority backlog items, explain why they matter, answer questions</p>
+                    <p><strong>Duration:</strong> ~2 hours for a 2-week sprint</p>
+                </div>
+
+                <div class="task-block">
+                    <h4>Daily Standup</h4>
+                    <p><strong>What it is:</strong> Quick 15-minute sync where everyone shares what they're working on</p>
+                    <p><strong>Your role:</strong> Listen for blockers, answer quick questions, don't give status updates (you're not doing the work)</p>
+                    <p><strong>Duration:</strong> 15 minutes</p>
+                </div>
+
+                <div class="task-block">
+                    <h4>Sprint Review</h4>
+                    <p><strong>What it is:</strong> Demo completed work to stakeholders</p>
+                    <p><strong>Your role:</strong> Present the work, gather feedback, decide if it's "done"</p>
+                    <p><strong>Duration:</strong> ~1 hour</p>
+                </div>
+
+                <div class="task-block">
+                    <h4>Sprint Retrospective</h4>
+                    <p><strong>What it is:</strong> Team reflects on what went well and what to improve</p>
+                    <p><strong>Your role:</strong> Participate as a team member, share your perspective, help identify process improvements</p>
+                    <p><strong>Duration:</strong> ~45 minutes</p>
+                </div>
+
+                <div class="task-block">
+                    <h4>Backlog Refinement</h4>
+                    <p><strong>What it is:</strong> Ongoing work to prepare backlog items for future sprints</p>
+                    <p><strong>Your role:</strong> Lead the discussion, clarify requirements, get estimates from the team</p>
+                    <p><strong>Duration:</strong> ~10% of the sprint (e.g., 4 hours/week in a 2-week sprint)</p>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 1.2: Responsibilities Clear?</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-1-2" onchange="updateCheckpoint(1, 2, this.checked)">
+                        <span>I can list the 5 key PO responsibilities</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 1.3: How POs Fit in Agile -->
+            <section class="lesson-section">
+                <h2>1.3: The Product Owner Within Agile & Scrum</h2>
+                <p class="section-intro">To understand your role, you need to understand the framework you're operating in.</p>
+
+                <h3>What Is Agile?</h3>
+                <p><strong>Agile</strong> is a philosophy for building software that values:</p>
+                <ul>
+                    <li><strong>Individuals and interactions</strong> over processes and tools</li>
+                    <li><strong>Working software</strong> over comprehensive documentation</li>
+                    <li><strong>Customer collaboration</strong> over contract negotiation</li>
+                    <li><strong>Responding to change</strong> over following a plan</li>
+                </ul>
+
+                <p>Translation: Build in small increments, get feedback fast, adapt based on what you learn.</p>
+
+                <h3>What Is Scrum?</h3>
+                <p><strong>Scrum</strong> is the most popular Agile framework. It provides structure through:</p>
+                <ul>
+                    <li><strong>Sprints:</strong> Fixed time-boxes (usually 2 weeks) where the team builds a small increment</li>
+                    <li><strong>Roles:</strong> Product Owner, Scrum Master, Development Team</li>
+                    <li><strong>Artifacts:</strong> Product Backlog, Sprint Backlog, Increment</li>
+                    <li><strong>Events:</strong> Sprint Planning, Daily Standup, Sprint Review, Retrospective</li>
+                </ul>
+
+                <h3>The Scrum Team: Your Partners</h3>
+                
+                <div class="callout callout-primary">
+                    <h4>🤝 The Three Roles</h4>
+                    <p><strong>Product Owner (You)</strong><br>
+                    Maximize product value. Decide what to build and why.</p>
+                    
+                    <p><strong>Scrum Master</strong><br>
+                    Facilitate the process. Remove obstacles. Coach the team on Scrum practices.</p>
+                    
+                    <p><strong>Development Team</strong><br>
+                    Build the product. Self-organize to deliver high-quality increments.</p>
+                </div>
+
+                <p><strong>Key Point:</strong> These roles are <em>equal partners</em>. The PO isn't the boss. You collaborate as peers with different responsibilities.</p>
+
+                <h3>Product Owner vs Scrum Master: What's the Difference?</h3>
+                <p>This confuses a lot of people. Here's the clearest way to think about it:</p>
+
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <thead>
+                        <tr style="background: var(--bg-light);">
+                            <th style="padding: 12px; text-align: left; border: 1px solid var(--border);">Product Owner</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid var(--border);">Scrum Master</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Owns <strong>what</strong> gets built</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Owns <strong>how</strong> the team works together</td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 12px; border: 1px solid var(--border);">Manages the product backlog</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Facilitates Scrum events</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Talks to stakeholders about product direction</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Removes blockers that slow the team down</td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 12px; border: 1px solid var(--border);">Decides priority and acceptance criteria</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Coaches the team on Agile principles</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Success = valuable product shipped</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Success = healthy, productive team</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p><strong>In practice:</strong> You'll partner closely. A good Scrum Master helps YOU be a better PO by creating space for you to focus on product decisions.</p>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 1.3: Agile Foundations</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-1-3" onchange="updateCheckpoint(1, 3, this.checked)">
+                        <span>I understand how the PO role fits within Scrum and Agile</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 1.4: Skills & Mindset -->
+            <section class="lesson-section">
+                <h2>1.4: Skills & Mindset for Success</h2>
+                <p class="section-intro">What does it actually take to be a great Product Owner? Let's break down the essential skills.</p>
+
+                <h3>Hard Skills</h3>
+                <p>These are learnable, teachable abilities:</p>
+
+                <div class="sub-task">
+                    <h4>1. Writing User Stories</h4>
+                    <p>You'll write dozens of user stories. The format:</p>
+                    <div class="code-block">
+                        <pre><code>As a [type of user],
+I want [some goal],
+So that [some reason/value].
+
+Acceptance Criteria:
+- [Specific, testable condition 1]
+- [Specific, testable condition 2]
+- [Specific, testable condition 3]</code></pre>
+                    </div>
+                    <p><strong>Example:</strong></p>
+                    <div class="code-block">
+                        <pre><code>As a new user,
+I want to sign up with my Google account,
+So that I don't have to remember another password.
+
+Acceptance Criteria:
+- "Sign in with Google" button visible on signup page
+- Clicking it opens Google OAuth flow
+- After successful auth, user is logged in and redirected to dashboard
+- If user cancels, they return to signup page with error message</code></pre>
+                    </div>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Prioritization Frameworks</h4>
+                    <p>You can't build everything at once. You'll use frameworks like:</p>
+                    <ul>
+                        <li><strong>RICE</strong> (Reach, Impact, Confidence, Effort) - score each feature mathematically</li>
+                        <li><strong>MoSCoW</strong> (Must have, Should have, Could have, Won't have) - categorize by necessity</li>
+                        <li><strong>Value vs Effort</strong> - plot features on a 2x2 matrix</li>
+                    </ul>
+                    <p><em>(We'll dive deep into these in Section 3)</em></p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Understanding Basic Tech Concepts</h4>
+                    <p>You don't need to code, but you should understand:</p>
+                    <ul>
+                        <li>What an <strong>API</strong> is (how systems talk to each other)</li>
+                        <li>Frontend vs Backend (what users see vs server logic)</li>
+                        <li>Database basics (where data is stored)</li>
+                        <li>Why some things are technically hard (scalability, security, performance)</li>
+                    </ul>
+                    <p>This helps you have realistic conversations with developers.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>4. Data Analysis</h4>
+                    <p>You'll make decisions based on data. You should be comfortable with:</p>
+                    <ul>
+                        <li>Reading analytics (Google Analytics, Mixpanel, Amplitude)</li>
+                        <li>Understanding conversion rates and funnels</li>
+                        <li>A/B test results</li>
+                        <li>Basic SQL queries (a plus, not required)</li>
+                    </ul>
+                </div>
+
+                <h3>Soft Skills (Even More Important)</h3>
+
+                <div class="callout callout-success">
+                    <h4>🌟 The Truth About PO Success</h4>
+                    <p>Technical skills get you the job. <strong>Soft skills</strong> make you great at it. The best POs are masters of communication, empathy, and decision-making.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>1. Communication</h4>
+                    <p>You're constantly translating between different groups:</p>
+                    <ul>
+                        <li>Explain technical constraints to non-technical stakeholders</li>
+                        <li>Explain business value to developers</li>
+                        <li>Present roadmaps to executives</li>
+                        <li>Write clear documentation</li>
+                    </ul>
+                    <p><strong>Skill to develop:</strong> Explain complex ideas simply. If your grandma can't understand your product vision, it's too complex.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Empathy</h4>
+                    <p>Great POs understand:</p>
+                    <ul>
+                        <li><strong>User empathy:</strong> What frustrates them? What delights them?</li>
+                        <li><strong>Developer empathy:</strong> Respect technical complexity. Don't demand miracles.</li>
+                        <li><strong>Stakeholder empathy:</strong> They have pressures too. Understand their constraints.</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Decisiveness</h4>
+                    <p>You'll face tough calls:</p>
+                    <ul>
+                        <li>"Do we delay the launch to fix this bug?"</li>
+                        <li>"Which feature do we cut to hit the deadline?"</li>
+                        <li>"Should we build this or buy a third-party solution?"</li>
+                    </ul>
+                    <p><strong>Your job:</strong> Make the call. Explain your reasoning. Move forward. Don't let the team get stuck in analysis paralysis.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>4. Stakeholder Management</h4>
+                    <p>You'll manage up, down, and sideways:</p>
+                    <ul>
+                        <li><strong>Up:</strong> Keep executives informed without overwhelming them</li>
+                        <li><strong>Down:</strong> Give the team clarity without micromanaging</li>
+                        <li><strong>Sideways:</strong> Collaborate with marketing, sales, support as peers</li>
+                    </ul>
+                    <p><strong>Key skill:</strong> Set expectations early. Under-promise, over-deliver.</p>
+                </div>
+
+                <h3>The Product Owner Mindset</h3>
+                <p>Beyond skills, you need the right mindset:</p>
+
+                <ol>
+                    <li><strong>Outcome over output:</strong> Success isn't "we shipped 10 features." It's "we increased user retention by 15%."</li>
+                    <li><strong>Customer-centric:</strong> Always ask "how does this help the user?" not "how does this help us look innovative?"</li>
+                    <li><strong>Data-informed, not data-driven:</strong> Use data to inform decisions, but don't let it replace judgment.</li>
+                    <li><strong>Comfortable with uncertainty:</strong> You won't have all the answers. That's okay. Make the best decision with available info.</li>
+                    <li><strong>Ownership mentality:</strong> If the product fails, it's on you. If it succeeds, credit the team.</li>
+                </ol>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 1.4: Skills Self-Assessment</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-1-4" onchange="updateCheckpoint(1, 4, this.checked)">
+                        <span>I understand the key skills needed and can identify which ones I need to develop</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 1.5: Common Mistakes -->
+            <section class="lesson-section">
+                <h2>1.5: Common Product Owner Mistakes (And How to Avoid Them)</h2>
+                <p class="section-intro">Learn from others' failures. Here are the most common PO traps and how to avoid them.</p>
+
+                <div class="callout callout-warning">
+                    <h4>❌ Mistake #1: Being an Order Taker</h4>
+                    <p><strong>What it looks like:</strong> You add every stakeholder request to the backlog without question. You say "yes" to everyone.</p>
+                    <p><strong>Why it's bad:</strong> The backlog becomes a dumping ground. The team builds things nobody uses. You lose credibility.</p>
+                    <p><strong>How to avoid it:</strong> Every request gets the same questions: "Why?" "What value does this create?" "What's the user problem?" If they can't answer, it doesn't go in the backlog.</p>
+                </div>
+
+                <div class="callout callout-warning">
+                    <h4>❌ Mistake #2: Not Talking to Users</h4>
+                    <p><strong>What it looks like:</strong> You build features based on what stakeholders <em>think</em> users want, without validating with actual users.</p>
+                    <p><strong>Why it's bad:</strong> You build the wrong thing. Users don't adopt it. You waste months of dev time.</p>
+                    <p><strong>How to avoid it:</strong> Talk to 5-10 users before building any major feature. Run usability tests. Look at support tickets. Join sales calls.</p>
+                </div>
+
+                <div class="callout callout-warning">
+                    <h4>❌ Mistake #3: Overcommitting</h4>
+                    <p><strong>What it looks like:</strong> You promise stakeholders the team will deliver 10 features this sprint. The team can realistically do 3.</p>
+                    <p><strong>Why it's bad:</strong> The team feels pressured, quality suffers, you miss deadlines, trust erodes.</p>
+                    <p><strong>How to avoid it:</strong> Under-promise. Use the team's historical velocity. Build in buffer time. If someone pushes back, explain capacity constraints clearly.</p>
+                </div>
+
+                <div class="callout callout-warning">
+                    <h4>❌ Mistake #4: Writing Vague User Stories</h4>
+                    <p><strong>What it looks like:</strong> "Improve the dashboard." "Add reporting." "Make it faster."</p>
+                    <p><strong>Why it's bad:</strong> The team doesn't know what "done" looks like. They build the wrong thing or waste time asking clarifying questions.</p>
+                    <p><strong>How to avoid it:</strong> Every story needs clear acceptance criteria. If the developer has to guess what you want, the story isn't ready.</p>
+                </div>
+
+                <div class="callout callout-warning">
+                    <h4>❌ Mistake #5: Ignoring Technical Debt</h4>
+                    <p><strong>What it looks like:</strong> You only prioritize new features. Developers keep mentioning "we need to refactor X" but you say "not now, we need features."</p>
+                    <p><strong>Why it's bad:</strong> The codebase becomes a mess. Development slows down. Eventually, you can't ship anything without breaking something else.</p>
+                    <p><strong>How to avoid it:</strong> Allocate 10-20% of every sprint to technical debt and bug fixes. Trust your developers when they say something needs refactoring.</p>
+                </div>
+
+                <div class="callout callout-warning">
+                    <h4>❌ Mistake #6: Not Being Available</h4>
+                    <p><strong>What it looks like:</strong> Developers have questions, but you're in back-to-back meetings. They're blocked waiting for answers.</p>
+                    <p><strong>Why it's bad:</strong> The team stalls. They either guess (and build wrong) or wait (and miss sprint goals).</p>
+                    <p><strong>How to avoid it:</strong> Block at least 2 hours/day for "team availability." Respond to Slack/email within a few hours. If you'll be unavailable, warn the team in advance.</p>
+                </div>
+
+                <h3>The Pattern</h3>
+                <p>Notice the common thread? Most PO mistakes come from:</p>
+                <ul>
+                    <li><strong>Poor communication</strong></li>
+                    <li><strong>Weak boundaries</strong> (saying yes when you should say no)</li>
+                    <li><strong>Disconnection from users or the team</strong></li>
+                </ul>
+
+                <p>Get these right, and you'll avoid 90% of beginner PO problems.</p>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 1.5: Mistake Awareness</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-1-5" onchange="updateCheckpoint(1, 5, this.checked)">
+                        <span>I can identify common PO mistakes and know how to avoid them</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Section Complete -->
+            <section class="lesson-section">
+                <h2>Section 1 Complete! 🎉</h2>
+                
+                <div class="completion-summary">
+                    <h3>What You've Learned</h3>
+                    <ul>
+                        <li>✅ Defined the Product Owner role and its purpose</li>
+                        <li>✅ Identified the 5 key PO responsibilities</li>
+                        <li>✅ Understood how POs fit within Scrum and Agile</li>
+                        <li>✅ Assessed the skills needed to succeed (hard and soft)</li>
+                        <li>✅ Learned common mistakes and how to avoid them</li>
+                    </ul>
+
+                    <div class="callout callout-success">
+                        <h4>🎓 You Now Know</h4>
+                        <p>The fundamentals of what a Product Owner does, why the role exists, and what it takes to excel. You understand the Scrum framework and where you fit in the team dynamic.</p>
+                        <p><strong>Next up:</strong> Section 2 teaches you how to actually <em>do</em> the work - customer research, product planning, and roadmapping.</p>
+                    </div>
+                </div>
+
+                <div class="next-steps">
+                    <h3>Up Next: Section 2</h3>
+                    <p><strong>Customer Research & Product Planning</strong></p>
+                    <p>Learn how to discover what customers really need, conduct effective user interviews, build personas, create product roadmaps, and define MVPs.</p>
+                </div>
+
+                <div class="day-complete-actions">
+                    <button class="btn btn-complete" onclick="completeDay(1)">Mark Section 1 Complete</button>
+                    <a href="section-2.html" class="btn btn-next">Continue to Section 2 →</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/progress.js"></script>
+    <script src="../js/lesson.js"></script>
+    <script>
+        function copyCode(btn) {
+            const code = btn.previousElementSibling.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy', 2000);
+            });
+        }
+
+        function updateCheckpoint(section, checkpoint, completed) {
+            courseProgress.markCheckpoint(section, `checkpoint-${checkpoint}`, completed);
+            updateDayProgress();
+        }
+
+        function updateDayProgress() {
+            const checkpoints = [1, 2, 3, 4, 5];
+            let completed = 0;
+            checkpoints.forEach(cp => {
+                if (courseProgress.isCheckpointComplete(1, `checkpoint-${cp}`)) {
+                    completed++;
+                }
+            });
+            
+            const percent = (completed / checkpoints.length) * 100;
+            document.getElementById('dayProgress').style.width = percent + '%';
+            document.getElementById('checkpointsComplete').textContent = completed;
+        }
+
+        function completeDay(sectionNum) {
+            courseProgress.markDayComplete(sectionNum);
+            alert('🎉 Section 1 complete! Excellent work.\n\nYou now understand the Product Owner role. Ready for Section 2?');
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load saved checkpoint states
+            [1, 2, 3, 4, 5].forEach(cp => {
+                const checkbox = document.getElementById(`checkpoint-1-${cp}`);
+                if (checkbox) {
+                    checkbox.checked = courseProgress.isCheckpointComplete(1, `checkpoint-${cp}`);
+                }
+            });
+            updateDayProgress();
+            
+            // Update nav progress
+            document.getElementById('navProgress').textContent = courseProgress.getProgressPercent() + '%';
+            
+            // Mark completed sections in sidebar
+            for (let i = 1; i <= 5; i++) {
+                const navDay = document.querySelector(`.nav-day[data-day="${i}"]`);
+                if (navDay && courseProgress.isDayComplete(i)) {
+                    navDay.classList.add('completed');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

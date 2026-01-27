@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 3: Estimation, Prioritization & Feedback | PO Mastery</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/lesson.css">
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav-container">
+            <a href="../index.html" class="nav-logo">📊 Product Owner Mastery</a>
+            <div class="nav-progress">
+                <span class="nav-progress-text">Progress: <strong id="navProgress">0%</strong></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="lesson-container">
+        <aside class="sidebar">
+            <div class="sidebar-content">
+                <h3>Course Navigation</h3>
+                <nav class="lesson-nav">
+                    <a href="section-1.html" class="nav-day" data-day="1">
+                        <span class="day-number">01</span>
+                        <span class="day-title">The PO Role</span>
+                    </a>
+                    <a href="section-2.html" class="nav-day" data-day="2">
+                        <span class="day-number">02</span>
+                        <span class="day-title">Research & Planning</span>
+                    </a>
+                    <a href="section-3.html" class="nav-day active" data-day="3">
+                        <span class="day-number">03</span>
+                        <span class="day-title">Estimation & Priority</span>
+                    </a>
+                    <a href="section-4.html" class="nav-day" data-day="4">
+                        <span class="day-number">04</span>
+                        <span class="day-title">Tools Mastery</span>
+                    </a>
+                    <a href="section-5.html" class="nav-day" data-day="5">
+                        <span class="day-number">05</span>
+                        <span class="day-title">Career Path</span>
+                    </a>
+                </nav>
+
+                <div class="day-progress-widget">
+                    <h4>Section 3 Progress</h4>
+                    <div class="mini-progress-bar">
+                        <div class="mini-progress-fill" id="dayProgress"></div>
+                    </div>
+                    <p class="mini-progress-text"><span id="checkpointsComplete">0</span>/5 checkpoints</p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="lesson-content">
+            <header class="lesson-header">
+                <div class="lesson-meta">
+                    <span class="lesson-number">Section 3</span>
+                    <span class="lesson-time">⏱ 2 hours</span>
+                </div>
+                <h1>Estimation, Prioritization & Stakeholder Feedback</h1>
+                <p class="lesson-intro">You can't build everything. Your job is to maximize value with limited time and resources. This section teaches you how to estimate work accurately, prioritize ruthlessly using proven frameworks, and manage stakeholder expectations like a pro.</p>
+                
+                <div class="lesson-objectives">
+                    <h3>🎯 Learning Outcomes</h3>
+                    <ul>
+                        <li>Understand story points and relative estimation techniques</li>
+                        <li>Use RICE, MoSCoW, and Value/Effort frameworks to prioritize features</li>
+                        <li>Run effective backlog refinement sessions</li>
+                        <li>Gather, filter, and act on stakeholder feedback strategically</li>
+                        <li>Say "no" gracefully while maintaining relationships</li>
+                    </ul>
+                </div>
+            </header>
+
+            <!-- Module 3.1: Story Points & Estimation -->
+            <section class="lesson-section">
+                <h2>3.1: Story Points & Estimation</h2>
+                <p>Estimation is hard. Developers hate it. Stakeholders demand it. As a PO, you need to facilitate estimation in a way that's useful without being a soul-crushing waste of time.</p>
+
+                <h3>Why We Estimate</h3>
+                <p>Estimation helps you:</p>
+                <ul>
+                    <li><strong>Plan capacity:</strong> How much can we realistically build this sprint?</li>
+                    <li><strong>Set expectations:</strong> When stakeholders ask "when will this be done?", you need a ballpark</li>
+                    <li><strong>Prioritize:</strong> If Feature A takes 2 weeks and Feature B takes 2 months, that matters</li>
+                    <li><strong>Spot complexity early:</strong> "This should be easy" → team estimates 8 weeks → red flag!</li>
+                </ul>
+
+                <div class="callout callout-warning">
+                    <h4>⚠️ The Trap</h4>
+                    <p><strong>Estimates are NOT commitments.</strong> They're educated guesses. Software is inherently uncertain. If you treat estimates as promises, you'll pressure the team, kill morale, and ship buggy code.</p>
+                </div>
+
+                <h3>Story Points vs. Hours</h3>
+                <p>Most Agile teams use <strong>story points</strong> instead of hours. Here's why:</p>
+
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                    <thead>
+                        <tr style="background: var(--bg-light);">
+                            <th style="padding: 12px; border: 1px solid var(--border);">Time-Based (Hours)</th>
+                            <th style="padding: 12px; border: 1px solid var(--border);">Points-Based</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Feels precise but isn't ("3.5 hours")</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Acknowledges uncertainty (1, 2, 3, 5, 8 points)</td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 12px; border: 1px solid var(--border);">Developers work at different speeds</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Points are relative to the team</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Stakeholders treat as deadlines</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Abstract units discourage micromanagement</td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 12px; border: 1px solid var(--border);">Ignores interruptions, meetings, etc.</td>
+                            <td style="padding: 12px; border: 1px solid var(--border);">Based on historical velocity (accounts for reality)</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>The Fibonacci Scale</h3>
+                <p>Most teams use: <strong>1, 2, 3, 5, 8, 13, 21</strong></p>
+                <p>Why Fibonacci? It reflects uncertainty. Small tasks (1-3 points) can be estimated accurately. Large tasks (8+) are fuzzy, so bigger gaps make sense.</p>
+
+                <div class="callout callout-primary">
+                    <h4>🎯 What Points Mean (Example)</h4>
+                    <p><strong>1 point:</strong> Tiny change. Fix a typo. Change button color. (&lt;1 hour)</p>
+                    <p><strong>2 points:</strong> Small feature. Add a field to a form. Simple bug fix. (2-4 hours)</p>
+                    <p><strong>3 points:</strong> Straightforward feature. New API endpoint with standard CRUD operations. (4-8 hours)</p>
+                    <p><strong>5 points:</strong> Medium complexity. Feature requires multiple components. Some unknowns. (1-2 days)</p>
+                    <p><strong>8 points:</strong> Complex feature. Touches multiple systems. Requires research or design. (2-3 days)</p>
+                    <p><strong>13+ points:</strong> Epic. Should be broken down into smaller stories.</p>
+                </div>
+
+                <h3>How to Run an Estimation Session</h3>
+
+                <div class="sub-task">
+                    <h4>Technique: Planning Poker</h4>
+                    <p><strong>What it is:</strong> Team members simultaneously reveal their estimates to avoid anchoring bias.</p>
+
+                    <p><strong>How it works:</strong></p>
+                    <ol>
+                        <li><strong>Present a user story:</strong> Read it aloud. Clarify acceptance criteria.</li>
+                        <li><strong>Answer questions:</strong> Team asks clarifying questions. You explain the "why."</li>
+                        <li><strong>Silent estimation:</strong> Each developer privately picks a card (1, 2, 3, 5, 8, 13)</li>
+                        <li><strong>Reveal simultaneously:</strong> Everyone shows their card at once</li>
+                        <li><strong>Discuss outliers:</strong> If estimates vary wildly (e.g., one person said 2, another said 13), ask them to explain their reasoning</li>
+                        <li><strong>Re-estimate:</strong> After discussion, team re-estimates. Converge on a number.</li>
+                        <li><strong>Move on:</strong> Don't spend more than 5 minutes per story</li>
+                    </ol>
+
+                    <p><strong>Why this works:</strong> It prevents the first person to speak from anchoring everyone else. It surfaces hidden complexity early.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Technique: T-Shirt Sizing (Faster, Less Precise)</h4>
+                    <p>Use XS, S, M, L, XL instead of numbers. Good for high-level roadmap planning.</p>
+                    <ul>
+                        <li><strong>XS:</strong> A few hours</li>
+                        <li><strong>S:</strong> 1-2 days</li>
+                        <li><strong>M:</strong> 3-5 days</li>
+                        <li><strong>L:</strong> 1-2 weeks</li>
+                        <li><strong>XL:</strong> Break this down, it's an epic</li>
+                    </ul>
+                </div>
+
+                <h3>Common Estimation Mistakes</h3>
+
+                <div class="callout callout-warning">
+                    <h4>❌ Mistake 1: Estimating for Individuals</h4>
+                    <p>"How long will this take <em>you</em>, Sarah?" → Bad. The team estimates collectively. It's their shared commitment.</p>
+                </div>
+
+                <div class="callout callout-warning">
+                    <h4>❌ Mistake 2: Arguing Over 3 vs 5</h4>
+                    <p>If the team is split between 3 and 5, just pick 5 and move on. Precision is an illusion. Speed matters more.</p>
+                </div>
+
+                <div class="callout callout-warning">
+                    <h4>❌ Mistake 3: Re-Estimating Constantly</h4>
+                    <p>Once a story is estimated, don't change it mid-sprint. If it takes longer, that's learning. Your velocity will adjust naturally.</p>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 3.1: Estimation Basics</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-3-1" onchange="updateCheckpoint(3, 1, this.checked)">
+                        <span>I understand story points and how to facilitate estimation sessions</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 3.2: RICE Prioritization Framework -->
+            <section class="lesson-section">
+                <h2>3.2: RICE Prioritization Framework</h2>
+                <p class="section-intro">RICE is a scoring model that helps you prioritize features objectively. It's especially useful when stakeholders argue about what to build next.</p>
+
+                <h3>What RICE Stands For</h3>
+                <p><strong>R</strong>each: How many users will this impact?<br>
+                <strong>I</strong>mpact: How much will it improve their experience?<br>
+                <strong>C</strong>onfidence: How sure are you about your estimates?<br>
+                <strong>E</strong>ffort: How much work will it take?</p>
+
+                <p><strong>Formula:</strong></p>
+                <div class="code-block">
+                    <pre><code>RICE Score = (Reach × Impact × Confidence) / Effort</code></pre>
+                </div>
+
+                <p>Higher score = higher priority.</p>
+
+                <h3>How to Score Each Factor</h3>
+
+                <div class="sub-task">
+                    <h4>Reach (Number of Users)</h4>
+                    <p>How many users will this affect per quarter?</p>
+                    <ul>
+                        <li>If you have 10,000 active users and this affects 50% → <strong>Reach = 5,000</strong></li>
+                        <li>If it's a feature 100 users will use → <strong>Reach = 100</strong></li>
+                    </ul>
+                    <p><strong>Tip:</strong> Use real numbers from analytics. Don't guess.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Impact (Scale of 0.25 to 3)</h4>
+                    <p>How much will this improve the user experience?</p>
+                    <ul>
+                        <li><strong>3 = Massive impact</strong> (solves a critical pain point, unlocks new use cases)</li>
+                        <li><strong>2 = High impact</strong> (significantly improves workflow)</li>
+                        <li><strong>1 = Medium impact</strong> (noticeable improvement)</li>
+                        <li><strong>0.5 = Low impact</strong> (nice to have)</li>
+                        <li><strong>0.25 = Minimal impact</strong> (barely noticeable)</li>
+                    </ul>
+                    <p><strong>Example:</strong> Adding a dark mode = 0.5 (nice but not critical). Fixing a bug that blocks purchases = 3 (massive).</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Confidence (Percentage)</h4>
+                    <p>How confident are you in your Reach and Impact estimates?</p>
+                    <ul>
+                        <li><strong>100% = High confidence</strong> (you have data, user research, proven demand)</li>
+                        <li><strong>80% = Medium confidence</strong> (some data, educated guess)</li>
+                        <li><strong>50% = Low confidence</strong> (gut feeling, no validation)</li>
+                    </ul>
+                    <p><strong>Tip:</strong> Never go above 100%. It keeps scores realistic.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Effort (Person-Months)</h4>
+                    <p>How much work will this take? Estimate in person-months.</p>
+                    <ul>
+                        <li>Small feature: <strong>0.5 person-months</strong> (1-2 weeks for one dev)</li>
+                        <li>Medium feature: <strong>2 person-months</strong> (1 month for 2 devs)</li>
+                        <li>Large feature: <strong>6 person-months</strong> (3 months for 2 devs)</li>
+                    </ul>
+                    <p><strong>Note:</strong> This is the denominator, so higher effort = lower RICE score.</p>
+                </div>
+
+                <h3>Example: RICE in Action</h3>
+
+                <p>Let's score 3 competing features:</p>
+
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.9em;">
+                    <thead>
+                        <tr style="background: var(--bg-light);">
+                            <th style="padding: 10px; border: 1px solid var(--border);">Feature</th>
+                            <th style="padding: 10px; border: 1px solid var(--border);">Reach</th>
+                            <th style="padding: 10px; border: 1px solid var(--border);">Impact</th>
+                            <th style="padding: 10px; border: 1px solid var(--border);">Confidence</th>
+                            <th style="padding: 10px; border: 1px solid var(--border);">Effort</th>
+                            <th style="padding: 10px; border: 1px solid var(--border);">RICE Score</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid var(--border);"><strong>Mobile App</strong></td>
+                            <td style="padding: 10px; border: 1px solid var(--border);">5,000</td>
+                            <td style="padding: 10px; border: 1px solid var(--border);">2</td>
+                            <td style="padding: 10px; border: 1px solid var(--border);">80%</td>
+                            <td style="padding: 10px; border: 1px solid var(--border);">12</td>
+                            <td style="padding: 10px; border: 1px solid var(--border);"><strong>667</strong></td>
+                        </tr>
+                        <tr style="background: var(--bg-light);">
+                            <td style="padding: 10px; border: 1px solid var(--border);"><strong>In-App Chat</strong></td>
+                            <td style="padding: 10px; border: 1px solid var(--border);">8,000</td>
+                            <td style="padding: 10px; border: 1px solid var(--border);">3</td>
+                            <td style="padding: 10px; border: 1px solid var(--border);">100%</td>
+                            <td style="padding: 10px; border: 1px solid var(--border);">4</td>
+                            <td style="padding: 10px; border: 1px solid var(--border);"><strong>6,000</strong> ⭐</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px; border: 1px solid var(--border);"><strong>Dark Mode</strong></td>
+                            <td style="padding: 10px; border: 1px solid var(--border);">10,000</td>
+                            <td style="padding: 10px; border: 1px solid var(--border);">0.5</td>
+                            <td style="padding: 10px; border: 1px solid var(--border);">100%</td>
+                            <td style="padding: 10px; border: 1px solid var(--border);">1</td>
+                            <td style="padding: 10px; border: 1px solid var(--border);"><strong>5,000</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p><strong>Calculation for In-App Chat:</strong></p>
+                <div class="code-block">
+                    <pre><code>RICE = (8,000 × 3 × 1.0) / 4
+     = 24,000 / 4
+     = 6,000</code></pre>
+                </div>
+
+                <p><strong>Decision:</strong> Build In-App Chat first. Even though Dark Mode is easier (1 month vs 4 months), Chat has 10x higher impact.</p>
+
+                <div class="callout callout-success">
+                    <h4>💡 When to Use RICE</h4>
+                    <ul>
+                        <li>When stakeholders disagree on priorities</li>
+                        <li>When deciding between similar-value features</li>
+                        <li>For roadmap planning (score everything, then sort by RICE)</li>
+                        <li>To justify saying "no" to low-scoring requests</li>
+                    </ul>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 3.2: RICE Framework</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-3-2" onchange="updateCheckpoint(3, 2, this.checked)">
+                        <span>I can use RICE to score and prioritize features objectively</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 3.3: MoSCoW & Other Prioritization Methods -->
+            <section class="lesson-section">
+                <h2>3.3: MoSCoW & Other Prioritization Methods</h2>
+                <p class="section-intro">RICE is powerful but time-intensive. Sometimes you need faster ways to prioritize. Here are three more frameworks you should know.</p>
+
+                <h3>MoSCoW Method</h3>
+                <p>Categorize every feature into one of four buckets:</p>
+
+                <div class="callout callout-primary">
+                    <h4>🎯 MoSCoW Categories</h4>
+                    <p><strong>Must Have:</strong> Critical. Without these, the product fails or doesn't work.</p>
+                    <p><em>Example:</em> A payment app MUST process payments securely.</p>
+
+                    <p><strong>Should Have:</strong> Important but not critical. You can launch without them, but it'll hurt.</p>
+                    <p><em>Example:</em> Payment history view. Users want it, but they can check their bank statements temporarily.</p>
+
+                    <p><strong>Could Have:</strong> Nice to have. Improves experience but low impact.</p>
+                    <p><em>Example:</em> Customizable dashboard. Some users will love it, most won't care.</p>
+
+                    <p><strong>Won't Have (this time):</strong> Out of scope. Might revisit later.</p>
+                    <p><em>Example:</em> Cryptocurrency support. Interesting idea, not relevant to current users.</p>
+                </div>
+
+                <h4>How to Use MoSCoW</h4>
+                <ol>
+                    <li>List all features for a release or sprint</li>
+                    <li>Ask: "Can we launch without this?" If yes → not a "Must Have"</li>
+                    <li>Force at least 60% into "Should/Could/Won't" categories (prevents everything being "Must Have")</li>
+                    <li>Build Must Haves first, then Shoulds if time permits</li>
+                </ol>
+
+                <div class="callout callout-warning">
+                    <h4>⚠️ Common Mistake</h4>
+                    <p>Stakeholders will label everything "Must Have." Your job: push back. Ask: "If we don't build this, what's the actual consequence?" Force honest categorization.</p>
+                </div>
+
+                <h3>Value vs. Effort Matrix (2x2)</h3>
+                <p>Quick visual prioritization. Plot features on a grid:</p>
+
+                <table style="width: 100%; border-collapse: collapse; margin: 20px 0; text-align: center;">
+                    <tbody>
+                        <tr>
+                            <td style="padding: 20px; border: 2px solid var(--border); background: rgba(16, 185, 129, 0.2);">
+                                <strong>Quick Wins</strong><br>
+                                High Value, Low Effort<br>
+                                <em>Build these first!</em>
+                            </td>
+                            <td style="padding: 20px; border: 2px solid var(--border); background: rgba(99, 102, 241, 0.2);">
+                                <strong>Big Bets</strong><br>
+                                High Value, High Effort<br>
+                                <em>Strategic investments</em>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 20px; border: 2px solid var(--border); background: rgba(245, 158, 11, 0.2);">
+                                <strong>Fill-Ins</strong><br>
+                                Low Value, Low Effort<br>
+                                <em>Do if you have spare time</em>
+                            </td>
+                            <td style="padding: 20px; border: 2px solid var(--border); background: rgba(239, 68, 68, 0.2);">
+                                <strong>Money Pits</strong><br>
+                                Low Value, High Effort<br>
+                                <em>Avoid at all costs</em>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p><strong>Example:</strong></p>
+                <ul>
+                    <li><strong>Quick Win:</strong> Add a "Copy" button next to referral links (2 hours, high user demand)</li>
+                    <li><strong>Big Bet:</strong> Rebuild the entire onboarding flow (2 months, but 40% drop-off rate)</li>
+                    <li><strong>Fill-In:</strong> Dark mode (1 week, nice but not requested often)</li>
+                    <li><strong>Money Pit:</strong> Build a custom CMS (3 months, but WordPress works fine)</li>
+                </ul>
+
+                <h3>Kano Model (User Satisfaction)</h3>
+                <p>Categorize features by how they affect user satisfaction:</p>
+
+                <div class="sub-task">
+                    <h4>Basic Expectations</h4>
+                    <p>Users expect these. If missing, they're frustrated. If present, they're neutral.</p>
+                    <p><em>Example:</em> A banking app MUST be secure. Nobody praises you for basic security.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Performance Features</h4>
+                    <p>More is better. Satisfaction increases linearly.</p>
+                    <p><em>Example:</em> Faster load times. Users love 1-second loads more than 3-second loads.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>Delighters</h4>
+                    <p>Users don't expect these. When you add them, delight spikes.</p>
+                    <p><em>Example:</em> Spotify Wrapped. Nobody asked for it, but users love sharing their year-end stats.</p>
+                </div>
+
+                <p><strong>Strategy:</strong></p>
+                <ul>
+                    <li>Always nail the basics first (no delighters matter if your app crashes)</li>
+                    <li>Optimize performance features where it's easy (quick wins)</li>
+                    <li>Sprinkle in delighters occasionally to build brand love</li>
+                </ul>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 3.3: Multiple Frameworks</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-3-3" onchange="updateCheckpoint(3, 3, this.checked)">
+                        <span>I can apply MoSCoW, Value/Effort, and Kano to prioritization decisions</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 3.4: Backlog Refinement -->
+            <section class="lesson-section">
+                <h2>3.4: Running Effective Backlog Refinement</h2>
+                <p class="section-intro">Backlog refinement (also called grooming) is where the team prepares upcoming work. Done well, it makes sprint planning smooth. Done poorly, it's 2 hours of confusion and wasted time.</p>
+
+                <h3>What is Backlog Refinement?</h3>
+                <p>A recurring meeting (usually weekly, 1-2 hours) where the PO and development team:</p>
+                <ul>
+                    <li>Review upcoming backlog items</li>
+                    <li>Clarify requirements and acceptance criteria</li>
+                    <li>Break down large stories into smaller ones</li>
+                    <li>Estimate effort (story points)</li>
+                    <li>Identify dependencies and risks</li>
+                </ul>
+
+                <p><strong>Goal:</strong> Ensure the top 2-3 sprints worth of work are "ready" (clear enough to start work immediately).</p>
+
+                <h3>Before the Meeting: Your Prep Work</h3>
+
+                <div class="sub-task">
+                    <h4>1. Write Clear User Stories</h4>
+                    <p>Every story should have:</p>
+                    <ul>
+                        <li>User story format (As a [user], I want [goal], So that [value])</li>
+                        <li>Acceptance criteria (3-5 specific, testable conditions)</li>
+                        <li>Any wireframes, mockups, or examples</li>
+                        <li>Links to related research or tickets</li>
+                    </ul>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Prioritize Ruthlessly</h4>
+                    <p>Only bring the top-priority items. Don't waste time refining stories that might never get built.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Identify What Needs Discussion</h4>
+                    <p>Some stories are straightforward ("Add a new field to settings"). Others need debate ("Redesign the entire checkout flow"). Focus time on the complex ones.</p>
+                </div>
+
+                <h3>During the Meeting: Facilitation Tips</h3>
+
+                <div class="callout callout-primary">
+                    <h4>📋 Agenda Template</h4>
+                    <ol>
+                        <li><strong>(5 min) Review last sprint:</strong> Any stories that didn't get estimated? Close those out.</li>
+                        <li><strong>(40 min) Refine new stories:</strong> Go through top 5-10 backlog items. For each:
+                            <ul>
+                                <li>PO presents the story and why it matters</li>
+                                <li>Team asks clarifying questions</li>
+                                <li>Discuss technical approach (high-level)</li>
+                                <li>Estimate story points</li>
+                                <li>Identify blockers or dependencies</li>
+                            </ul>
+                        </li>
+                        <li><strong>(10 min) Break down epics:</strong> If something is 13+ points, split it into smaller stories</li>
+                        <li><strong>(5 min) Confirm "ready" status:</strong> Is the top of the backlog clear for sprint planning?</li>
+                    </ol>
+                </div>
+
+                <h4>Do's:</h4>
+                <ul>
+                    <li><strong>Time-box discussions:</strong> 5 minutes per story max. If it needs more, schedule a separate spike or design session.</li>
+                    <li><strong>Let devs drive technical questions:</strong> Your job is to explain the "what" and "why," not the "how."</li>
+                    <li><strong>Accept "I don't know":</strong> If you can't answer a question, write it down, research it, and bring answers next session.</li>
+                    <li><strong>Celebrate quick estimates:</strong> "This is a 3? Great, moving on." Reward efficiency.</li>
+                </ul>
+
+                <h4>Don'ts:</h4>
+                <ul>
+                    <li><strong>Don't present half-baked stories:</strong> If you don't understand it yet, don't bring it to refinement</li>
+                    <li><strong>Don't let side conversations derail:</strong> "Let's take that offline" is your friend</li>
+                    <li><strong>Don't skip estimation:</strong> Even rough numbers help. No estimate = the story isn't ready.</li>
+                </ul>
+
+                <h3>Definition of "Ready"</h3>
+                <p>A story is ready for sprint planning when:</p>
+                <ul>
+                    <li>✅ It has clear acceptance criteria</li>
+                    <li>✅ The team understands what "done" looks like</li>
+                    <li>✅ It's small enough to complete in one sprint</li>
+                    <li>✅ Dependencies are identified</li>
+                    <li>✅ It's been estimated</li>
+                </ul>
+
+                <p>If any of these are missing, it goes back to the backlog for more work.</p>
+
+                <div class="callout callout-success">
+                    <h4>💡 Pro Tip: The 80/20 Rule</h4>
+                    <p>Aim for 80% clarity before refinement. Don't over-prepare. The team will surface edge cases and questions you didn't think of. That's the point of refinement.</p>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 3.4: Backlog Refinement</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-3-4" onchange="updateCheckpoint(3, 4, this.checked)">
+                        <span>I can prepare for and facilitate productive backlog refinement sessions</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Module 3.5: Managing Stakeholder Feedback -->
+            <section class="lesson-section">
+                <h2>3.5: Managing Stakeholder Feedback</h2>
+                <p class="section-intro">Stakeholders will have opinions. Lots of them. Your job isn't to build everything they ask for—it's to filter, prioritize, and say "no" gracefully while keeping relationships intact.</p>
+
+                <h3>Types of Stakeholder Feedback</h3>
+
+                <div class="sub-task">
+                    <h4>1. Strategic Feedback</h4>
+                    <p><strong>Sounds like:</strong> "We need to focus on enterprise customers because that's where revenue growth is."</p>
+                    <p><strong>How to handle:</strong> Listen carefully. This aligns product with business goals. Incorporate into roadmap themes.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Feature Requests</h4>
+                    <p><strong>Sounds like:</strong> "Can we add a report export button?"</p>
+                    <p><strong>How to handle:</strong> Ask follow-up questions: "Who needs this? How often? What problem does it solve?" Add to backlog, prioritize using RICE.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Design Opinions</h4>
+                    <p><strong>Sounds like:</strong> "Make the button blue, not green."</p>
+                    <p><strong>How to handle:</strong> Redirect to principles: "Our design team chose green based on accessibility standards. Happy to revisit if there's a usability issue."</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>4. Urgent "Emergencies"</h4>
+                    <p><strong>Sounds like:</strong> "Drop everything and build this NOW."</p>
+                    <p><strong>How to handle:</strong> Assess true urgency. If it's blocking a major deal, yes. If it's just someone's pet project, negotiate.</p>
+                </div>
+
+                <h3>The Art of Saying "No"</h3>
+                <p>You'll say "no" a lot. Here's how to do it without burning bridges:</p>
+
+                <div class="callout callout-primary">
+                    <h4>🎯 The "No" Framework</h4>
+                    
+                    <p><strong>Step 1: Acknowledge and validate</strong><br>
+                    "I hear you. That's an interesting idea."</p>
+
+                    <p><strong>Step 2: Explain the context</strong><br>
+                    "Right now, we're focused on improving onboarding because 50% of users drop off in the first session."</p>
+
+                    <p><strong>Step 3: Offer a trade-off</strong><br>
+                    "If we prioritize your feature, we'll have to delay the onboarding work. What's more important to the business right now?"</p>
+
+                    <p><strong>Step 4: Suggest an alternative</strong><br>
+                    "Let's add your idea to the backlog for Q3, after we've tackled onboarding. Does that work?"</p>
+                </div>
+
+                <h4>Example Scenarios</h4>
+
+                <div class="code-block">
+                    <pre><code>**Stakeholder:** "We need a mobile app ASAP. Our competitor just launched one."
+
+**Bad response:** "No, we don't have resources."
+
+**Good response:** "I hear the competitive pressure. Let's discuss:
+- What % of our users are asking for mobile?
+- What features would the MVP need?
+- What would we deprioritize to build it?
+
+Right now, our data shows 90% of users are on desktop, and we're seeing high drop-off in onboarding. If we fix that first, we'll have more users to eventually give a mobile app to.
+
+Can we revisit mobile in Q3 after we've improved retention?"</code></pre>
+                </div>
+
+                <h3>Gathering Feedback Strategically</h3>
+
+                <div class="sub-task">
+                    <h4>1. Regular Stakeholder Reviews</h4>
+                    <p>Hold monthly roadmap reviews. Show what you built, what's next, and why. Collect feedback in a structured setting, not ad-hoc Slack messages.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>2. Feedback Intake Process</h4>
+                    <p>Create a Feedback Form (Google Form, Jira, etc.) with fields:</p>
+                    <ul>
+                        <li>What problem are you trying to solve?</li>
+                        <li>Who is affected?</li>
+                        <li>How urgent is this? (Scale 1-5)</li>
+                        <li>What's the business impact if we don't build this?</li>
+                    </ul>
+                    <p>This forces stakeholders to think critically before requesting features.</p>
+                </div>
+
+                <div class="sub-task">
+                    <h4>3. Stakeholder Advisory Board</h4>
+                    <p>If you have many stakeholders, create a rotating advisory group (3-5 people). They meet quarterly to give strategic input. This prevents everyone from feeling entitled to veto power.</p>
+                </div>
+
+                <h3>When to Override Stakeholders</h3>
+                <p>Sometimes you'll have to make a call that stakeholders disagree with. Do it when:</p>
+                <ul>
+                    <li><strong>User research contradicts their opinion:</strong> "Users are telling us they want X, but you're asking for Y. We'll go with X."</li>
+                    <li><strong>Technical debt is critical:</strong> "If we don't refactor this now, the platform will become unmaintainable."</li>
+                    <li><strong>Strategic misalignment:</strong> "This feature serves a tiny niche and diverts focus from our core market."</li>
+                </ul>
+
+                <p><strong>Key:</strong> Explain your reasoning clearly. Use data. Stand firm but stay respectful.</p>
+
+                <div class="callout callout-warning">
+                    <h4>⚠️ Red Flag</h4>
+                    <p>If you NEVER say no, you're not doing your job. A backlog full of everyone's pet projects = no strategic direction.</p>
+                </div>
+
+                <div class="checkpoint">
+                    <h4>✅ Checkpoint 3.5: Stakeholder Management</h4>
+                    <label class="checkpoint-check">
+                        <input type="checkbox" id="checkpoint-3-5" onchange="updateCheckpoint(3, 5, this.checked)">
+                        <span>I can gather, filter, and respond to stakeholder feedback strategically</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Section Complete -->
+            <section class="lesson-section">
+                <h2>Section 3 Complete! 🎉</h2>
+                
+                <div class="completion-summary">
+                    <h3>What You've Mastered</h3>
+                    <ul>
+                        <li>✅ Story points and estimation techniques (Planning Poker, T-shirt sizing)</li>
+                        <li>✅ RICE framework for objective feature prioritization</li>
+                        <li>✅ MoSCoW, Value/Effort matrix, and Kano model</li>
+                        <li>✅ Running productive backlog refinement sessions</li>
+                        <li>✅ Managing stakeholder feedback and saying "no" gracefully</li>
+                    </ul>
+
+                    <div class="callout callout-success">
+                        <h4>🎓 You Now Know How To</h4>
+                        <p>Make data-driven prioritization decisions, facilitate effective planning sessions, and manage competing stakeholder demands. You can say "no" without burning bridges and keep your backlog focused on high-value work.</p>
+                        <p><strong>Next up:</strong> Section 4 teaches you the tools Product Owners use every day—Jira, Trello, Miro, Zoom, and Slack.</p>
+                    </div>
+                </div>
+
+                <div class="next-steps">
+                    <h3>Up Next: Section 4</h3>
+                    <p><strong>Product Owner Tools Mastery</strong></p>
+                    <p>Hands-on tutorials for Jira (epics, stories, sprints), Trello (kanban workflows), Miro (workshops and brainstorming), Zoom (running remote ceremonies), and Slack (async collaboration).</p>
+                </div>
+
+                <div class="day-complete-actions">
+                    <button class="btn btn-complete" onclick="completeDay(3)">Mark Section 3 Complete</button>
+                    <a href="section-4.html" class="btn btn-next">Continue to Section 4 →</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/progress.js"></script>
+    <script src="../js/lesson.js"></script>
+    <script>
+        function copyCode(btn) {
+            const code = btn.previousElementSibling.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy', 2000);
+            });
+        }
+
+        function updateCheckpoint(section, checkpoint, completed) {
+            courseProgress.markCheckpoint(section, `checkpoint-${checkpoint}`, completed);
+            updateDayProgress();
+        }
+
+        function updateDayProgress() {
+            const checkpoints = [1, 2, 3, 4, 5];
+            let completed = 0;
+            checkpoints.forEach(cp => {
+                if (courseProgress.isCheckpointComplete(3, `checkpoint-${cp}`)) {
+                    completed++;
+                }
+            });
+            
+            const percent = (completed / checkpoints.length) * 100;
+            document.getElementById('dayProgress').style.width = percent + '%';
+            document.getElementById('checkpointsComplete').textContent = completed;
+        }
+
+        function completeDay(sectionNum) {
+            courseProgress.markDayComplete(sectionNum);
+            alert('🎉 Section 3 complete! You now master estimation, prioritization, and stakeholder management.\n\nReady for Section 4?');
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            [1, 2, 3, 4, 5].forEach(cp => {
+                const checkbox = document.getElementById(`checkpoint-3-${cp}`);
+                if (checkbox) {
+                    checkbox.checked = courseProgress.isCheckpointComplete(3, `checkpoint-${cp}`);
+                }
+            });
+            updateDayProgress();
+            
+            document.getElementById('navProgress').textContent = courseProgress.getProgressPercent() + '%';
+            
+            for (let i = 1; i <= 5; i++) {
+                const navDay = document.querySelector(`.nav-day[data-day="${i}"]`);
+                if (navDay && courseProgress.isDayComplete(i)) {
+                    navDay.classList.add('completed');
+                }
+            }
+        });
+    </script>
+</body>
+</html>

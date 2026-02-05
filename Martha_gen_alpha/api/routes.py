@@ -396,6 +396,7 @@ def animate_post(id):
         return jsonify({'error': 'No local image found to upload for video'}), 400
     try:
         import os
+        import requests
         if not os.path.exists(post.local_path):
             return jsonify({'error': 'Local image file missing'}), 400
         with open(post.local_path, 'rb') as f:

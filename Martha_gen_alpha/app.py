@@ -79,7 +79,12 @@ def create_app():
     # Serve uploads
     @app.route('/uploads/<path:filename>')
     def uploaded_file(filename):
-        return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+        resp = send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+        if filename.lower().endswith('.mp4'):
+            resp.headers['Content-Type'] = 'video/mp4'
+            resp.headers['Content-Disposition'] = f'inline; filename="{filename}"'
+            resp.headers['Accept-Ranges'] = 'bytes'
+        return resp
     
     return app
 

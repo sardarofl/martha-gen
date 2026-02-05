@@ -390,24 +390,26 @@ def animate_post(id):
     data = request.get_json() or {}
     video_prompt = data.get('video_prompt') or post.video_prompt or ""
 
-    # Ensure a public start image URL (Replicate delivery links can expire)
+    # Ensure a fresh public start image URL (upload local file to Replicate)
     start_image = None
-    if post.local_path:
-        try:
-            import os
-            if os.path.exists(post.local_path):
-                with open(post.local_path, 'rb') as f:
-                    files = {'content': (os.path.basename(post.local_path), f, 'application/octet-stream')}
-                    headers = {'Authorization': f'Token {replicate_key}'}
-                    upload = requests.post('https://api.replicate.com/v1/files', headers=headers, files=files, timeout=30)
-                if upload.status_code in (200, 201):
-                    up = upload.json()
-                    start_image = (up.get('urls') or {}).get('get') or up.get('url')
-        except Exception:
-            pass
-    if not start_image:
-        # Fallback to stored URL if upload failed
-        start_image = post.image_url
+    if not post.local_path:
+        return jsonify({'error': 'No local image found to upload for video'}), 400
+    try:
+        import os
+        if not os.path.exists(post.local_path):
+            return jsonify({'error': 'Local image file missing'}), 400
+        with open(post.local_path, 'rb') as f:
+            files = {'content': (os.path.basename(post.local_path), f, 'application/octet-stream')}
+            headers = {'Authorization': f'Token {replicate_key}'}
+            upload = requests.post('https://api.replicate.com/v1/files', headers=headers, files=files, timeout=30)
+        if upload.status_code not in (200, 201):
+            return jsonify({'error': f'Replicate file upload failed: {upload.status_code} {upload.text}'}), 400
+        up = upload.json()
+        start_image = (up.get('urls') or {}).get('get') or up.get('url')
+        if not start_image:
+            return jsonify({'error': f'Replicate upload returned no URL: {up}'}), 400
+    except Exception as e:
+        return jsonify({'error': f'Replicate upload error: {str(e)}'}), 400
 
     payload = {
         'version': 'kwaivgi/kling-v2.5-turbo-pro:18f41bfca7f1997ce37b04b407152c385c9159095681a6f5a4ff47718bc25a57',

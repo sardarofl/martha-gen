@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AV Systems Training - Master Course Library</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="logo">
+            <h2>🎓 AV Training</h2>
+            <p>Professional Course Library</p>
+        </div>
+        
+        <div class="course-category">
+            <div class="category-header" onclick="toggleCategory('audio')">
+                <span class="category-icon">🎵</span>
+                <span>Audio Systems</span>
+                <span class="toggle-icon" id="toggle-audio">▼</span>
+            </div>
+            <ul class="nav-list" id="nav-audio">
+                <li><a href="audio-course/" class="nav-link">
+                    <span class="course-icon">📚</span>
+                    Audio Systems Course
+                    <span class="status-badge">9 Stages</span>
+                </a></li>
+                <li><a href="audio-course/#stage9" class="nav-link sub">
+                    Capstone: Corporate HQ
+                </a></li>
+            </ul>
+        </div>
+        
+        <div class="course-category">
+            <div class="category-header" onclick="toggleCategory('video')">
+                <span class="category-icon">📺</span>
+                <span>Video & Display</span>
+                <span class="toggle-icon" id="toggle-video">▼</span>
+            </div>
+            <ul class="nav-list" id="nav-video">
+                <li><a href="matrix-course/" class="nav-link">
+                    <span class="course-icon">🎛️</span>
+                    Matrix Video Switching
+                    <span class="status-badge">10 Modules</span>
+                </a></li>
+                <li><a href="matrix-course/#module10" class="nav-link sub">
+                    System Design Capstone
+                </a></li>
+                <li><a href="matrix-course/#module7" class="nav-link sub">
+                    LED Processing Flow
+                </a></li>
+                <li><a href="matrix-course/#module8" class="nav-link sub">
+                    Video Over IP & Multicast
+                </a></li>
+            </ul>
+        </div>
+        
+        <div class="course-category">
+            <div class="category-header" onclick="toggleCategory('led')">
+                <span class="category-icon">💡</span>
+                <span>LED Displays</span>
+                <span class="toggle-icon" id="toggle-led">▼</span>
+            </div>
+            <ul class="nav-list" id="nav-led">
+                <li><a href="led-course/" class="nav-link">
+                    <span class="course-icon">🏪</span>
+                    LED Displays Course
+                    <span class="status-badge">13 Sections</span>
+                </a></li>
+                <li><a href="led-course/#section7" class="nav-link sub">
+                    LED Package Technology
+                </a></li>
+                <li><a href="led-course/#section12" class="nav-link sub">
+                    Pixel Pitch & Viewing Distance
+                </a></li>
+                <li><a href="led-course/#section13" class="nav-link sub">
+                    Application Decision Matrix
+                </a></li>
+            </ul>
+        </div>
+        
+        <div class="course-category">
+            <div class="category-header" onclick="toggleCategory('integrated')">
+                <span class="category-icon">🔗</span>
+                <span>Integrated Systems</span>
+                <span class="toggle-icon" id="toggle-integrated">▼</span>
+            </div>
+            <ul class="nav-list" id="nav-integrated">
+                <li><a href="#integrated-sys" class="nav-link">
+                    <span class="course-icon">🎯</span>
+                    Cross-Course Integration
+                </a></li>
+                <li><a href="#career-paths" class="nav-link">
+                    <span class="course-icon">🚀</span>
+                    Career Paths
+                </a></li>
+            </ul>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="masterProgress"></div>
+            <span class="progress-text" id="progressText">0% Complete</span>
+        </div>
+        
+        <div class="server-status">
+            <span class="status-dot" id="serverStatus"></span>
+            <span id="serverInfo">Course Servers</span>
+        </div>
+    </nav>
+
+    <main class="content">
+        <!-- Hero Section -->
+        <section id="home" class="active">
+            <div class="hero-section">
+                <h1>🎓 AV Systems Professional Training</h1>
+                <p class="hero-subtitle">Master Audio, Video, and Display Systems from Fundamentals to Enterprise Design</p>
+                
+                <div class="hero-stats">
+                    <div class="stat-card">
+                        <span class="stat-number">3</span>
+                        <span class="stat-label">Complete Courses</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">32+</span>
+                        <span class="stat-label">Modules/Sections</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">100+</span>
+                        <span class="stat-label">Diagrams & Visuals</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-number">$250K+</span>
+                        <span class="stat-label">Real System Budgets</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quick-access">
+                <h2>🚀 Quick Access Courses</h2>
+                <div class="course-cards">
+                    <a href="audio-course/" class="course-card audio">
+                        <div class="card-icon">🎵</div>
+                        <h3>Audio Systems</h3>
+                        <p>9 Stages: From mic-level basics to Dante networking & 500-person venue design</p>
+                        <div class="card-footer">
+                            <span class="duration">📖 3,400+ lines</span>
+                            <span class="arrow">→</span>
+                        </div>
+                    </a>
+                    
+                    <a href="matrix-course/" class="course-card video">
+                        <div class="card-icon">🎛️</div>
+                        <h3>Matrix Video Switching</h3>
+                        <p>10 Modules: HDMI, extension, matrix switching, video walls, LED processing, AV over IP</p>
+                        <div class="card-footer">
+                            <span class="duration">📖 8,000+ lines</span>
+                            <span class="arrow">→</span>
+                        </div>
+                    </a>
+                    
+                    <a href="led-course/" class="course-card led">
+                        <div class="card-icon">💡</div>
+                        <h3>LED Displays</h3>
+                        <p>13 Sections: SMD, COB, GOB, pixel pitch, transparent LEDs, rental staging</p>
+                        <div class="card-footer">
+                            <span class="duration">📖 4,000+ lines</span>
+                            <span class="arrow">→</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="learning-paths">
+                <h2>📚 Recommended Learning Paths</h2>
+                <div class="paths-grid">
+                    <div class="path-card">
+                        <div class="path-header audio">
+                            <span class="path-icon">🎵</span>
+                            <h3>Audio Engineer</h3>
+                        </div>
+                        <div class="path-content">
+                            <ol>
+                                <li>Audio Systems Stage 1-3: Fundamentals</li>
+                                <li>Audio Systems Stage 4-5: Distribution</li>
+                                <li>Audio Systems Stage 6: DSP Processing</li>
+                                <li>Audio Systems Stage 7-8: Dante & Networks</li>
+                                <li>Audio Systems Stage 9: Capstone</li>
+                            </ol>
+                            <a href="audio-course/" class="path-btn">Start Path →</a>
+                        </div>
+                    </div>
+                    
+                    <div class="path-card">
+                        <div class="path-header video">
+                            <span class="path-icon">📺</span>
+                            <h3>Video Engineer</h3>
+                        </div>
+                        <div class="path-content">
+                            <ol>
+                                <li>Matrix Course Modules 1-2: Signal Basics</li>
+                                <li>Matrix Course Modules 3-4: Distribution</li>
+                                <li>Matrix Course Modules 5-6: Scaling & Walls</li>
+                                <li>Matrix Course Modules 7-8: LED & IP Video</li>
+                                <li>Matrix Course Module 10: System Design</li>
+                            </ol>
+                            <a href="matrix-course/" class="path-btn">Start Path →</a>
+                        </div>
+                    </div>
+                    
+                    <div class="path-card">
+                        <div class="path-header led">
+                            <span class="path-icon">💡</span>
+                            <h3>LED Display Specialist</h3>
+                        </div>
+                        <div class="path-content">
+                            <ol>
+                                <li>LED Course Sections 1-4: Applications</li>
+                                <li>LED Course Sections 5-6: Creative Displays</li>
+                                <li>LED Course Sections 7-11: Technology</li>
+                                <li>LED Course Section 12: Pixel Pitch</li>
+                                <li>Matrix Module 7: LED Processing</li>
+                            </ol>
+                            <a href="led-course/" class="path-btn">Start Path →</a>
+                        </div>
+                    </div>
+                    
+                    <div class="path-card">
+                        <div class="path-header integrated">
+                            <span class="path-icon">🔗</span>
+                            <h3>Systems Integrator</h3>
+                        </div>
+                        <div class="path-content">
+                            <ol>
+                                <li>Audio Stage 1-3 + Matrix Modules 1-2</li>
+                                <li>Audio Stage 4-5 + Matrix Module 4</li>
+                                <li>Audio Stage 6 + Matrix Modules 5-6</li>
+                                <li>Audio Stage 7-8 + Matrix Module 8</li>
+                                <li>Audio Stage 9 + Matrix Module 10</li>
+                            </ol>
+                            <a href="#integrated-sys" class="path-btn">View All →</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Cross-Course Integration Section -->
+        <section id="integrated-sys">
+            <div class="section-header">
+                <span class="section-number">📐</span>
+                <h1>Cross-Course Integration</h1>
+                <p>Understanding how audio, video, and display systems work together</p>
+            </div>
+            
+            <div class="integration-content">
+                <div class="intro-box">
+                    <h3>🎯 The Complete AV Ecosystem</h3>
+                    <p>Modern AV systems are deeply interconnected. This section maps the relationships between all three courses and shows how concepts from each domain combine in real-world installations.</p>
+                </div>
+                
+                <h2>System Integration Map</h2>
+                <div class="diagram-container">
+                    <svg viewBox="0 0 900 400" class="signal-diagram">
+                        <text x="450" y="30" text-anchor="middle" fill="#2c3e50" font-size="16" font-weight="bold">Complete AV System Integration Map</text>
+                        
+                        <!-- Audio Course -->
+                        <rect x="30" y="60" width="200" height="120" rx="10" fill="linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%)" stroke="#8e44ad" stroke-width="3"/>
+                        <text x="130" y="90" text-anchor="middle" fill="white" font-size="14" font-weight="bold">🎵 AUDIO SYSTEMS</text>
+                        <text x="130" y="115" text-anchor="middle" fill="#ecf0f1" font-size="10">Stage 1-3: Fundamentals</text>
+                        <text x="130" y="135" text-anchor="middle" fill="#ecf0f1" font-size="10">Stage 4-5: Distribution</text>
+                        <text x="130" y="155" text-anchor="middle" fill="#ecf0f1" font-size="10">Stage 6-9: Dante & Capstone</text>
+                        
+                        <!-- Video Course -->
+                        <rect x="350" y="60" width="200" height="120" rx="10" fill="linear-gradient(135deg, #3498db 0%, #2980b9 100%)" stroke="#2980b9" stroke-width="3"/>
+                        <text x="450" y="90" text-anchor="middle" fill="white" font-size="14" font-weight="bold">📺 MATRIX VIDEO</text>
+                        <text x="450" y="115" text-anchor="middle" fill="#ecf0f1" font-size="10">Modules 1-2: Signal Basics</text>
+                        <text x="450" y="135" text-anchor="middle" fill="#ecf0f1" font-size="10">Modules 3-4: Switching</text>
+                        <text x="450" y="155" text-anchor="middle" fill="#ecf0f1" font-size="10">Modules 5-10: IP & Design</text>
+                        
+                        <!-- LED Course -->
+                        <rect x="670" y="60" width="200" height="120" rx="10" fill="linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)" stroke="#c0392b" stroke-width="3"/>
+                        <text x="770" y="90" text-anchor="middle" fill="white" font-size="14" font-weight="bold">💡 LED DISPLAYS</text>
+                        <text x="770" y="115" text-anchor="middle" fill="#ecf0f1" font-size="10">Sections 1-4: Applications</text>
+                        <text x="770" y="135" text-anchor="middle" fill="#ecf0f1" font-size="10">Sections 5-9: Technology</text>
+                        <text x="770" y="155" text-anchor="middle" fill="#ecf0f1" font-size="10">Sections 10-13: Design</text>
+                        
+                        <!-- Integration Point -->
+                        <circle cx="450" cy="280" r="60" fill="#27ae60" stroke="#1e8449" stroke-width="3"/>
+                        <text x="450" y="270" text-anchor="middle" fill="white" font-size="14" font-weight="bold">CONTROL</text>
+                        <text x="450" y="290" text-anchor="middle" fill="white" font-size="14" font-weight="bold">SYSTEM</text>
+                        <text x="450" y="315" text-anchor="middle" fill="#ecf0f1" font-size="10">Crestron / Control4</text>
+                        
+                        <!-- Control Systems Connection -->
+                        <line x1="130" y1="180" x2="130" y2="220" stroke="#9b59b6" stroke-width="2"/>
+                        <line x1="130" y1="220" x2="390" y2="220" stroke="#9b59b6" stroke-width="2" stroke-dasharray="5,3"/>
+                        <line x1="450" y1="220" x2="450" y2="220" stroke="#3498db" stroke-width="2"/>
+                        <line x1="770" y1="180" x2="770" y2="220" stroke="#e74c3c" stroke-width="2"/>
+                        <line x1="770" y1="220" x2="510" y2="220" stroke="#e74c3c" stroke-width="2" stroke-dasharray="5,3"/>
+                        <line x1="510" y1="220" x2="450" y2="220" stroke="#27ae60" stroke-width="2"/>
+                        <line x1="450" y1="220" x2="450" y2="220" stroke="#27ae60" stroke-width="2"/>
+                        
+                        <!-- Connections to Control -->
+                        <line x1="230" y1="150" x2="390" y2="220" stroke="#9b59b6" stroke-width="2"/>
+                        <line x1="450" y1="180" x2="450" y2="220" stroke="#3498db" stroke-width="2"/>
+                        <line x1="670" y1="150" x2="510" y2="220" stroke="#e74c3c" stroke-width="2"/>
+                        <line x1="450" y1="340" x2="450" y2="370" stroke="#27ae60" stroke-width="2"/>
+                        
+                        <!-- Final Output -->
+                        <rect x="350" y="375" width="200" height="50" rx="8" fill="#2c3e50" stroke="#34495e" stroke-width="2"/>
+                        <text x="450" y="405" text-anchor="middle" fill="white" font-size="12" font-weight="bold">Complete AV Installation</text>
+                        
+                        <!-- Legend -->
+                        <rect x="30" y="340" width="250" height="80" rx="4" fill="#f8f9fa" stroke="#dee2e6" stroke-width="1"/>
+                        <text x="155" y="360" text-anchor="middle" fill="#2c3e50" font-size="10" font-weight="bold">Integration Points</text>
+                        <line x1="45" y1="375" x2="65" y2="375" stroke="#9b59b6" stroke-width="2"/>
+                        <text x="75" y="378" fill="#7f8c8d" font-size="8">Audio Control</text>
+                        <line x1="45" y1="392" x2="65" y2="392" stroke="#3498db" stroke-width="2"/>
+                        <text x="75" y="395" fill="#7f8c8d" font-size="8">Video Control</text>
+                        <line x1="45" y1="409" x2="65" y2="409" stroke="#e74c3c" stroke-width="2"/>
+                        <text x="75" y="412" fill="#7f8c8d" font-size="8">Display Control</text>
+                        <line x1="150" y1="375" x2="170" y2="375" stroke="#27ae60" stroke-width="2"/>
+                        <text x="180" y="378" fill="#7f8c8d" font-size="8">Central Control</text>
+                    </svg>
+                </div>
+                
+                <div class="concept-grid">
+                    <div class="concept-card">
+                        <h3>🎵 Audio ↔ Video Integration</h3>
+                        <ul class="feature-list">
+                            <li>Lip sync considerations (audio delay matching video)</li>
+                            <li>DSP for acoustic echo cancellation in video calls</li>
+                            <li>Audio embedding/extraction via HDMI</li>
+                            <li>Matrix switching audio breakaway from video</li>
+                        </ul>
+                        <div class="example-box">
+                            <strong>Reference:</strong> Audio Stage 6 (DSP) + Matrix Module 5 (Scaling)
+                        </div>
+                    </div>
+                    
+                    <div class="concept-card">
+                        <h3>📺 Video ↔ LED Integration</h3>
+                        <ul class="feature-list">
+                            <li>LED processor as video wall controller</li>
+                            <li>Canvas size and output resolution matching</li>
+                            <li>Bezel compensation for tiled displays</li>
+                            <li>NVX/SDVoE distribution to LED walls</li>
+                        </ul>
+                        <div class="example-box">
+                            <strong>Reference:</strong> Matrix Module 7 (LED Processing) + LED Section 12 (Pixel Pitch)
+                        </div>
+                    </div>
+                    
+                    <div class="concept-card">
+                        <h3>💡 Audio ↔ LED Integration</h3>
+                        <ul class="feature-list">
+                            <li>Sound-reactive LED displays</li>
+                            <li>Audio delay for synchronized sound/visual</li>
+                            <li>DSP processing for LED wall environments</li>
+                            <li>Zone audio matching LED video zones</li>
+                        </ul>
+                        <div class="example-box">
+                            <strong>Reference:</strong> Audio Stage 5 (Zone Distribution) + LED Section 4 (Venue)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Career Paths Section -->
+        <section id="career-paths">
+            <div class="section-header">
+                <span class="section-number">🚀</span>
+                <h1>Career Paths in AV Systems</h1>
+                <p>Specializations and progression routes in the AV industry</p>
+            </div>
+            
+            <div class="career-content">
+                <div class="career-grid">
+                    <div class="career-card">
+                        <div class="career-header audio">
+                            <span class="career-icon">🎵</span>
+                            <h3>Audio Systems Engineer</h3>
+                        </div>
+                        <div class="career-body">
+                            <h4>Core Skills</h4>
+                            <ul>
+                                <li>Signal flow and gain staging</li>
+                                <li>DSP programming (Q-SYS, Biamp)</li>
+                                <li>Dante/AES67 networking</li>
+                                <li>Acoustic measurement & tuning</li>
+                            </ul>
+                            <h4>Certifications</h4>
+                            <div class="cert-tags">
+                                <span class="cert">Dante Level 1-3</span>
+                                <span class="cert">Q-SYS Level 1-2</span>
+                                <span class="cert">CTS</span>
+                            </div>
+                            <h4>Recommended Course Path</h4>
+                            <p>Audio Stage 1-9 in sequence, then Matrix Modules 1-4 for integration skills.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="career-card">
+                        <div class="career-header video">
+                            <span class="career-icon">📺</span>
+                            <h3>Video Systems Engineer</h3>
+                        </div>
+                        <div class="career-body">
+                            <h4>Core Skills</h4>
+                            <ul>
+                                <li>HDMI/HDCP signal integrity</li>
+                                <li>Matrix and AV over IP systems</li>
+                                <li>Video wall design & processing</li>
+                                <li>LED display specification</li>
+                            </ul>
+                            <h4>Certifications</h4>
+                            <div class="cert-tags">
+                                <span class="cert">SDVoE</span>
+                                <span class="cert">Crestron NVX</span>
+                                <span class="cert">CTS</span>
+                            </div>
+                            <h4>Recommended Course Path</h4>
+                            <p>Matrix Modules 1-10 in sequence, then LED Sections 1-4 for display knowledge.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="career-card">
+                        <div class="career-header led">
+                            <span class="career-icon">💡</span>
+                            <h3>LED Display Specialist</h3>
+                        </div>
+                        <div class="career-body">
+                            <h4>Core Skills</h4>
+                            <ul>
+                                <li>Pixel pitch selection & viewing distance</li>
+                                <li>LED package technology (SMD, COB, GOB)</li>
+                                <li>Processor configuration (NovaStar, Brompton)</li>
+                                <li>Maintenance and module replacement</li>
+                            </ul>
+                            <h4>Certifications</h4>
+                            <div class="cert-tags">
+                                <span class="cert">NovaStar Certified</span>
+                                <span class="cert">Brompton Certified</span>
+                                <span class="cert">LED Display Installer</span>
+                            </div>
+                            <h4>Recommended Course Path</h4>
+                            <p>LED Sections 1-6, then 7-11 for technology, then Matrix Module 7 for processing.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="career-card">
+                        <div class="career-header integrated">
+                            <span class="career-icon">🔗</span>
+                            <h3>Systems Integrator</h3>
+                        </div>
+                        <div class="career-body">
+                            <h4>Core Skills</h4>
+                            <ul>
+                                <li>Complete system design</li>
+                                <li>Control system programming</li>
+                                <li>Project management</li>
+                                <li>Client consultation</li>
+                            </ul>
+                            <h4>Certifications</h4>
+                            <div class="cert-tags">
+                                <span class="cert">CTS</span>
+                                <span class="cert">Dante Level 3</span>
+                                <span class="cert">Crestron 4-Series</span>
+                            </div>
+                            <h4>Recommended Course Path</h4>
+                            <p>Complete all three courses. Focus on Audio Stage 9 and Matrix Module 10 capstones.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="salary-info">
+                    <h2>💰 Industry Salary Ranges (US 2024)</h2>
+                    <div class="salary-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Role</th>
+                                    <th>Entry Level</th>
+                                    <th>Mid-Level</th>
+                                    <th>Senior/Lead</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Audio Engineer</td>
+                                    <td>$45K - $60K</td>
+                                    <td>$65K - $85K</td>
+                                    <td>$90K - $120K</td>
+                                </tr>
+                                <tr>
+                                    <td>Video Engineer</td>
+                                    <td>$50K - $65K</td>
+                                    <td>$70K - $90K</td>
+                                    <td>$95K - $130K</td>
+                                </tr>
+                                <tr>
+                                    <td>LED Specialist</td>
+                                    <td>$55K - $70K</td>
+                                    <td>$75K - $95K</td>
+                                    <td>$100K - $140K</td>
+                                </tr>
+                                <tr>
+                                    <td>Systems Integrator</td>
+                                    <td>$50K - $65K</td>
+                                    <td>$75K - $100K</td>
+                                    <td>$105K - $150K+</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer class="main-footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>🎓 AV Training Library</h4>
+                    <p>Professional education for audio, video, and display systems.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="audio-course/">Audio Systems</a></li>
+                        <li><a href="matrix-course/">Matrix Video</a></li>
+                        <li><a href="led-course/">LED Displays</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Server Status</h4>
+                    <p><span class="status-dot online"></span> All courses online</p>
+                    <p class="server-ports">Ports: 9003 | 9004 | 9005</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 AV Systems Training | Professional Course Library</p>
+            </div>
+        </footer>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

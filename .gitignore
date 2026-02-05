@@ -1,0 +1,66 @@
+# SECRETS - NEVER COMMIT
+.env
+.creds.json
+*.creds.json
+ig_session.json
+tiktok_session.json
+ig_cookies_*.json
+ig_storage.json
+
+# Logs
+*.log
+logs/
+auto_uploader/*.log
+auto_uploader/cron.log
+auto_uploader/generate.log
+auto_uploader/tiktok_money.log
+auto_uploader/ig_post.log
+auto_uploader/daily_report.log
+auto_uploader/post_result.log
+
+# Runtime files
+server.pid
+*.pid
+
+# Generated content (large files)
+Martha_gen/uploads/*.jpg
+Martha_gen/uploads/*.webp
+Martha_gen/uploads/*.png
+Martha_gen/generated/*.jpg
+Martha_gen/generated/*.webp
+Martha_gen/generated/*.png
+
+# Database
+posts.db
+*.db
+*.sqlite
+
+# Browser data
+ig_browser_data/
+auto_uploader/ig_browser_data/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node modules
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv

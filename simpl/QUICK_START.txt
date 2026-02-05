@@ -1,0 +1,162 @@
+═══════════════════════════════════════════════════════════════════
+  ATEM TV Studio 4K8 - QUICK SETUP GUIDE
+═══════════════════════════════════════════════════════════════════
+
+STEP 1: GET A TCP PROXY RUNNING
+───────────────────────────────────────────────────────────────────
+
+Option A: Python Proxy (Run on Raspberry Pi or any PC)
+------------------------------------------------------
+1. Install Python 3 and pip
+2. Install pyatem:  pip install pyatem
+3. Run proxy:
+   
+   python3 atem_tcp_proxy.py --atem-ip 192.168.1.100 --listen-port 8899
+
+4. Note the IP of the machine running the proxy
+
+Option B: SKAARHOJ Blue Pill
+----------------------------
+1. Get Blue Pill device (skaarhoj.com)
+2. Install "dclink-tcp" package
+3. Enable "TCP Link for ATEM" mode
+4. Note the Blue Pill's IP address
+
+Option C: OpenSwitcher (Linux/Raspberry Pi)
+-------------------------------------------
+1. Install:  sudo apt install openswitcher-proxy
+2. Create config file (see full README)
+3. Run: openswitcher-proxy
+
+
+STEP 2: SIMPL WINDOWS WIRING
+───────────────────────────────────────────────────────────────────
+
+You MUST add a TCP/IP Client symbol and wire everything:
+
+  SIMPL+ MODULE                    TCP/IP CLIENT SYMBOL
+  ─────────────                    ────────────────────
+  
+  Proxy_IP  ─────────────────────► IP Address parameter
+  (e.g., "192.168.1.50")
+  
+  TCP_Connect ───────────────────► Connect
+  (digital output)               (digital input)
+  
+  Command_Out ───────────────────► Tx$
+  (string output)                (string input)
+  
+  Response_Buffer ◄──────────────  Rx$
+  (string input)                 (string output)
+  
+  [Custom Logic] ◄───────────────  Status
+  converts to digital ─────────► [Wire to track
+                                  TCP connection]
+
+TCP/IP CLIENT SETTINGS:
+  - IP Address: [Your proxy IP from Step 1]
+  - IP Port: 8899
+  - Connect Time: 5 seconds
+
+
+STEP 3: TESTING
+───────────────────────────────────────────────────────────────────
+
+1. Fill in Proxy_IP on the SIMPL+ module
+   (The IP of your proxy, NOT the ATEM)
+   
+2. Press "Connect" on the module
+   
+3. Check Status_Text:
+   - "Connecting to proxy..." → TCP connecting
+   - "Proxy connected" → Ready to use!
+   - "Error: No Proxy IP set" → Fill in Proxy_IP
+   
+4. Set Program_Input to 1 (or any valid input)
+
+5. Press Set_Program
+
+6. Check Current_Program feedback (should update to 1)
+
+
+COMMAND REFERENCE
+───────────────────────────────────────────────────────────────────
+
+Digital Triggers:
+  Connect          - Start TCP connection to proxy
+  Disconnect       - Close TCP connection
+  Set_Program      - Set program to Program_Input value
+  Set_Preview      - Set preview to Preview_Input value
+  Set_AUX1-4       - Set specific AUX to AUX_Input value
+  Set_AUX_N        - Set AUX_Number to AUX_Input value
+  Cut              - Execute cut transition
+  Auto_Transition  - Execute auto transition
+  Poll_Status      - Request current status
+
+Analog Inputs:
+  Program_Input    - Input number for program (0-40)
+  Preview_Input    - Input number for preview (0-40)
+  AUX_Input        - Input number for AUX (0-40)
+  AUX_Number       - AUX bus number (1-10)
+
+String Inputs:
+  Proxy_IP         - IP of TCP proxy (REQUIRED!)
+  Device_IP        - ATEM IP (for reference only)
+  Device_Name      - Name for this ATEM
+
+Outputs:
+  Is_Connected     - True when connected to proxy
+  Command_Busy     - True while sending command
+  Current_Program  - Current program input
+  Current_Preview  - Current preview input
+  Current_AUX1-4   - Current AUX routings
+  Status_Text      - Human-readable status
+
+
+TROUBLESHOOTING
+───────────────────────────────────────────────────────────────────
+
+Problem: "Error: No Proxy IP set"
+Fix: Fill in the Proxy_IP input with your proxy's IP address
+
+Problem: "Error: TCP not connected"  
+Fix: Check TCP/IP Client symbol IP and port (should be 8899)
+
+Problem: "Command timeout"
+Fix: Proxy is connected but ATEM not responding. Check:
+     - ATEM is powered on
+     - ATEM IP is correct in proxy settings
+     - Network path between proxy and ATEM
+
+Problem: No feedback updates
+Fix: Check Response_Buffer is wired from TCP/IP Client Rx$
+
+Problem: Module says connected but commands don't work
+Fix: Check you're using Proxy_IP (proxy's IP) not Device_IP
+
+
+WHAT'S DIFFERENT FROM THE OLD MODULE?
+───────────────────────────────────────────────────────────────────
+
+OLD MODULE (BROKEN):
+❌ Device_IP was ignored
+❌ No actual TCP connection
+❌ Connection status was fake
+❌ Used wrong protocol (Videohub instead of ATEM)
+❌ Feedback was fake
+
+NEW MODULE (WORKS):
+✅ Uses TCP/IP Client symbol for real TCP connection
+✅ Proxy_IP is required and used
+✅ Connection status tracks actual TCP state
+✅ Uses correct ATEM text protocol
+✅ Real feedback from ATEM via proxy
+
+
+═══════════════════════════════════════════════════════════════════
+  Files in this folder:
+  - ATEM_TVStudio_4K8_TCP.usp    (The working SIMPL+ module)
+  - ATEM_TVStudio_4K8_TCP_README.md  (Full documentation)
+  - atem_tcp_proxy.py            (Python proxy script)
+  - QUICK_START.txt              (This file)
+═══════════════════════════════════════════════════════════════════

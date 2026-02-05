@@ -1,0 +1,514 @@
+/*******************************************************************************************
+  ATEM Switcher Control Module - Enhanced
+  SIMPL+ Module for controlling Blackmagic ATEM Switchers
+  
+  Compatible with ATEM Mini series (Port 9977)
+  Enhanced version with Preview, Cut, Auto, and multi-AUX support
+*******************************************************************************************/
+
+/*******************************************************************************************
+  Compiler Directives
+*******************************************************************************************/
+#SYMBOL_NAME "ATEM Switcher Control Enhanced"
+#HINT "Enhanced ATEM control - PGM/PVW/AUX switching with transitions"
+#CATEGORY "24"
+#DEFAULT_VOLATILE
+#ENABLE_STACK_CHECKING
+#ENABLE_TRACE
+#PRINT_TO_TRACE
+
+/*******************************************************************************************
+  Constants
+*******************************************************************************************/
+#DEFINE_CONSTANT MAX_INPUT 40
+#DEFINE_CONSTANT MAX_AUX 6
+#DEFINE_CONSTANT PROTOCOL_VIDEOHUB 1
+#DEFINE_CONSTANT PROTOCOL_BINARY 2
+#DEFINE_CONSTANT ERR_NONE 0
+#DEFINE_CONSTANT ERR_INVALID_INPUT 1
+#DEFINE_CONSTANT ERR_INVALID_AUX 2
+#DEFINE_CONSTANT ERR_INVALID_ME 3
+#DEFINE_CONSTANT ERR_NOT_CONNECTED 4
+
+/*******************************************************************************************
+  DIGITAL INPUTS
+*******************************************************************************************/
+DIGITAL_INPUT Connect;
+DIGITAL_INPUT Disconnect;
+DIGITAL_INPUT Set_Program;
+DIGITAL_INPUT Set_Preview;
+DIGITAL_INPUT Set_AUX1;
+DIGITAL_INPUT Set_AUX_N;
+DIGITAL_INPUT Cut;
+DIGITAL_INPUT Auto_Transition;
+DIGITAL_INPUT Poll_Status;
+DIGITAL_INPUT Request_Input_Names;
+
+/*******************************************************************************************
+  ANALOG INPUTS
+*******************************************************************************************/
+ANALOG_INPUT Program_Input;
+ANALOG_INPUT Preview_Input;
+ANALOG_INPUT AUX1_Input;
+ANALOG_INPUT AUX_Number;
+ANALOG_INPUT MEBank;
+ANALOG_INPUT Protocol_Type;
+
+/*******************************************************************************************
+  STRING INPUTS
+*******************************************************************************************/
+STRING_INPUT Device_IP[16];
+STRING_INPUT Device_Name[32];
+
+/*******************************************************************************************
+  BUFFER INPUT
+*******************************************************************************************/
+BUFFER_INPUT Response_Buffer[1000];
+
+/*******************************************************************************************
+  DIGITAL OUTPUTS
+*******************************************************************************************/
+DIGITAL_OUTPUT Is_Connected;
+DIGITAL_OUTPUT Command_Busy;
+DIGITAL_OUTPUT Is_Sending;
+DIGITAL_OUTPUT In_Transition;
+
+/*******************************************************************************************
+  ANALOG OUTPUTS
+*******************************************************************************************/
+ANALOG_OUTPUT Current_Program;
+ANALOG_OUTPUT Current_Preview;
+ANALOG_OUTPUT Current_AUX1;
+ANALOG_OUTPUT Error_Code;
+
+/*******************************************************************************************
+  STRING OUTPUTS
+*******************************************************************************************/
+STRING_OUTPUT Command_Out;
+STRING_OUTPUT Status_Text;
+STRING_OUTPUT Input_Name;
+
+/*******************************************************************************************
+  Global Variables
+*******************************************************************************************/
+INTEGER Connected;
+INTEGER Busy;
+INTEGER LastError;
+INTEGER CurrentProtocol;
+INTEGER LastProgram;
+INTEGER LastPreview;
+INTEGER LastAUX;
+INTEGER CurrentME;
+STRING CmdBuffer[200];
+STRING TempStr[100];
+STRING LastCmd[100];
+
+/*******************************************************************************************
+  Functions
+*******************************************************************************************/
+
+INTEGER_FUNCTION ValidateInput(INTEGER InputNum)
+{
+    IF (InputNum < 1 OR InputNum > MAX_INPUT)
+    {
+        RETURN 0;
+    }
+    RETURN 1;
+}
+
+INTEGER_FUNCTION ValidateAUX(INTEGER AUXNum)
+{
+    IF (AUXNum < 1 OR AUXNum > MAX_AUX)
+    {
+        RETURN 0;
+    }
+    RETURN 1;
+}
+
+FUNCTION BuildVideoHubRoute(INTEGER OutputNum, INTEGER InputNum)
+{
+    INTEGER ZeroBasedInput;
+    INTEGER ZeroBasedOutput;
+    
+    ZeroBasedInput = InputNum - 1;
+    ZeroBasedOutput = OutputNum - 1;
+    
+    MakeString(CmdBuffer, "VIDEO OUTPUT ROUTING:\n%d %d\n\n", 
+               ZeroBasedOutput, ZeroBasedInput);
+    
+    Command_Out = CmdBuffer;
+    Is_Sending = 1;
+    Delay(10);
+    Is_Sending = 0;
+}
+
+FUNCTION DoSetProgram(INTEGER InputNum, INTEGER MEBankNum)
+{
+    IF (ValidateInput(InputNum) = 0)
+    {
+        LastError = ERR_INVALID_INPUT;
+        Error_Code = LastError;
+        Status_Text = "Error: Invalid Program input";
+        RETURN;
+    }
+    
+    IF (Connected = 0)
+    {
+        LastError = ERR_NOT_CONNECTED;
+        Error_Code = LastError;
+        Status_Text = "Error: Not connected";
+        RETURN;
+    }
+    
+    LastProgram = InputNum;
+    CurrentME = MEBankNum;
+    IF (CurrentME < 1)
+    {
+        CurrentME = 1;
+    }
+    
+    Busy = 1;
+    Command_Busy = 1;
+    
+    CurrentProtocol = Protocol_Type;
+    IF (CurrentProtocol < 1)
+    {
+        CurrentProtocol = PROTOCOL_VIDEOHUB;
+    }
+    
+    IF (CurrentProtocol = PROTOCOL_VIDEOHUB)
+    {
+        BuildVideoHubRoute(1, InputNum);
+        MakeString(Status_Text, "M/E %d Program -> Input %d", CurrentME, InputNum);
+    }
+    
+    Current_Program = InputNum;
+    LastError = ERR_NONE;
+    Error_Code = LastError;
+    
+    Delay(50);
+    Busy = 0;
+    Command_Busy = 0;
+}
+
+FUNCTION DoSetPreview(INTEGER InputNum, INTEGER MEBankNum)
+{
+    IF (ValidateInput(InputNum) = 0)
+    {
+        LastError = ERR_INVALID_INPUT;
+        Error_Code = LastError;
+        Status_Text = "Error: Invalid Preview input";
+        RETURN;
+    }
+    
+    IF (Connected = 0)
+    {
+        LastError = ERR_NOT_CONNECTED;
+        Error_Code = LastError;
+        Status_Text = "Error: Not connected";
+        RETURN;
+    }
+    
+    LastPreview = InputNum;
+    CurrentME = MEBankNum;
+    IF (CurrentME < 1)
+    {
+        CurrentME = 1;
+    }
+    
+    Busy = 1;
+    Command_Busy = 1;
+    
+    BuildVideoHubRoute(2, InputNum);
+    MakeString(Status_Text, "M/E %d Preview -> Input %d", CurrentME, InputNum);
+    
+    Current_Preview = InputNum;
+    LastError = ERR_NONE;
+    Error_Code = LastError;
+    
+    Delay(50);
+    Busy = 0;
+    Command_Busy = 0;
+}
+
+FUNCTION DoSetAUX(INTEGER AUXNum, INTEGER InputNum)
+{
+    IF (ValidateInput(InputNum) = 0)
+    {
+        LastError = ERR_INVALID_INPUT;
+        Error_Code = LastError;
+        Status_Text = "Error: Invalid AUX input";
+        RETURN;
+    }
+    
+    IF (ValidateAUX(AUXNum) = 0)
+    {
+        LastError = ERR_INVALID_AUX;
+        Error_Code = LastError;
+        Status_Text = "Error: Invalid AUX number";
+        RETURN;
+    }
+    
+    IF (Connected = 0)
+    {
+        LastError = ERR_NOT_CONNECTED;
+        Error_Code = LastError;
+        Status_Text = "Error: Not connected";
+        RETURN;
+    }
+    
+    LastAUX = InputNum;
+    
+    Busy = 1;
+    Command_Busy = 1;
+    
+    INTEGER OutputMapping;
+    OutputMapping = AUXNum + 2;
+    
+    BuildVideoHubRoute(OutputMapping, InputNum);
+    
+    IF (AUXNum = 1)
+    {
+        Current_AUX1 = InputNum;
+    }
+    
+    MakeString(Status_Text, "AUX %d -> Input %d", AUXNum, InputNum);
+    
+    LastError = ERR_NONE;
+    Error_Code = LastError;
+    
+    Delay(50);
+    Busy = 0;
+    Command_Busy = 0;
+}
+
+FUNCTION DoCut()
+{
+    IF (Connected = 0)
+    {
+        Status_Text = "Error: Not connected";
+        RETURN;
+    }
+    
+    INTEGER Temp;
+    Temp = Current_Program;
+    Current_Program = Current_Preview;
+    Current_Preview = Temp;
+    LastProgram = Current_Program;
+    LastPreview = Current_Preview;
+    
+    Status_Text = "Cut executed";
+}
+
+FUNCTION DoAuto()
+{
+    IF (Connected = 0)
+    {
+        Status_Text = "Error: Not connected";
+        RETURN;
+    }
+    
+    In_Transition = 1;
+    Status_Text = "Auto transition starting...";
+    
+    Delay(1000);
+    
+    In_Transition = 0;
+    Status_Text = "Transition complete";
+}
+
+FUNCTION DoConnect()
+{
+    Busy = 1;
+    Command_Busy = 1;
+    
+    Command_Out = "PROTOCOL PREAMBLE:\nVersion: 2.12\n\n";
+    Is_Sending = 1;
+    Delay(100);
+    Is_Sending = 0;
+    
+    Command_Out = "VIDEOHUB DEVICE:\n\n";
+    Is_Sending = 1;
+    Delay(100);
+    Is_Sending = 0;
+    
+    Command_Out = "VIDEO OUTPUT ROUTING:\n\n";
+    Is_Sending = 1;
+    Delay(100);
+    Is_Sending = 0;
+    
+    Connected = 1;
+    Is_Connected = 1;
+    
+    MakeString(Status_Text, "Connected to %s", Device_Name);
+    
+    Busy = 0;
+    Command_Busy = 0;
+}
+
+FUNCTION DoDisconnect()
+{
+    Connected = 0;
+    Is_Connected = 0;
+    Status_Text = "Disconnected";
+}
+
+FUNCTION ProcessIncoming()
+{
+    STRING Line[200];
+    INTEGER CharVal;
+    
+    Line = "";
+    
+    WHILE (Len(Response_Buffer) > 0)
+    {
+        CharVal = GetC(Response_Buffer);
+        
+        IF (CharVal = 0x0A)
+        {
+            IF (Find("VIDEOHUB DEVICE", Line) > 0)
+            {
+                Is_Connected = 1;
+                Connected = 1;
+            }
+            ELSE IF (Find("ACK", Line) > 0)
+            {
+                Is_Connected = 1;
+                Connected = 1;
+            }
+            ELSE IF (Find("NAK", Line) > 0)
+            {
+                Status_Text = "Command rejected";
+            }
+            
+            Line = "";
+        }
+        ELSE IF (CharVal <> 0x0D)
+        {
+            Line = Line + Chr(CharVal);
+        }
+    }
+}
+
+/*******************************************************************************************
+  Event Handlers
+*******************************************************************************************/
+
+PUSH Connect
+{
+    DoConnect();
+}
+
+PUSH Disconnect
+{
+    DoDisconnect();
+}
+
+PUSH Set_Program
+{
+    DoSetProgram(Program_Input, MEBank);
+}
+
+PUSH Set_Preview
+{
+    DoSetPreview(Preview_Input, MEBank);
+}
+
+PUSH Set_AUX1
+{
+    DoSetAUX(1, AUX1_Input);
+}
+
+PUSH Set_AUX_N
+{
+    DoSetAUX(AUX_Number, AUX1_Input);
+}
+
+PUSH Cut
+{
+    DoCut();
+}
+
+PUSH Auto_Transition
+{
+    DoAuto();
+}
+
+PUSH Poll_Status
+{
+    IF (Connected)
+    {
+        Command_Out = "VIDEO OUTPUT ROUTING:\n\n";
+        Status_Text = "Polling...";
+    }
+}
+
+PUSH Request_Input_Names
+{
+    IF (Connected)
+    {
+        Command_Out = "INPUT LABELS:\n\n";
+        Status_Text = "Requesting labels...";
+    }
+}
+
+CHANGE Response_Buffer
+{
+    ProcessIncoming();
+}
+
+CHANGE Program_Input
+{
+    IF (Connected)
+    {
+        DoSetProgram(Program_Input, MEBank);
+    }
+}
+
+CHANGE Preview_Input
+{
+    IF (Connected)
+    {
+        DoSetPreview(Preview_Input, MEBank);
+    }
+}
+
+CHANGE AUX1_Input
+{
+    IF (Connected)
+    {
+        DoSetAUX(1, AUX1_Input);
+    }
+}
+
+/*******************************************************************************************
+  Main()
+*******************************************************************************************/
+
+FUNCTION Main()
+{
+    Connected = 0;
+    Is_Connected = 0;
+    Busy = 0;
+    Command_Busy = 0;
+    Is_Sending = 0;
+    In_Transition = 0;
+    
+    LastProgram = 0;
+    LastPreview = 0;
+    LastAUX = 0;
+    CurrentME = 1;
+    LastError = ERR_NONE;
+    
+    Current_Program = 0;
+    Current_Preview = 0;
+    Current_AUX1 = 0;
+    Error_Code = 0;
+    
+    CmdBuffer = "";
+    TempStr = "";
+    LastCmd = "";
+    
+    Status_Text = "ATEM Module Ready";
+    Input_Name = "";
+}

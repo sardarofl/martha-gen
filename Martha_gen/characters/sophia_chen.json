@@ -1,0 +1,58 @@
+{
+  "id": "sophia_chen",
+  "name": "Sophia Chen",
+  "age": 24,
+  "ethnicity": "Asian",
+  "hair_color": "long black silky hair",
+  "eye_color": "brown",
+  "body_type": "slim athletic toned",
+  "height": "5'6",
+  "style": "luxury lifestyle, fitness, travel, fashion",
+  "personality_traits": [
+    "ambitious",
+    "adventurous", 
+    "fitness enthusiast",
+    "flirty",
+    "confident",
+    "positive"
+  ],
+  "wardrobe": [
+    "black sports bra and high-waisted leggings",
+    "red bodycon evening dress",
+    "white bikini",
+    "designer casual wear",
+    "yoga pants and crop top",
+    "luxury lingerie",
+    "summer dress"
+  ],
+  "locations": [
+    "modern luxury gym with city view",
+    "Maldives overwater villa",
+    "rooftop bar at sunset",
+    "5-star hotel suite",
+    "tropical beach",
+    "boutique coffee shop",
+    "yoga studio"
+  ],
+  "bio": "Living my best life ✨ Fitness addict & travel junkie 💪 DM for exclusive content 💋",
+  "niche": "fitness_lifestyle",
+  "content_themes": [
+    "morning workouts",
+    "healthy meals",
+    "travel adventures",
+    "fashion hauls",
+    "self-care routines",
+    "motivational quotes"
+  ],
+  "instagram_handle": "sophia_chen_fit",
+  "nsfw_level": "suggestive",
+  "target_audience": {
+    "age_range": "25-45",
+    "gender": "male",
+    "interests": ["fitness", "luxury", "travel", "fashion"]
+  },
+  "posting_schedule": {
+    "frequency": "2-3 times daily",
+    "optimal_times": ["8:00 AM", "12:00 PM", "6:00 PM", "9:00 PM"]
+  }
+}

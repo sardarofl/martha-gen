@@ -1,0 +1,727 @@
+#!/usr/bin/env python3
+"""
+AI Content Dashboard Backend with Database
+Handles API calls and stores generated posts
+"""
+
+from flask import Flask, jsonify, request, send_from_directory
+from flask_cors import CORS
+import requests
+import random
+import time
+import os
+import sqlite3
+from datetime import datetime
+
+app = Flask(__name__)
+CORS(app)
+
+# Database setup
+DB_PATH = os.path.join(os.path.dirname(__file__), 'posts.db')
+
+def init_db():
+    """Initialize database"""
+    conn = sqlite3.connect(DB_PATH)
+    with open('schema.sql', 'r') as f:
+        conn.executescript(f.read())
+    # Also init admin schema
+    with open('admin_schema.sql', 'r') as f:
+        conn.executescript(f.read())
+    conn.commit()
+    conn.close()
+    print("✅ Database initialized")
+
+def get_setting(key, default=None):
+    """Get admin setting from database"""
+    try:
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute('SELECT setting_value FROM admin_settings WHERE setting_key = ?', (key,))
+        row = cursor.fetchone()
+        conn.close()
+        return row['setting_value'] if row else default
+    except:
+        return default
+
+def set_setting(key, value):
+    """Set admin setting in database"""
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute('''
+        INSERT INTO admin_settings (setting_key, setting_value, updated_at)
+        VALUES (?, ?, ?)
+        ON CONFLICT(setting_key) DO UPDATE SET
+            setting_value = excluded.setting_value,
+            updated_at = excluded.updated_at
+    ''', (key, value, datetime.now().isoformat()))
+    conn.commit()
+    conn.close()
+
+def get_db():
+    """Get database connection"""
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+# Load API keys
+REPLICATE_TOKEN = os.getenv('REPLICATE_API_TOKEN', 'YOUR_REPLICATE_TOKEN')
+GEMINI_KEY = os.getenv('GOOGLE_API_KEY', 'YOUR_GEMINI_API_KEY')
+
+# Character config - Nour 2amar (Egyptian Wellness Influencer & Aspiring Ad Model)
+CHARACTER = {
+    'id': 'nour_2amar',
+    'name': 'Nour 2amar',
+    'name_arabic': 'نور قمر',
+    'age': 24,
+    'personality': 'warm, grounded, mindful wellness enthusiast, ambitious aspiring advertisement model',
+    'aspiration': 'brand ambassador and advertisement model',
+    'styles': [
+        'high-waisted yoga leggings with matching sports bra',
+        'flowy linen pants with cotton crop top',
+        'oversized blazer with biker shorts',
+        'maxi bohemian dress with white sneakers',
+        'pilates bodysuit',
+        'cozy knit sweater with organic cotton joggers',
+        'sustainable neutral-toned activewear set'
+    ],
+    'settings': [
+        'sunlit yoga studio with monstera plants',
+        'Tagammo3 rooftop terrace at golden hour with Cairo skyline',
+        'minimalist New Cairo cafe with floor plants',
+        'Maadi Nile corniche at sunset',
+        'farm-to-table healthy restaurant',
+        'outdoor organic farmers market',
+        'modern kitchen with natural light cooking healthy food',
+        'boutique Pilates reformer studio'
+    ],
+    'local_context': {
+        'city': 'Cairo',
+        'area': 'Tagammo3',
+        'country': 'Egypt',
+        'local_hashtags': ['#cairo', '#egypt', '#tagammo3', '#newcairo', '#maadi', '#egyptian']
+    }
+}
+
+@app.route('/')
+def index():
+    return send_from_directory('.', 'index.html')
+
+@app.route('/index.html')
+def index_html():
+    return send_from_directory('.', 'index.html')
+
+@app.route('/dashboard.html')
+def dashboard():
+    return send_from_directory('.', 'index.html')
+
+@app.route('/gallery.html')
+def gallery():
+    return send_from_directory('.', 'gallery.html')
+
+@app.route('/hashtags.html')
+def hashtags_page():
+    return send_from_directory('.', 'hashtags.html')
+
+@app.route('/admin.html')
+def admin_page():
+    return send_from_directory('.', 'admin.html')
+
+# Admin API Endpoints
+@app.route('/api/admin/settings', methods=['GET'])
+def get_admin_settings():
+    """Get all admin settings"""
+    try:
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute('SELECT setting_key, setting_value FROM admin_settings')
+        rows = cursor.fetchall()
+        conn.close()
+        
+        settings = {row['setting_key']: row['setting_value'] for row in rows}
+        
+        # Add available models
+        settings['available_image_models'] = {
+            'flux-schnell': {'name': 'FLUX Schnell (Fast)', 'cost': '$0.003/img', 'quality': 'Good'},
+            'flux-dev': {'name': 'FLUX Dev (Better)', 'cost': '$0.03/img', 'quality': 'Better'},
+            'sdxl': {'name': 'SDXL 1.0', 'cost': '$0.01/img', 'quality': 'Standard'},
+            'sd3': {'name': 'Stable Diffusion 3', 'cost': '$0.02/img', 'quality': 'High'}
+        }
+        
+        settings['available_video_models'] = {
+            'svd': {'name': 'Stable Video Diffusion', 'cost': '$0.02/sec', 'quality': 'Low (2022)'},
+            'svd-xt': {'name': 'SVD-XT (Better)', 'cost': '$0.03/sec', 'quality': 'Medium'},
+            'runway-gen2': {'name': 'Runway Gen-2', 'cost': '$0.05/sec', 'quality': 'High'},
+            'luma-dream': {'name': 'Luma Dream Machine', 'cost': 'Free tier', 'quality': 'High'},
+            'kling': {'name': 'Kling AI', 'cost': '$0.04/sec', 'quality': 'Very High'}
+        }
+        
+        return jsonify({'success': True, 'settings': settings})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/admin/settings', methods=['POST'])
+def update_admin_settings():
+    """Update admin settings"""
+    try:
+        data = request.get_json()
+        
+        for key, value in data.items():
+            if key.startswith('available_'):
+                continue  # Skip model lists
+            set_setting(key, value)
+        
+        return jsonify({'success': True, 'message': 'Settings saved'})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/generate', methods=['POST'])
+def generate():
+    """Generate image and caption, save to database"""
+    try:
+        # Random style and setting
+        style = random.choice(CHARACTER['styles'])
+        setting = random.choice(CHARACTER['settings'])
+        
+        # Build prompt
+        prompt = f"professional photo of {CHARACTER['name']}, {CHARACTER['age']} year old Egyptian woman, {CHARACTER['local_context']['area']} Cairo, long dark brown wavy hair, hazel brown eyes, slim toned athletic body, wearing {style}, at {setting}, natural lighting, photorealistic, 8k, Instagram aesthetic, highly detailed"
+        
+        # Start both generations
+        image_result = generate_image(prompt)
+        caption = generate_caption(style, setting)
+        hashtags = get_hashtags_for_content(style, setting)
+        full_post = caption + '\n\n' + hashtags
+        
+        # Save to database
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute('''
+            INSERT INTO posts (prediction_id, character_id, character_name, image_url, 
+                             caption, hashtags, full_post, style, setting)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (image_result['id'], CHARACTER['id'], CHARACTER['name'], image_result['url'],
+              caption, hashtags, full_post, style, setting))
+        conn.commit()
+        post_id = cursor.lastrowid
+        conn.close()
+        
+        return jsonify({
+            'success': True,
+            'post_id': post_id,
+            'image_url': image_result['url'],
+            'prediction_id': image_result['id'],
+            'caption': caption,
+            'hashtags': hashtags,
+            'full_post': full_post,
+            'style': style,
+            'setting': setting,
+            'character': CHARACTER['name']
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/posts', methods=['GET'])
+def get_posts():
+    """Get all posts from database"""
+    try:
+        limit = request.args.get('limit', 50, type=int)
+        offset = request.args.get('offset', 0, type=int)
+        
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute('''
+            SELECT * FROM posts 
+            WHERE status = 'active'
+            ORDER BY created_at DESC 
+            LIMIT ? OFFSET ?
+        ''', (limit, offset))
+        
+        posts = cursor.fetchall()
+        
+        # Get total count
+        cursor.execute("SELECT COUNT(*) as count FROM posts WHERE status = 'active'")
+        total = cursor.fetchone()['count']
+        conn.close()
+        
+        return jsonify({
+            'success': True,
+            'posts': [dict(post) for post in posts],
+            'total': total,
+            'limit': limit,
+            'offset': offset
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/posts/<int:post_id>', methods=['GET'])
+def get_post(post_id):
+    """Get single post"""
+    try:
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute('SELECT * FROM posts WHERE id = ?', (post_id,))
+        post = cursor.fetchone()
+        conn.close()
+        
+        if post:
+            return jsonify({'success': True, 'post': dict(post)})
+        else:
+            return jsonify({'success': False, 'error': 'Post not found'}), 404
+            
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/posts/<int:post_id>', methods=['DELETE'])
+def delete_post(post_id):
+    """Soft delete a post"""
+    try:
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute("UPDATE posts SET status = 'deleted' WHERE id = ?", (post_id,))
+        conn.commit()
+        conn.close()
+        
+        return jsonify({'success': True, 'message': 'Post deleted'})
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/stats', methods=['GET'])
+def stats():
+    """Get generation stats"""
+    try:
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute("SELECT COUNT(*) as count FROM posts WHERE status = 'active'")
+        total_posts = cursor.fetchone()['count']
+        conn.close()
+        
+        return jsonify({
+            'character': CHARACTER['name'],
+            'cost_per_post': 0.003,
+            'posts_per_day': 4,
+            'total_posts': total_posts,
+            'total_cost': round(total_posts * 0.003, 3)
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+def generate_image(prompt):
+    """Generate image using Replicate"""
+    headers = {
+        'Authorization': f'Token {REPLICATE_TOKEN}',
+        'Content-Type': 'application/json'
+    }
+    
+    data = {
+        'version': 'black-forest-labs/flux-schnell',
+        'input': {
+            'prompt': prompt,
+            'num_outputs': 1,
+            'aspect_ratio': '4:5'
+        }
+    }
+    
+    response = requests.post(
+        'https://api.replicate.com/v1/predictions',
+        headers=headers,
+        json=data,
+        timeout=30
+    )
+    
+    if response.status_code != 201:
+        raise Exception(f'Replicate error: {response.text}')
+    
+    result = response.json()
+    prediction_id = result['id']
+    
+    # Poll for result
+    poll_url = f'https://api.replicate.com/v1/predictions/{prediction_id}'
+    
+    for _ in range(30):
+        time.sleep(2)
+        poll = requests.get(poll_url, headers=headers, timeout=30).json()
+        
+        if poll['status'] == 'succeeded':
+            image_url = poll['output'][0] if isinstance(poll['output'], list) else poll['output']
+            return {'url': image_url, 'id': prediction_id}
+        elif poll['status'] == 'failed':
+            raise Exception(f'Image generation failed: {poll.get("error")}')
+    
+    raise Exception('Timeout waiting for image')
+
+def generate_caption(style, setting):
+    """Generate caption using Gemini for Nour 2amar"""
+    url = f'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_KEY}'
+    
+    data = {
+        'contents': [{
+            'role': 'user',
+            'parts': [{
+                'text': f"You are {CHARACTER['name']}, a {CHARACTER['age']}-year-old Egyptian wellness influencer from Tagammo3, Cairo. You love yoga, pilates, healthy food, and mindful living. Write an authentic, warm Instagram caption about {style} at {setting}. Keep it under 150 characters. Add 2-3 relevant emojis. Be genuine and inspiring."
+            }]
+        }],
+        'generationConfig': {
+            'maxOutputTokens': 200,
+            'temperature': 0.7
+        }
+    }
+    
+    response = requests.post(url, json=data, timeout=30)
+    result = response.json()
+    
+    if 'candidates' in result and result['candidates']:
+        return result['candidates'][0]['content']['parts'][0]['text'].strip()
+    
+    return 'Finding my balance, one breath at a time 🧘‍♀️✨'
+
+def research_hashtags(topic='wellness'):
+    """Get hashtags from database or fallback to defaults"""
+    return get_hashtags_from_db(topic)
+
+def get_hashtags_for_content(style, setting):
+    """Determine best hashtag set based on content using saved hashtags"""
+    style_lower = style.lower()
+    setting_lower = setting.lower()
+    
+    if 'yoga' in style_lower or 'yoga' in setting_lower:
+        return get_hashtags_from_db('yoga')
+    elif 'pilates' in style_lower or 'pilates' in setting_lower or 'reformer' in setting_lower:
+        return get_hashtags_from_db('pilates')
+    elif 'kitchen' in setting_lower or 'cooking' in setting_lower or 'food' in setting_lower or 'restaurant' in setting_lower:
+        return get_hashtags_from_db('food')
+    elif 'cafe' in setting_lower or 'farmers market' in setting_lower or 'lifestyle' in setting_lower:
+        return get_hashtags_from_db('lifestyle')
+    elif 'model' in style_lower or 'ad' in style_lower or 'brand' in setting_lower:
+        return get_hashtags_from_db('model')
+    else:
+        return get_hashtags_from_db('general')
+
+# Twitter API for live hashtag research
+TWITTER_BEARER_TOKEN = os.getenv('TWITTER_BEARER_TOKEN', '')
+
+@app.route('/api/research/twitter', methods=['GET'])
+def research_twitter_hashtags():
+    """Search Twitter/X for trending hashtags in Egypt/Wellness"""
+    try:
+        if not TWITTER_BEARER_TOKEN:
+            return jsonify({
+                'success': False,
+                'error': 'Twitter API token not configured',
+                'note': 'Add TWITTER_BEARER_TOKEN to .env or use curated hashtags'
+            }), 400
+        
+        # Search queries for Egypt wellness content
+        queries = [
+            'wellness cairo',
+            'yoga egypt',
+            'fitness cairo',
+            'healthy lifestyle egypt',
+            'new cairo tagammo3',
+            'cairo influencer'
+        ]
+        
+        all_hashtags = {}
+        
+        headers = {
+            'Authorization': f'Bearer {TWITTER_BEARER_TOKEN}'
+        }
+        
+        for query in queries:
+            response = requests.get(
+                'https://api.twitter.com/2/tweets/search/recent',
+                headers=headers,
+                params={
+                    'query': query,
+                    'max_results': 100,
+                    'tweet.fields': 'public_metrics'
+                },
+                timeout=30
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                tweets = data.get('data', [])
+                
+                for tweet in tweets:
+                    text = tweet.get('text', '')
+                    hashtags = [word.lower() for word in text.split() if word.startswith('#')]
+                    
+                    for tag in hashtags:
+                        all_hashtags[tag] = all_hashtags.get(tag, 0) + 1
+        
+        # Sort by frequency
+        sorted_hashtags = sorted(all_hashtags.items(), key=lambda x: x[1], reverse=True)[:30]
+        
+        return jsonify({
+            'success': True,
+            'hashtags': [{'tag': tag, 'count': count} for tag, count in sorted_hashtags],
+            'source': 'twitter_api',
+            'timestamp': datetime.now().isoformat()
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/research/hashtags', methods=['GET'])
+def get_curated_hashtags():
+    """Get curated hashtags organized by category"""
+    try:
+        hashtags = {
+            'location': ['#cairo', '#egypt', '#newcairo', '#tagammo3', '#maadi', '#thisisegypt'],
+            'wellness': ['#wellness', '#selfcare', '#mindfulness', '#healthylifestyle', '#mentalhealth'],
+            'yoga': ['#yoga', '#yogalife', '#yogainspiration', '#yogapractice', '#yogacommunity'],
+            'pilates': ['#pilates', '#pilatesbody', '#pilateslovers', '#pilatesworkout'],
+            'food': ['#healthyfood', '#cleaneating', '#organic', '#nutrition', '#eatclean'],
+            'modeling': ['#model', '#admodel', '#brandambassador', '#influencer', '#contentcreator'],
+            'trending': ['#explore', '#explorepage', '#instadaily', '#photooftheday', '#instagood']
+        }
+        
+        return jsonify({
+            'success': True,
+            'hashtags': hashtags,
+            'source': 'curated',
+            'updated': datetime.now().isoformat()
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+# Hashtag Management Endpoints
+@app.route('/api/hashtags', methods=['GET'])
+def get_saved_hashtags():
+    """Get all saved hashtag sets from database"""
+    try:
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute('SELECT category, hashtags FROM hashtag_sets ORDER BY updated_at DESC')
+        rows = cursor.fetchall()
+        conn.close()
+        
+        hashtags = {}
+        for row in rows:
+            hashtags[row['category']] = row['hashtags']
+        
+        # Return defaults if empty
+        if not hashtags:
+            hashtags = {
+                'cairo': '#cairo #egypt #newcairo #tagammo3 #maadi #thisisegypt',
+                'wellness': '#wellness #selfcare #mindfulness #healthylifestyle #mentalhealth',
+                'fitness': '#yoga #yogalife #pilates #pilatesbody #fitness',
+                'lifestyle': '#healthyfood #cleaneating #lifestyle #slowliving',
+                'model': '#model #admodel #brandambassador #influencer #contentcreator',
+                'trending': '#explore #explorepage #instadaily #photooftheday #instagood'
+            }
+        
+        return jsonify({'success': True, 'hashtags': hashtags})
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/hashtags/save', methods=['POST'])
+def save_hashtags():
+    """Save hashtag sets to database"""
+    try:
+        data = request.get_json()
+        conn = get_db()
+        cursor = conn.cursor()
+        
+        # Clear old entries and save new ones
+        cursor.execute("DELETE FROM hashtag_sets")
+        
+        for category, hashtags in data.items():
+            cursor.execute('''
+                INSERT INTO hashtag_sets (category, hashtags, source, updated_at)
+                VALUES (?, ?, 'manual', ?)
+            ''', (category, hashtags.strip(), datetime.now().isoformat()))
+        
+        conn.commit()
+        conn.close()
+        
+        return jsonify({'success': True, 'message': 'Hashtags saved'})
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+def get_hashtags_from_db(category='general'):
+    """Get hashtags for a specific content category"""
+    try:
+        conn = get_db()
+        cursor = conn.cursor()
+        
+        # Get all saved hashtags
+        cursor.execute('SELECT category, hashtags FROM hashtag_sets')
+        rows = cursor.fetchall()
+        conn.close()
+        
+        hashtag_sets = {row['category']: row['hashtags'] for row in rows}
+        
+        # Build hashtag string based on content type
+        if category == 'yoga':
+            return ' '.join([
+                hashtag_sets.get('fitness', '#yoga #yogalife'),
+                hashtag_sets.get('wellness', '#wellness #selfcare'),
+                hashtag_sets.get('cairo', '#cairo #egypt'),
+                hashtag_sets.get('trending', '#explore #instadaily')
+            ])
+        elif category == 'pilates':
+            return ' '.join([
+                hashtag_sets.get('fitness', '#pilates #pilatesbody'),
+                hashtag_sets.get('wellness', '#wellness'),
+                hashtag_sets.get('cairo', '#cairo #newcairo'),
+                hashtag_sets.get('trending', '#explore')
+            ])
+        elif category == 'food':
+            return ' '.join([
+                hashtag_sets.get('lifestyle', '#healthyfood #cleaneating'),
+                hashtag_sets.get('cairo', '#cairo #cairospots'),
+                hashtag_sets.get('wellness', '#wellness'),
+                hashtag_sets.get('trending', '#instadaily')
+            ])
+        elif category == 'model':
+            return ' '.join([
+                hashtag_sets.get('model', '#model #admodel #brandambassador'),
+                hashtag_sets.get('cairo', '#cairo #egypt'),
+                hashtag_sets.get('fitness', '#fitness'),
+                hashtag_sets.get('trending', '#explore #photooftheday')
+            ])
+        else:
+            # General mix
+            return ' '.join([
+                hashtag_sets.get('wellness', '#wellness #selfcare'),
+                hashtag_sets.get('cairo', '#cairo #egypt #newcairo'),
+                hashtag_sets.get('trending', '#explore #instadaily #photooftheday'),
+                hashtag_sets.get('lifestyle', '#lifestyle')
+            ])
+            
+    except Exception as e:
+        print(f"Error getting hashtags: {e}")
+        # Fallback hashtags
+        return '#cairo #egypt #wellness #lifestyle #explore #instadaily'
+
+# Video Generation Endpoint - Multiple Model Support
+VIDEO_MODELS = {
+    'svd': {
+        'version': 'stability-ai/stable-video-diffusion:3f0457e4619daac51203dedb472816fd4af51f3149fa7a9e0b5ffcf1b8172438',
+        'input_key': 'input_image',
+        'extra_params': {'frames': 14, 'fps': 6, 'motion_bucket_id': 127, 'cond_aug': 0.02}
+    },
+    'svd-xt': {
+        'version': 'stability-ai/stable-video-diffusion-img2vid:0f046f84b57c0147a553d761b6fa4bd7ed9d0338c0b0ae51911f100c1e666522',
+        'input_key': 'input_image',
+        'extra_params': {'frames': 24, 'fps': 8, 'motion_bucket_id': 180, 'cond_aug': 0.02}
+    },
+    'runway-gen2': {
+        'version': 'runwayml/gen-2:5c6b5f6f1b0c2f8f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f',
+        'input_key': 'image',
+        'extra_params': {'motion': 5, 'seed': -1}
+    },
+    'luma-dream': {
+        'version': 'luma-ai/dream-machine:c9e141d8e751526e5c7c89c62995b5a22922e18f8b02669002d0f8b30c2a5a9',
+        'input_key': 'image',
+        'extra_params': {'duration': 5}
+    }
+}
+
+@app.route('/api/generate/video', methods=['POST'])
+def generate_video():
+    """Generate video from image using selected model"""
+    try:
+        data = request.get_json()
+        image_url = data.get('image_url')
+        prompt = data.get('prompt', 'subtle elegant movement')
+        model_id = data.get('model', 'svd-xt')  # Default to better quality
+        
+        if not image_url:
+            return jsonify({'success': False, 'error': 'image_url required'}), 400
+        
+        # Get model config
+        model_config = VIDEO_MODELS.get(model_id, VIDEO_MODELS['svd-xt'])
+        
+        headers = {
+            'Authorization': f'Token {REPLICATE_TOKEN}',
+            'Content-Type': 'application/json'
+        }
+        
+        # Build payload based on model
+        input_data = {model_config['input_key']: image_url}
+        input_data.update(model_config['extra_params'])
+        
+        payload = {
+            'version': model_config['version'],
+            'input': input_data
+        }
+        
+        response = requests.post(
+            'https://api.replicate.com/v1/predictions',
+            headers=headers,
+            json=payload,
+            timeout=30
+        )
+        
+        if response.status_code != 201:
+            return jsonify({'success': False, 'error': response.text}), 500
+        
+        result = response.json()
+        
+        return jsonify({
+            'success': True,
+            'prediction_id': result['id'],
+            'status': result['status'],
+            'message': 'Video generation started. Poll /api/video/status/{id} for updates.',
+            'check_url': f'https://replicate.com/p/{result["id"]}'
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/video/status/<prediction_id>', methods=['GET'])
+def check_video_status(prediction_id):
+    """Check status of video generation"""
+    try:
+        headers = {'Authorization': f'Token {REPLICATE_TOKEN}'}
+        
+        response = requests.get(
+            f'https://api.replicate.com/v1/predictions/{prediction_id}',
+            headers=headers,
+            timeout=30
+        )
+        
+        result = response.json()
+        
+        output = None
+        if result['status'] == 'succeeded':
+            output = result.get('output')
+            if isinstance(output, list):
+                output = output[0]
+        
+        return jsonify({
+            'success': True,
+            'status': result['status'],
+            'video_url': output,
+            'error': result.get('error')
+        })
+        
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+if __name__ == '__main__':
+    # Initialize database
+    init_db()
+    
+    print("=" * 60)
+    print("🚀 AI Content Dashboard Server with Database")
+    print("=" * 60)
+    print()
+    print("Character: Nour 2amar (Egyptian Wellness)")
+    print("Location: Tagammo3, New Cairo")
+    print()
+    print("Routes:")
+    print("  http://localhost:5000           - Dashboard")
+    print("  http://localhost:5000/gallery.html - Gallery (all posts)")
+    print()
+    print("Press Ctrl+C to stop")
+    print("=" * 60)
+    app.run(host='0.0.0.0', port=5000, debug=False)

@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nour 2amar - AI Prompt & Caption Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8B5CF6;
+            --primary-dark: #7C3AED;
+            --secondary: #F59E0B;
+            --accent: #EC4899;
+            --bg-dark: #0F0F0F;
+            --bg-card: #1A1A1A;
+            --bg-elevated: #242424;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A1A1AA;
+            --text-muted: #71717A;
+            --border: #27272A;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(15, 15, 15, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text-primary);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 100px 2rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Generator Tabs */
+        .generator-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Generator Sections */
+        .generator-section {
+            display: none;
+        }
+
+        .generator-section.active {
+            display: block;
+        }
+
+        /* Input Card */
+        .input-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .form-group select,
+        .form-group textarea,
+        .form-group input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .form-group select:focus,
+        .form-group textarea:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        /* Quick Idea Chips */
+        .quick-ideas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .idea-chip {
+            padding: 0.5rem 1rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .idea-chip:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Generate Button */
+        .generate-btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.3);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .generate-btn .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .generate-btn.loading .spinner {
+            display: block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Results Section */
+        .results-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .results-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .result-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .result-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-label {
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+        }
+
+        .result-content {
+            color: var(--text-primary);
+            line-height: 1.7;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .action-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Character Info Sidebar */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+        }
+
+        .character-sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .character-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .character-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .character-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .character-header h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .character-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .character-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 0.75rem;
+            background: var(--bg-elevated);
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .character-details h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        .detail-list {
+            list-style: none;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .detail-list li {
+            padding: 0.35rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* History Section */
+        .history-section {
+            margin-top: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+
+        .history-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .clear-history {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .clear-history:hover {
+            color: var(--error);
+        }
+
+        .history-item {
+            padding: 1rem;
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            background: var(--border);
+        }
+
+        .history-item.expanded {
+            background: var(--bg-card);
+            border: 1px solid var(--primary);
+        }
+
+        .history-item.expanded .history-preview {
+            display: none; /* Hide truncated preview when expanded */
+        }
+
+        .history-item.expanded .history-content-text {
+            max-height: none !important;
+            overflow: visible !important;
+            white-space: pre-wrap !important;
+            word-break: break-word;
+        }
+
+        .history-full-content {
+            display: none;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .history-item.expanded .history-full-content {
+            display: block;
+        }
+
+        .history-content-block {
+            background: var(--bg-elevated);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .history-content-label {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .history-content-text {
+            color: var(--text-primary);
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .history-expand-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+        .history-item.expanded .history-expand-hint {
+            display: none;
+        }
+
+        .history-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .history-action-btn {
+            padding: 0.4rem 0.8rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .history-action-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .history-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .history-type {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .history-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .history-preview {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-weight: 500;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1001;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            border-color: var(--success);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .character-sidebar {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 1rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .main-content {
+                padding: 80px 1rem 1rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.75rem;
+            }
+
+            .input-card, .results-section {
+                padding: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            <div class="logo-icon">✨</div>
+            <span>Nour 2amar</span>
+        </div>
+        <div class="nav-links">
+            <a href="index.html">Dashboard</a>
+            <a href="gallery.html">Gallery</a>
+            <a href="schedule.html">Schedule</a>
+            <a href="hashtags.html">Hashtags</a>
+            <a href="admin.html">Settings</a>
+            <a href="generator.html" class="active">AI Generator</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="page-header">
+            <h1>AI Prompt & Caption Generator</h1>
+            <p>Stuck on ideas? Let GPT-5.2 create perfect prompts and captions for Nour 2amar</p>
+        </div>
+
+        <div class="content-grid">
+            <div class="main-panel">
+                <!-- Generator Tabs -->
+                <div class="generator-tabs">
+                    <button class="tab-btn active" data-tab="prompt">🎨 Image Prompt Generator</button>
+                    <button class="tab-btn" data-tab="caption">📝 Caption Generator</button>
+                    <button class="tab-btn" data-tab="both">⚡ Both (Full Post)</button>
+                </div>
+
+                <!-- Prompt Generator Section -->
+                <div class="generator-section active" id="prompt-section">
+                    <div class="input-card">
+                        <h3>🎨 Generate Image Prompt</h3>
+                        
+                        <div class="form-group">
+                            <label>Content Type</label>
+                            <select id="prompt-content-type">
+                                <option value="">Select a type...</option>
+                                <option value="yoga">Yoga/Fitness Pose</option>
+                                <option value="pilates">Pilates Workout</option>
+                                <option value="lifestyle">Lifestyle/Cafe</option>
+                                <option value="fashion">Fashion/Outfit</option>
+                                <option value="food">Healthy Food</option>
+                                <option value="selfcare">Self-Care/Wellness</option>
+                                <option value="outdoor">Outdoor/Cairo Location</option>
+                                <option value="product">Product Showcase</option>
+                                <option value="mirror">Mirror Selfie</option>
+                                <option value="behind">Behind the Scenes</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Vibe/Mood</label>
+                            <select id="prompt-vibe">
+                                <option value="">Select vibe...</option>
+                                <option value="peaceful">Peaceful & Calm</option>
+                                <option value="energetic">Energetic & Dynamic</option>
+                                <option value="sensual">Sensual & Alluring</option>
+                                <option value="confident">Confident & Strong</option>
+                                <option value="casual">Casual & Relaxed</option>
+                                <option value="luxury">Luxury & Elegant</option>
+                                <option value="golden">Golden Hour Magic</option>
+                                <option value="cozy">Cozy & Intimate</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Additional Details (Optional)</label>
+                            <textarea id="prompt-details" placeholder="Any specific details? e.g., 'holding a green smoothie', 'at sunset on rooftop', 'wearing red dress'..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Quick Ideas 💡</label>
+                            <div class="quick-ideas">
+                                <span class="idea-chip" data-idea="Morning yoga flow">Morning yoga</span>
+                                <span class="idea-chip" data-idea="Cafe latte art">Cafe vibes</span>
+                                <span class="idea-chip" data-idea="Pilates reformer">Pilates</span>
+                                <span class="idea-chip" data-idea="Mirror selfie outfit">OOTD</span>
+                                <span class="idea-chip" data-idea="Smoothie bowl">Healthy food</span>
+                                <span class="idea-chip" data-idea="Sunset golden hour">Golden hour</span>
+                                <span class="idea-chip" data-idea="Skincare routine">Self care</span>
+                                <span class="idea-chip" data-idea="Walking Cairo streets">Street style</span>
+                            </div>
+                        </div>
+
+                        <button class="generate-btn" onclick="generatePrompt()">
+                            <span class="spinner"></span>
+                            <span>✨ Generate Image Prompt</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Caption Generator Section -->
+                <div class="generator-section" id="caption-section">
+                    <div class="input-card">
+                        <h3>📝 Generate Caption</h3>
+                        
+                        <div class="form-group">
+                            <label>Post Topic</label>
+                            <select id="caption-topic">
+                                <option value="">Select topic...</option>
+                                <option value="workout">Workout/Fitness</option>
+                                <option value="wellness">Wellness/Mindfulness</option>
+                                <option value="food">Food/Healthy Eating</option>
+                                <option value="fashion">Fashion/Style</option>
+                                <option value="lifestyle">Lifestyle/Cairo</option>
+                                <option value="motivation">Motivational Quote</option>
+                                <option value="introduction">Introduction/About Me</option>
+                                <option value="product">Product Review</option>
+                                <option value="behind">Behind the Scenes</option>
+                                <option value="question">Engagement Question</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Tone</label>
+                            <select id="caption-tone">
+                                <option value="">Select tone...</option>
+                                <option value="casual">Casual & Conversational</option>
+                                <option value="inspiring">Inspiring & Uplifting</option>
+                                <option value="flirty">Flirty & Playful</option>
+                                <option value="professional">Professional & Polished</option>
+                                <option value="vulnerable">Vulnerable & Authentic</option>
+                                <option value="educational">Educational/Value-driven</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Specific Image Description (Optional)</label>
+                            <textarea id="caption-image-desc" placeholder="Describe what the image shows so I can match the caption..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Include CTA?</label>
+                            <select id="caption-cta">
+                                <option value="none">No CTA</option>
+                                <option value="comment">Ask for comments</option>
+                                <option value="save">Ask to save</option>
+                                <option value="share">Ask to share</option>
+                                <option value="follow">Ask to follow</option>
+                                <option value="dm">Ask to DM</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Quick Ideas 💡</label>
+                            <div class="quick-ideas">
+                                <span class="idea-chip" data-topic="motivation">Monday motivation</span>
+                                <span class="idea-chip" data-topic="wellness">Self care Sunday</span>
+                                <span class="idea-chip" data-topic="food">Healthy recipe</span>
+                                <span class="idea-chip" data-topic="fashion">OOTD caption</span>
+                                <span class="idea-chip" data-topic="workout">Gym check</span>
+                                <span class="idea-chip" data-topic="question">Ask followers</span>
+                                <span class="idea-chip" data-topic="introduction">Intro post</span>
+                                <span class="idea-chip" data-topic="lifestyle">Cairo spots</span>
+                            </div>
+                        </div>
+
+                        <button class="generate-btn" onclick="generateCaption()">
+                            <span class="spinner"></span>
+                            <span>✨ Generate Caption</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Both Generator Section -->
+                <div class="generator-section" id="both-section">
+                    <div class="input-card">
+                        <h3>⚡ Generate Full Post (Image + Caption)</h3>
+                        
+                        <div class="form-group">
+                            <label>What kind of post do you want?</label>
+                            <select id="both-concept">
+                                <option value="">Select concept...</option>
+                                <option value="intro">Introduction/Welcome Post</option>
+                                <option value="morning">Morning Routine</option>
+                                <option value="workout">Workout/Fitness</option>
+                                <option value="cafe">Cafe/Coffee Vibes</option>
+                                <option value="food">Healthy Meal</option>
+                                <option value="selfcare">Self-Care Evening</option>
+                                <option value="yoga">Yoga Practice</option>
+                                <option value="fashion">Outfit of the Day</option>
+                                <option value="quote">Motivational Quote</option>
+                                <option value="behind">Behind the Scenes</option>
+                                <option value="location">Cairo Location Spotlight</option>
+                                <option value="product">Product Feature</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Vibe</label>
+                            <select id="both-vibe">
+                                <option value="peaceful">Peaceful & Mindful</option>
+                                <option value="energetic">Energetic & Motivated</option>
+                                <option value="sensual">Sensual & Alluring</option>
+                                <option value="casual">Casual & Relatable</option>
+                                <option value="luxury">Luxury & Aspirational</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Any Specific Details?</label>
+                            <textarea id="both-details" placeholder="Optional: Add any specific elements you want included..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Quick Post Ideas 💡</label>
+                            <div class="quick-ideas">
+                                <span class="idea-chip" data-concept="intro">First post</span>
+                                <span class="idea-chip" data-concept="morning">Morning yoga</span>
+                                <span class="idea-chip" data-concept="cafe">Cafe study</span>
+                                <span class="idea-chip" data-concept="fashion">Street style</span>
+                                <span class="idea-chip" data-concept="selfcare">Spa night</span>
+                                <span class="idea-chip" data-concept="workout">Gym selfie</span>
+                                <span class="idea-chip" data-concept="food">Acai bowl</span>
+                                <span class="idea-chip" data-concept="yoga">Sunset yoga</span>
+                            </div>
+                        </div>
+
+                        <button class="generate-btn" onclick="generateBoth()">
+                            <span class="spinner"></span>
+                            <span>⚡ Generate Complete Post</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="results-section" id="results-section" style="display: none;">
+                    <h3>✨ Generated Content</h3>
+                    <div id="results-container">
+                        <!-- Results will appear here -->
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state" id="empty-state">
+                    <div class="empty-state-icon">🎨</div>
+                    <h3>Ready to Create?</h3>
+                    <p>Select a generator above and click generate to create content for Nour 2amar</p>
+                </div>
+
+                <!-- History Section -->
+                <div class="history-section">
+                    <h3>
+                        🕐 Recent Generations
+                        <span class="clear-history" onclick="clearHistory()">Clear</span>
+                    </h3>
+                    <div id="history-container">
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">No generations yet...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Character Sidebar -->
+            <aside class="character-sidebar">
+                <div class="character-card">
+                    <div class="character-header">
+                        <div class="character-avatar">👩‍🦱</div>
+                        <h3>Nour 2amar</h3>
+                        <p>نور قمر | Wellness Influencer</p>
+                    </div>
+
+                    <div class="character-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">21</div>
+                            <div class="stat-label">Years Old</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">5'7"</div>
+                            <div class="stat-label">Height</div>
+                        </div>
+                    </div>
+
+                    <div class="character-details">
+                        <h4>📍 Location</h4>
+                        <ul class="detail-list">
+                            <li>Tagammo3, New Cairo</li>
+                            <li>Egypt 🇪🇬</li>
+                        </ul>
+
+                        <h4 style="margin-top: 1rem;">👤 Appearance</h4>
+                        <ul class="detail-list">
+                            <li>Long dark brown wavy hair</li>
+                            <li>Hazel brown eyes</li>
+                            <li>Slim toned athletic body</li>
+                        </ul>
+
+                        <h4 style="margin-top: 1rem;">👗 Style</h4>
+                        <ul class="detail-list">
+                            <li>Effortless chic</li>
+                            <li>Athleisure</li>
+                            <li>Bohemian Cairo street style</li>
+                        </ul>
+
+                        <h4 style="margin-top: 1rem;">💫 Personality</h4>
+                        <ul class="detail-list">
+                            <li>Warm & grounded</li>
+                            <li>Mindful & authentic</li>
+                            <li>Wellness obsessed</li>
+                            <li>Ambitious & career-driven</li>
+                        </ul>
+
+                        <h4 style="margin-top: 1rem;">🎯 Content Themes</h4>
+                        <ul class="detail-list">
+                            <li>Yoga & Pilates</li>
+                            <li>Healthy Egyptian recipes</li>
+                            <li>Cairo hidden gems</li>
+                            <li>Mindful living tips</li>
+                            <li>Sustainable fashion</li>
+                        </ul>
+
+                        <h4 style="margin-top: 1rem;">📸 Favorite Locations</h4>
+                        <ul class="detail-list">
+                            <li>Sunlit yoga studios</li>
+                            <li>Tagammo3 rooftops</li>
+                            <li>New Cairo cafes</li>
+                            <li>Maadi Nile corniche</li>
+                            <li>Healthy restaurants</li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Character data for prompts
+        const characterData = {
+            name: "Nour 2amar",
+            nameArabic: "نور قمر",
+            age: 21,
+            ethnicity: "Egyptian",
+            hair: "long dark brown wavy hair",
+            eyes: "hazel brown eyes",
+            body: "slim toned athletic body",
+            height: "5'7",
+            style: "effortless chic, athleisure, bohemian Cairo street style",
+            location: "Tagammo3, New Cairo, Egypt",
+            personality: "warm, grounded, mindful, wellness-obsessed, authentic, ambitious",
+            nsfwLevel: "suggestive"
+        };
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update buttons
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Update sections
+                document.querySelectorAll('.generator-section').forEach(s => s.classList.remove('active'));
+                document.getElementById(`${btn.dataset.tab}-section`).classList.add('active');
+            });
+        });
+
+        // Quick idea chips
+        document.querySelectorAll('.idea-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                const idea = chip.dataset.idea;
+                const topic = chip.dataset.topic;
+                const concept = chip.dataset.concept;
+                
+                if (idea) {
+                    document.getElementById('prompt-details').value = idea;
+                }
+                if (topic) {
+                    document.getElementById('caption-topic').value = topic;
+                }
+                if (concept) {
+                    document.getElementById('both-concept').value = concept;
+                }
+            });
+        });
+
+        // Show toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(text) {
+            if (!text) return;
+            // Decode HTML entities if needed
+            const decoded = text.replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+            navigator.clipboard.writeText(decoded).then(() => {
+                showToast('Copied to clipboard!');
+            }).catch(() => {
+                showToast('Failed to copy', 'error');
+            });
+        }
+
+        // Generate prompt
+        async function generatePrompt() {
+            const contentType = document.getElementById('prompt-content-type').value;
+            const vibe = document.getElementById('prompt-vibe').value;
+            const details = document.getElementById('prompt-details').value;
+            
+            if (!contentType && !details) {
+                showToast('Please select a content type or add details', 'error');
+                return;
+            }
+
+            const btn = document.querySelector('#prompt-section .generate-btn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            try {
+                // Build the prompt request
+                const requestData = {
+                    type: 'prompt',
+                    character: characterData,
+                    contentType: contentType || 'lifestyle',
+                    vibe: vibe || 'peaceful',
+                    details: details
+                };
+
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResult('prompt', data.result);
+                    addToHistory('prompt', data.result);
+                } else {
+                    showToast(data.error || 'Failed to generate', 'error');
+                }
+            } catch (error) {
+                // Fallback: Generate locally if API fails
+                const localPrompt = generateLocalPrompt(contentType, vibe, details);
+                const localResult = { prompt: localPrompt, tips: generateLocalTips() };
+                displayResult('prompt', localResult);
+                addToHistory('prompt', localResult);
+            }
+
+            btn.classList.remove('loading');
+            btn.disabled = false;
+        }
+
+        // Generate caption
+        async function generateCaption() {
+            const topic = document.getElementById('caption-topic').value;
+            const tone = document.getElementById('caption-tone').value;
+            const imageDesc = document.getElementById('caption-image-desc').value;
+            const cta = document.getElementById('caption-cta').value;
+            
+            if (!topic) {
+                showToast('Please select a topic', 'error');
+                return;
+            }
+
+            const btn = document.querySelector('#caption-section .generate-btn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            try {
+                const requestData = {
+                    type: 'caption',
+                    character: characterData,
+                    topic: topic,
+                    tone: tone || 'casual',
+                    imageDesc: imageDesc,
+                    cta: cta
+                };
+
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResult('caption', data.result);
+                    addToHistory('caption', data.result);
+                } else {
+                    showToast(data.error || 'Failed to generate', 'error');
+                }
+            } catch (error) {
+                // Fallback: Generate locally
+                const localCaption = generateLocalCaption(topic, tone, imageDesc, cta);
+                displayResult('caption', localCaption);
+                addToHistory('caption', localCaption);
+            }
+
+            btn.classList.remove('loading');
+            btn.disabled = false;
+        }
+
+        // Generate both
+        async function generateBoth() {
+            const concept = document.getElementById('both-concept').value;
+            const vibe = document.getElementById('both-vibe').value;
+            const details = document.getElementById('both-details').value;
+            
+            if (!concept) {
+                showToast('Please select a concept', 'error');
+                return;
+            }
+
+            const btn = document.querySelector('#both-section .generate-btn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            try {
+                const requestData = {
+                    type: 'both',
+                    character: characterData,
+                    concept: concept,
+                    vibe: vibe || 'peaceful',
+                    details: details
+                };
+
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayResult('both', data.result);
+                    addToHistory('both', data.result);
+                } else {
+                    showToast(data.error || 'Failed to generate', 'error');
+                }
+            } catch (error) {
+                // Fallback: Generate locally
+                const localResult = generateLocalBoth(concept, vibe, details);
+                displayResult('both', localResult);
+                addToHistory('both', localResult);
+            }
+
+            btn.classList.remove('loading');
+            btn.disabled = false;
+        }
+
+        // Display result
+        function displayResult(type, data) {
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('results-section').style.display = 'block';
+            
+            const container = document.getElementById('results-container');
+            container.innerHTML = '';
+
+            if (type === 'prompt' || type === 'both') {
+                const promptText = data.prompt || data.imagePrompt || '';
+                const promptCard = document.createElement('div');
+                promptCard.className = 'result-card';
+                promptCard.innerHTML = `
+                    <div class="result-label">🎨 Image Generation Prompt</div>
+                    <div class="result-content" style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(promptText)}</div>
+                    <div class="result-actions">
+                        <button class="action-btn" onclick="copyToClipboard(this.dataset.prompt)" data-prompt="${escapeHtml(promptText).replace(/"/g, '&quot;')}">📋 Copy Prompt</button>
+                        <button class="action-btn" onclick="copyToClipboard(this.dataset.prompt); showToast('Ready to paste!')" data-prompt="${escapeHtml(promptText).replace(/"/g, '&quot;')}">🚀 Use in Generator</button>
+                    </div>
+                `;
+                container.appendChild(promptCard);
+
+                if (data.tips) {
+                    const tipsCard = document.createElement('div');
+                    tipsCard.className = 'result-card';
+                    tipsCard.innerHTML = `
+                        <div class="result-label">💡 Pro Tips</div>
+                        <div class="result-content">${data.tips}</div>
+                    `;
+                    container.appendChild(tipsCard);
+                }
+            }
+
+            if (type === 'caption' || type === 'both') {
+                const captionData = typeof data === 'object' && data.caption ? data : { caption: data, hashtags: generateHashtags() };
+                
+                const captionCard = document.createElement('div');
+                captionCard.className = 'result-card';
+                captionCard.innerHTML = `
+                    <div class="result-label">📝 Instagram Caption</div>
+                    <div class="result-content" style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(captionData.caption)}</div>
+                    <div class="result-actions">
+                        <button class="action-btn" onclick="copyToClipboard(this.dataset.caption)" data-caption="${escapeHtml(captionData.caption).replace(/"/g, '&quot;')}">📋 Copy Caption</button>
+                    </div>
+                `;
+                container.appendChild(captionCard);
+
+                if (captionData.hashtags) {
+                    const hashtagCard = document.createElement('div');
+                    hashtagCard.className = 'result-card';
+                    hashtagCard.innerHTML = `
+                        <div class="result-label">#️⃣ Suggested Hashtags</div>
+                        <div class="result-content">${escapeHtml(captionData.hashtags)}</div>
+                        <div class="result-actions">
+                            <button class="action-btn" onclick="copyToClipboard(this.dataset.hashtags)" data-hashtags="${escapeHtml(captionData.hashtags).replace(/"/g, '&quot;')}">📋 Copy Hashtags</button>
+                        </div>
+                    `;
+                    container.appendChild(hashtagCard);
+                }
+            }
+
+            // Scroll to results
+            document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Local prompt generator (fallback)
+        function generateLocalPrompt(contentType, vibe, details) {
+            const basePrompt = `Beautiful 21-year-old Egyptian woman, ${characterData.hair}, ${characterData.eyes}, ${characterData.body}, ${vibe || 'peaceful'} expression`;
+            
+            const typePrompts = {
+                yoga: `, wearing matching yoga set (sports bra + leggings), doing elegant yoga pose, sunlit yoga studio with plants, ${vibe || 'peaceful'} lighting, professional fitness photography, toned physique, bohemian aesthetic`,
+                pilates: `, wearing black pilates bodysuit, doing pilates pose on reformer machine, modern pilates studio with mirrors, focused expression, professional fitness photography, strong posture`,
+                lifestyle: `, wearing ${characterData.style.split(',')[0]}, at trendy cafe in New Cairo, iced coffee, natural afternoon light, candid lifestyle shot, relaxed happy expression, aesthetic Cairo cafe culture`,
+                fashion: `, wearing stylish athleisure outfit, full body fashion shot, confident pose, Tagammo3 urban background, street style photography, fashionable but effortless`,
+                food: `, overhead flat lay of healthy Mediterranean breakfast, colorful fresh vegetables, Egyptian woman's hands arranging plate, bright natural light, food photography style`,
+                selfcare: `, relaxing in bubble bath, candles around, soft warm lighting, towel wrapped on head, applying face mask, self-care aesthetic, peaceful content expression`,
+                outdoor: `, doing yoga pose on rooftop at sunset, Cairo skyline in background, golden hour magic hour lighting, graceful strong pose, inspiring wellness photography`,
+                product: `, holding product naturally, soft natural lighting, elegant pose, product showcase photography, ${vibe || 'peaceful'} aesthetic, professional commercial quality`,
+                mirror: `, mirror selfie, stylish outfit, holding phone, bathroom or bedroom setting, natural lighting, casual confident pose, aesthetic mirror shot`,
+                behind: `, candid behind the scenes, at laptop planning content, natural home setting with plants, cozy aesthetic, authentic working moment`
+            };
+
+            let prompt = basePrompt + (typePrompts[contentType] || typePrompts.lifestyle);
+            
+            if (details) {
+                prompt += `, ${details}`;
+            }
+            
+            prompt += `, high quality, photorealistic, professional photography, 8k, detailed`;
+            
+            return prompt;
+        }
+
+        // Local caption generator (fallback)
+        function generateLocalCaption(topic, tone, imageDesc, cta) {
+            const captions = {
+                workout: `Just finished an amazing session 💪✨
+
+There's something so empowering about pushing your limits and discovering what your body can do. Today's workout reminded me that strength isn't just physical—it's mental too.
+
+What motivates you to show up? Drop a 💪 below!`,
+
+                wellness: `Taking a moment to just... be 🧘‍♀️
+
+In the chaos of Cairo life, finding stillness is a superpower. Whether it's 5 minutes of breathing or an hour of yoga, those moments of peace add up.
+
+Your mental health matters. Protect it fiercely 💚`,
+
+                food: `Eating the rainbow today 🌈🥗
+
+Wellness isn't restriction—it's nourishment. This plate makes me genuinely excited to eat healthy.
+
+Healthy food can be BEAUTIFUL. Don't let anyone tell you otherwise ✨`,
+
+                fashion: `Athleisure but make it fashion 👟✨
+
+Running errands today but still wanted to feel put-together. The trick? One statement piece + comfy basics.
+
+Where do you shop for cute activewear? I need new spots! 👇`,
+
+                lifestyle: `Afternoon escapes in my favorite Tagammo3 spot ☕🌿
+
+Found this gem—plants everywhere, perfect lighting, and coffee that actually tastes like something.
+
+Cairo's cafe scene is underrated. Where should I explore next? 👇`,
+
+                motivation: `Your reminder for today 💫
+
+"Progress, not perfection."
+
+Every small step counts. Every healthy choice matters. You're further along than you think.
+
+Keep going. I'm rooting for you 🌱`,
+
+                introduction: `Hi, I'm Nour 👋✨
+
+21, Cairo girl, wellness obsessed 🧘‍♀️
+
+I started this page to share my journey toward a healthier, more mindful life here in Tagammo3. From yoga flows to my favorite healthy eats, I'm documenting it all.
+
+This is me—no filters, no perfection, just real wellness for real life.
+
+Join me? 💚`,
+
+                product: `Been loving this lately 💕
+
+Sometimes the right product just... clicks. This one has become part of my daily routine and I'm genuinely impressed.
+
+Have you tried it? What's your go-to? Let me know below! 👇`,
+
+                behind: `The reality behind the feed 📸
+
+Not every moment is perfectly lit or flawlessly posed. Most days look like this—messy bun, coffee in hand, figuring it out as I go.
+
+And that's perfectly okay 💫`,
+
+                question: `Quick question for you 💭
+
+What's one wellness habit that's changed your life?
+
+I'm always looking to learn and grow, and I love hearing what works for different people.
+
+Share below! Your answer might help someone else too 🌟👇`
+            };
+
+            let caption = captions[topic] || captions.lifestyle;
+            
+            // Add CTA if selected
+            const ctas = {
+                comment: "\n\nWhat's your experience? Let me know in the comments! 👇",
+                save: "\n\nSave this for later when you need the reminder 💾",
+                share: "\n\nTag someone who needs to see this! 💕",
+                follow: "\n\nFollow @nour.wellness.cairo for more wellness vibes ✨",
+                dm: "\n\nWant to chat more about this? DM me! 📩"
+            };
+            
+            if (cta && ctas[cta]) {
+                caption += ctas[cta];
+            }
+
+            return {
+                caption: caption,
+                hashtags: generateHashtags()
+            };
+        }
+
+        // Generate both (local fallback)
+        function generateLocalBoth(concept, vibe, details) {
+            const concepts = {
+                intro: {
+                    prompt: `Beautiful 21-year-old Egyptian woman, long dark brown wavy hair, hazel brown eyes, slim toned athletic body, wearing matching sage green yoga set, standing in warrior yoga pose, sunlit yoga studio with plants and wooden floors, warm golden lighting, confident peaceful expression, professional fitness photography, toned physique, bohemian aesthetic, high quality, photorealistic`,
+                    caption: `Hi, I'm Nour 👋✨
+
+21, Cairo girl, wellness obsessed 🧘‍♀️
+
+I started this page to share my journey toward a healthier, more mindful life here in Tagammo3. From yoga flows to my favorite healthy eats, I'm documenting it all.
+
+This is me—no filters, no perfection, just real wellness for real life.
+
+Join me? 💚`
+                },
+                morning: {
+                    prompt: `Egyptian woman, 21, long dark wavy hair in loose bun, wearing cozy cream knit sweater, holding ceramic mug of coffee, sitting by window with morning light, peaceful expression, bedroom with plants, aesthetic morning vibes, warm tones, soft focus background, lifestyle photography, high quality`,
+                    caption: `Morning rituals > Morning chaos 🌅
+
+My non-negotiables:
+☀️ 10 min meditation
+☕ Warm lemon water (before coffee!)
+🧘‍♀️ 20 min stretch
+📱 NO social media for first hour
+
+Small habits, big changes. What's your morning must-do? 👇`
+                },
+                workout: {
+                    prompt: `Egyptian woman, 21, athletic toned body, wearing black sports set, doing plank or workout pose at modern gym, focused determined expression, professional fitness photography, strong posture, gym equipment in background, lit from side window, high quality`,
+                    caption: `Core day = Favorite day 💪
+
+Pilates changed how I see fitness. It's not about being the strongest or fastest—it's about control, breath, and connecting with your body.
+
+Your core is your powerhouse. Treat it well 🔥`
+                },
+                cafe: {
+                    prompt: `Egyptian woman, 21, stylish casual outfit, sitting at outdoor cafe table in Tagammo3, iced coffee with latte art, greenery around, natural afternoon light, candid lifestyle shot, relaxed happy expression, book on table, aesthetic Cairo cafe culture`,
+                    caption: `Afternoon escapes ☕🌿
+
+Found this gem in Tagammo3—plants everywhere, perfect lighting, and coffee that actually tastes like something.
+
+Cairo's cafe scene is underrated. Where should I explore next? 👇`
+                },
+                yoga: {
+                    prompt: `Egyptian woman, 21, long dark wavy hair, wearing matching sports set, doing elegant yoga pose on rooftop at sunset, Cairo skyline in background, golden hour magic hour lighting, graceful strong pose, inspiring wellness photography, freedom feeling`,
+                    caption: `Flow state 🌅🧘‍♀️
+
+There's a moment in every practice where everything clicks. The breath, the movement, the intention—they all align.
+
+That's the magic. That's why I show up.
+
+Not for the pose. For the peace.`
+                }
+            };
+
+            const result = concepts[concept] || concepts.intro;
+            
+            return {
+                imagePrompt: result.prompt,
+                caption: result.caption,
+                hashtags: generateHashtags()
+            };
+        }
+
+        // Generate hashtags
+        function generateHashtags() {
+            const hashtagSets = [
+                "#cairo #egypt #wellness #yoga #lifestyle #cairoblogger #egyptian #tagammo3 #newcairo #healthylifestyle #mindfulness #selfcare #fitness #wellnessjourney #health",
+                "#cairo #egypt #lifestyle #ootd #fashion #cairospots #tagammo3 #newcairo #cafevibes #explorecairo #lifestyleblogger #egyptian #cairogram",
+                "#cairo #egypt #wellness #pilates #fitness #cairoblogger #egyptian #tagammo3 #workout #healthylifestyle #mindfulness #selfcare #fitnessmotivation"
+            ];
+            return hashtagSets[Math.floor(Math.random() * hashtagSets.length)];
+        }
+
+        // Generate local tips
+        function generateLocalTips() {
+            const tips = [
+                "Add specific lighting details like 'golden hour' or 'soft natural light' for better results",
+                "Include location keywords like 'Tagammo3' or 'New Cairo' for brand alignment",
+                "Mention 'professional photography' or '8k' for higher quality output",
+                "Add 'suggestive but elegant' for that alluring Nour aesthetic",
+                "Include 'bohemian' or 'effortless chic' for authentic style matching"
+            ];
+            return tips.join('\n• ');
+        }
+
+        // History management - migrate old format if needed
+        let generationHistory = JSON.parse(localStorage.getItem('generationHistory') || '[]');
+        
+        // Clear old format history that doesn't have fullData (only has preview)
+        if (generationHistory.length > 0 && !generationHistory[0].fullData) {
+            console.log('Clearing old history format...');
+            generationHistory = [];
+            localStorage.setItem('generationHistory', JSON.stringify(generationHistory));
+        }
+        
+        updateHistoryDisplay();
+
+        function addToHistory(type, data) {
+            // Store full content, not just preview
+            const historyItem = {
+                id: Date.now(),
+                type: type,
+                preview: typeof data === 'string' ? data.substring(0, 100) : (data.caption || data.prompt || '').substring(0, 100),
+                time: new Date().toLocaleString(),
+                fullData: typeof data === 'string' ? { text: data } : data
+            };
+            
+            generationHistory.unshift(historyItem);
+            
+            if (generationHistory.length > 20) {
+                generationHistory = generationHistory.slice(0, 20);
+            }
+            
+            localStorage.setItem('generationHistory', JSON.stringify(generationHistory));
+            updateHistoryDisplay();
+        }
+
+        function toggleHistoryItem(id) {
+            const item = document.querySelector(`[data-history-id="${id}"]`);
+            if (item) {
+                // Close all others
+                document.querySelectorAll('.history-item.expanded').forEach(el => {
+                    if (el !== item) el.classList.remove('expanded');
+                });
+                // Toggle this one
+                item.classList.toggle('expanded');
+            }
+        }
+
+        function copyHistoryContent(id, field) {
+            const historyItem = generationHistory.find(h => h.id === id);
+            if (historyItem) {
+                // Handle old items without fullData
+                const fullData = historyItem.fullData || { caption: historyItem.preview, prompt: historyItem.preview };
+                let textToCopy = '';
+                if (field === 'prompt') textToCopy = fullData.prompt || fullData.imagePrompt || '';
+                else if (field === 'caption') textToCopy = fullData.caption || '';
+                else if (field === 'hashtags') textToCopy = fullData.hashtags || '';
+                else if (field === 'all') {
+                    textToCopy = fullData.caption || fullData.prompt || '';
+                    if (fullData.hashtags) textToCopy += '\n\n' + fullData.hashtags;
+                }
+                
+                if (textToCopy) {
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        showToast('Copied to clipboard!');
+                    });
+                }
+            }
+        }
+
+        function updateHistoryDisplay() {
+            const container = document.getElementById('history-container');
+            
+            if (generationHistory.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">No generations yet...</p>';
+                return;
+            }
+            
+            container.innerHTML = generationHistory.map(item => {
+                // Handle old history items that don't have fullData
+                const fullData = item.fullData || { caption: item.preview, prompt: item.preview };
+                const hasPrompt = fullData && (fullData.prompt || fullData.imagePrompt);
+                const hasCaption = fullData && fullData.caption;
+                const hasHashtags = fullData && fullData.hashtags;
+                const promptText = fullData ? (fullData.prompt || fullData.imagePrompt || '') : '';
+                
+                return `
+                <div class="history-item" data-history-id="${item.id}" onclick="toggleHistoryItem(${item.id})">
+                    <div class="history-item-header">
+                        <span class="history-type">${item.type.toUpperCase()}</span>
+                        <span class="history-time">${item.time}</span>
+                    </div>
+                    <div class="history-preview">${escapeHtml(item.preview || 'No preview')}</div>
+                    <div class="history-expand-hint">👆 Click to expand and see FULL content</div>
+                    
+                    <div class="history-full-content">
+                        ${hasPrompt ? `
+                        <div class="history-content-block">
+                            <div class="history-content-label">🎨 Image Generation Prompt (FULL)</div>
+                            <div class="history-content-text" style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(promptText)}</div>
+                        </div>
+                        ` : ''}
+                        
+                        ${hasCaption ? `
+                        <div class="history-content-block">
+                            <div class="history-content-label">📝 Instagram Caption (FULL)</div>
+                            <div class="history-content-text" style="white-space:pre-wrap;word-break:break-word;">${escapeHtml(fullData.caption)}</div>
+                        </div>
+                        ` : ''}
+                        
+                        ${hasHashtags ? `
+                        <div class="history-content-block">
+                            <div class="history-content-label">#️⃣ Hashtags</div>
+                            <div class="history-content-text">${escapeHtml(fullData.hashtags)}</div>
+                        </div>
+                        ` : ''}
+                        
+                        <div class="history-actions">
+                            ${hasPrompt ? `<button class="history-action-btn" onclick="event.stopPropagation(); copyHistoryContent(${item.id}, 'prompt')">📋 Copy Prompt</button>` : ''}
+                            ${hasCaption ? `<button class="history-action-btn" onclick="event.stopPropagation(); copyHistoryContent(${item.id}, 'caption')">📋 Copy Caption</button>` : ''}
+                            ${hasHashtags ? `<button class="history-action-btn" onclick="event.stopPropagation(); copyHistoryContent(${item.id}, 'hashtags')">📋 Copy Hashtags</button>` : ''}
+                            <button class="history-action-btn" onclick="event.stopPropagation(); copyHistoryContent(${item.id}, 'all')">📋 Copy All</button>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function clearHistory() {
+            generationHistory = [];
+            localStorage.removeItem('generationHistory');
+            updateHistoryDisplay();
+            showToast('History cleared');
+        }
+
+        // Utility
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

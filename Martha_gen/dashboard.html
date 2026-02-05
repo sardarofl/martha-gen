@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nour Elmasry - AI Content Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: #888;
+            font-size: 1.1em;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-generate {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-generate:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-refresh {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .btn-refresh:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .post-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: none;
+        }
+        
+        .post-card.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .post-meta h3 {
+            margin-bottom: 5px;
+        }
+        
+        .post-meta span {
+            color: #888;
+            font-size: 0.9em;
+        }
+        
+        .image-container {
+            width: 100%;
+            aspect-ratio: 4/5;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .image-container .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        
+        .image-container .loading::after {
+            content: '';
+            display: block;
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255,255,255,0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .caption-section, .hashtags-section {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .section-label {
+            font-size: 0.8em;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .caption-text, .hashtags-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #fff;
+            word-wrap: break-word;
+        }
+        
+        .hashtags-text {
+            color: #4dabf7;
+        }
+        
+        .copy-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .btn-copy {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .btn-copy.caption {
+            background: rgba(77, 171, 247, 0.2);
+            color: #4dabf7;
+            border: 1px solid #4dabf7;
+        }
+        
+        .btn-copy.hashtags {
+            background: rgba(254, 202, 87, 0.2);
+            color: #feca57;
+            border: 1px solid #feca57;
+        }
+        
+        .btn-copy.full {
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+            border: 1px solid #667eea;
+        }
+        
+        .btn-copy:hover {
+            opacity: 0.8;
+        }
+        
+        .btn-copy.copied {
+            background: #2ecc71 !important;
+            color: white !important;
+            border-color: #2ecc71 !important;
+        }
+        
+        .instructions {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .instructions h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+            line-height: 2;
+            color: #aaa;
+        }
+        
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        .error-message {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid #e74c3c;
+            color: #e74c3c;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+        
+        .error-message.active {
+            display: block;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        
+        .status-bar {
+            background: rgba(0,0,0,0.3);
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #888;
+            font-size: 0.9em;
+        }
+        
+        .status-bar.generating {
+            color: #feca57;
+        }
+        
+        .status-bar.success {
+            color: #2ecc71;
+        }
+        
+        .status-bar.error {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Nour Elmasry ✨</h1>
+            <p class="subtitle">Wellness & Lifestyle • Tagammo3, Cairo</p>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="posts-count">0</div>
+                <div class="stat-label">Posts Generated</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">$0.003</div>
+                <div class="stat-label">Cost Per Post</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">4</div>
+                <div class="stat-label">Posts/Day</div>
+            </div>
+        </div>
+        
+        <div class="status-bar" id="status-bar">
+            Ready to generate content
+        </div>
+        
+        <div class="controls">
+            <button class="btn-generate" id="generate-btn" onclick="generateContent()">
+                ✨ Generate New Post
+            </button>
+            <button class="btn-refresh" onclick="location.reload()">
+                🔄 Refresh
+            </button>
+        </div>
+        
+        <div class="error-message" id="error-message">
+            ⚠️ Something went wrong. Check that the server is running.
+        </div>
+        
+        <div class="post-card" id="post-card">
+            <div class="post-header">
+                <div class="avatar">👩</div>
+                <div class="post-meta">
+                    <h3>Nour Elmasry</h3>
+                    <span id="post-time">Just now</span>
+                </div>
+            </div>
+            
+            <div class="image-container" id="image-container">
+                <div class="loading">
+                    <div>Generating image...</div>
+                    <div style="font-size: 0.8em; color: #888; margin-top: 10px;">This takes ~15 seconds</div>
+                </div>
+            </div>
+            
+            <div class="caption-section">
+                <div class="section-label">Caption</div>
+                <div class="caption-text" id="caption-text">
+                    Loading...
+                </div>
+            </div>
+            
+            <div class="hashtags-section">
+                <div class="section-label">Hashtags</div>
+                <div class="hashtags-text" id="hashtags-text">
+                    #fitness #lifestyle #model #fitnessmodel #glamour #luxury #travel
+                </div>
+            </div>
+            
+            <div class="copy-buttons">
+                <button class="btn-copy caption" onclick="copyCaption()">
+                    📋 Copy Caption
+                </button>
+                <button class="btn-copy hashtags" onclick="copyHashtags()">
+                    🏷️ Copy Hashtags
+                </button>
+                <button class="btn-copy full" onclick="copyFullPost()">
+                    📱 Copy Full Post
+                </button>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>📖 How to Post to Instagram</h3>
+            <ol>
+                <li>Click <strong>"Generate New Post"</strong> above</li>
+                <li>Wait ~15 seconds for the AI to create content</li>
+                <li><strong>Right-click the image</strong> → Save Image As</li>
+                <li>Click <strong>"Copy Full Post"</strong> button</li>
+                <li>Open Instagram → Create new post</li>
+                <li>Upload the saved image</li>
+                <li>Paste the copied caption</li>
+                <li>Post! 🎉</li>
+            </ol>
+        </div>
+    </div>
+    
+    <script>
+        // Store current content
+        let currentImageUrl = '';
+        let currentCaption = '';
+        let currentHashtags = '#fitness #lifestyle #model #fitnessmodel #glamour #luxury #travel #motivation #fitnessmotivation #workout';
+        let postsGenerated = 0;
+        
+        // API endpoint (local server)
+        const API_URL = '/api/generate';
+        
+        function setStatus(message, type = '') {
+            const statusBar = document.getElementById('status-bar');
+            statusBar.textContent = message;
+            statusBar.className = 'status-bar ' + type;
+        }
+        
+        async function generateContent() {
+            const postCard = document.getElementById('post-card');
+            const errorMsg = document.getElementById('error-message');
+            const imageContainer = document.getElementById('image-container');
+            const captionText = document.getElementById('caption-text');
+            const generateBtn = document.getElementById('generate-btn');
+            
+            // Show card with loading state
+            postCard.classList.add('active');
+            errorMsg.classList.remove('active');
+            imageContainer.innerHTML = `
+                <div class="loading">
+                    <div>Generating image...</div>
+                    <div style="font-size: 0.8em; color: #888; margin-top: 10px;">This takes ~15 seconds</div>
+                </div>
+            `;
+            captionText.textContent = 'Generating caption...';
+            generateBtn.disabled = true;
+            setStatus('Generating content... please wait', 'generating');
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Server error: ' + response.status);
+                }
+                
+                const data = await response.json();
+                
+                if (!data.success) {
+                    throw new Error(data.error || 'Unknown error');
+                }
+                
+                // Store data
+                currentImageUrl = data.image_url;
+                currentCaption = data.caption;
+                currentHashtags = data.hashtags;
+                
+                // Update UI
+                imageContainer.innerHTML = `<img src="${currentImageUrl}" alt="Generated content" onerror="this.parentElement.innerHTML='<div style=\\'padding:40px;text-align:center;color:#888\\'>⚠️ Image expired. Generate a new post.</div>'">`;
+                captionText.textContent = currentCaption;
+                document.getElementById('hashtags-text').textContent = currentHashtags;
+                document.getElementById('post-time').textContent = new Date().toLocaleString();
+                
+                // Update stats
+                postsGenerated++;
+                document.getElementById('posts-count').textContent = postsGenerated;
+                
+                setStatus('✅ Content generated successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error:', error);
+                errorMsg.classList.add('active');
+                errorMsg.textContent = '⚠️ ' + error.message;
+                imageContainer.innerHTML = '<div style="padding:40px;text-align:center;color:#888">❌ Failed to generate. Check that server is running on port 5000.</div>';
+                setStatus('❌ Error generating content', 'error');
+            } finally {
+                generateBtn.disabled = false;
+            }
+        }
+        
+        function copyCaption() {
+            navigator.clipboard.writeText(currentCaption).then(() => {
+                showCopied(event.target);
+            });
+        }
+        
+        function copyHashtags() {
+            navigator.clipboard.writeText(currentHashtags).then(() => {
+                showCopied(event.target);
+            });
+        }
+        
+        function copyFullPost() {
+            const fullPost = currentCaption + '\n\n' + currentHashtags;
+            navigator.clipboard.writeText(fullPost).then(() => {
+                showCopied(event.target);
+            });
+        }
+        
+        function showCopied(button) {
+            const originalText = button.textContent;
+            button.textContent = '✅ Copied!';
+            button.classList.add('copied');
+            
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.classList.remove('copied');
+            }, 2000);
+        }
+        
+        // Generate first post on load
+        window.onload = () => {
+            generateContent();
+        };
+    </script>
+</body>
+</html>

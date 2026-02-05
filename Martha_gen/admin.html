@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Nour 2amar AI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 25px;
+        }
+        h1 {
+            font-size: 2em;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle { color: #888; margin-top: 5px; }
+        
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #667eea;
+            border-radius: 25px;
+        }
+        .nav a:hover, .nav a.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #888;
+            font-size: 0.9em;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            background: rgba(0,0,0,0.2);
+            color: #fff;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: monospace;
+        }
+        .form-group select {
+            cursor: pointer;
+        }
+        .form-group select option {
+            background: #1a1a2e;
+        }
+        
+        .model-card {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .model-card.recommended {
+            border-left-color: #2ecc71;
+        }
+        .model-card h4 {
+            margin-bottom: 5px;
+            color: #fff;
+        }
+        .model-card .meta {
+            font-size: 0.85em;
+            color: #888;
+        }
+        .model-card .quality-low { color: #e74c3c; }
+        .model-card .quality-medium { color: #feca57; }
+        .model-card .quality-high { color: #2ecc71; }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-success {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .status {
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .status.show { display: block; }
+        .status.success { background: rgba(46, 204, 113, 0.2); color: #2ecc71; border: 1px solid #2ecc71; }
+        .status.error { background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; }
+        
+        .help-text {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 5px;
+        }
+        
+        .token-warning {
+            background: rgba(254, 202, 87, 0.1);
+            border: 1px solid #feca57;
+            color: #feca57;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚙️ Admin Panel</h1>
+            <p class="subtitle">Configure AI models, prompts, and settings</p>
+        </header>
+        
+        <div class="nav">
+            <a href="/">🏠 Dashboard</a>
+            <a href="/gallery.html">🖼️ Gallery</a>
+            <a href="/hashtags.html">#️⃣ Hashtags</a>
+            <a href="/schedule.html">📅 Schedule</a>
+            <a href="/generator.html">🤖 AI Generator</a>
+            <a href="/admin.html" class="active">⚙️ Admin</a>
+        </div>
+        
+        <div class="status" id="status"></div>
+        
+        <div class="token-warning">
+            ⚠️ Note: Changing API tokens requires server restart to take effect.
+        </div>
+        
+        <div class="section">
+            <h2>🎨 Image Generation Model</h2>
+            
+            <div class="form-group">
+                <label>Select Image Model</label>
+                <select id="image-model">
+                    <option value="black-forest-labs/flux-schnell">FLUX Schnell - $0.003/img (Fast, Good quality)</option>
+                    <option value="black-forest-labs/flux-dev">FLUX Dev - $0.03/img (Better quality, Slower)</option>
+                    <option value="stability-ai/sdxl">SDXL 1.0 - $0.01/img (Standard)</option>
+                    <option value="google/imagen-4">Imagen 4 - $0.04/img (Excellent quality)</option>
+                    <option value="google/nano-banana">🆕 Nano Banana - $0.02/img (Character Consistency!)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>📸 Reference Image for Character Consistency (Optional)</label>
+                
+                <!-- Option 1: Upload from PC -->
+                <div style="background:rgba(0,0,0,0.2);border-radius:8px;padding:15px;margin-bottom:15px;">
+                    <div style="font-size:0.9em;color:#667eea;margin-bottom:8px;font-weight:600;">Option 1: Upload from your PC (via Imgur)</div>
+                    <input type="file" id="reference-file" accept="image/*" style="margin-bottom:10px;display:block;">
+                    <button type="button" class="btn btn-primary" onclick="uploadReferenceFile()" id="upload-btn">📤 Upload to Imgur</button>
+                    <div id="upload-status" style="margin-top:10px;font-size:0.9em;"></div>
+                </div>
+                
+                <!-- Option 2: External Services -->
+                <div style="background:rgba(0,0,0,0.2);border-radius:8px;padding:15px;margin-bottom:15px;">
+                    <div style="font-size:0.9em;color:#667eea;margin-bottom:8px;font-weight:600;">Option 2: Use external image host (Recommended)</div>
+                    <div style="font-size:0.85em;color:#888;margin-bottom:10px;">
+                        Upload to any of these free services, then paste the direct image URL below:
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                        <a href="https://imgur.com/upload" target="_blank" style="color:#4dabf7;text-decoration:none;padding:5px 12px;background:rgba(77,171,247,0.1);border-radius:15px;font-size:0.85em;">Imgur ↗</a>
+                        <a href="https://postimages.org" target="_blank" style="color:#4dabf7;text-decoration:none;padding:5px 12px;background:rgba(77,171,247,0.1);border-radius:15px;font-size:0.85em;">PostImages ↗</a>
+                        <a href="https://catbox.moe" target="_blank" style="color:#4dabf7;text-decoration:none;padding:5px 12px;background:rgba(77,171,247,0.1);border-radius:15px;font-size:0.85em;">Catbox ↗</a>
+                        <a href="https://file.io" target="_blank" style="color:#4dabf7;text-decoration:none;padding:5px 12px;background:rgba(77,171,247,0.1);border-radius:15px;font-size:0.85em;">File.io ↗</a>
+                    </div>
+                    <div style="font-size:0.8em;color:#666;background:rgba(0,0,0,0.3);padding:10px;border-radius:6px;">
+                        <strong>Tip:</strong> After uploading, right-click the image → "Copy image address" → paste below
+                    </div>
+                </div>
+                
+                <!-- Option 3: Pick from Gallery -->
+                <div style="background:rgba(0,0,0,0.2);border-radius:8px;padding:15px;margin-bottom:15px;">
+                    <div style="font-size:0.9em;color:#667eea;margin-bottom:8px;font-weight:600;">Option 3: Pick from existing posts</div>
+                    <button type="button" class="btn btn-primary" onclick="loadGalleryPicker()">🖼️ Browse Gallery</button>
+                    <div id="gallery-picker" style="display:none;max-height:300px;overflow-y:auto;background:rgba(0,0,0,0.3);border-radius:8px;padding:10px;margin-top:10px;">
+                        <div style="font-size:0.85em;color:#888;margin-bottom:10px;">Click an image to use as reference:</div>
+                        <div id="gallery-images" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;"></div>
+                    </div>
+                </div>
+                
+                <!-- Option 4: Manual URL -->
+                <div style="background:rgba(0,0,0,0.2);border-radius:8px;padding:15px;">
+                    <div style="font-size:0.9em;color:#667eea;margin-bottom:8px;font-weight:600;">Option 4: Paste URL manually</div>
+                    <input type="url" id="reference-image-url" placeholder="https://i.imgur.com/xxxxx.jpg" style="width:100%;">
+                </div>
+                
+                <!-- Preview -->
+                <div id="reference-preview" style="display:none;margin-top:15px;padding:15px;background:rgba(102,126,234,0.1);border-radius:8px;border:1px solid #667eea;">
+                    <div style="font-size:0.9em;color:#667eea;margin-bottom:10px;font-weight:600;">✅ Selected Reference Image:</div>
+                    <img id="reference-thumb" src="" style="max-width:200px;max-height:200px;border-radius:8px;border:2px solid #667eea;display:block;">
+                    <div style="font-size:0.85em;color:#888;margin-top:8px;">This image will be used to maintain character consistency</div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Image Prompt Template</label>
+                <textarea id="image-prompt-template" placeholder="Use {name}, {age}, {area}, {style}, {setting} as variables"></textarea>
+                <div class="help-text">Available variables: {name}, {age}, {area}, {style}, {setting}</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🎬 Video Generation Model</h2>
+            
+            <div class="model-card recommended">
+                <h4>🌟 Recommended: SVD-XT (Better Quality)</h4>
+                <div class="meta">Cost: $0.03/sec | Quality: <span class="quality-medium">Medium-High</span></div>
+            </div>
+            
+            <div class="model-card">
+                <h4>Runway Gen-2 (Best Quality)</h4>
+                <div class="meta">Cost: $0.05/sec | Quality: <span class="quality-high">High</span> | ⚠️ Requires Runway API</div>
+            </div>
+            
+            <div class="model-card">
+                <h4>Luma Dream Machine (Free Tier)</h4>
+                <div class="meta">Cost: Free tier available | Quality: <span class="quality-high">High</span></div>
+            </div>
+            
+            <div class="model-card recommended">
+                <h4>🌟 Kling v2.5 Turbo Pro (NEW - Very High Quality)</h4>
+                <div class="meta">Cost: $0.04/sec | Quality: <span class="quality-high">Very High</span> | 5 sec videos | Image-to-Video</div>
+            </div>
+            
+            <div class="model-card">
+                <h4>✅ Stable Video Diffusion (SVD)</h4>
+                <div class="meta">Cost: $0.02/sec | Quality: <span class="quality-medium">Standard</span> | Reliable</div>
+            </div>
+            
+            <div class="form-group">
+                <label>Select Video Model</label>
+                <select id="video-model">
+                    <option value="kling-v2.5">🌟 Kling v2.5 - $0.04/sec (Very High quality, 5s)</option>
+                    <option value="svd">SVD - $0.02/sec (Standard quality)</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>✍️ Caption Generation</h2>
+            
+            <div style="background:rgba(102,126,234,0.1);border:1px solid #667eea;border-radius:10px;padding:15px;margin-bottom:20px;">
+                <div style="font-size:0.9em;color:#667eea;margin-bottom:10px;font-weight:600;">🤖 AI Caption Generator</div>
+                <div style="font-size:0.85em;color:#888;margin-bottom:15px;">
+                    Generate captions instantly using Nour's character profile. No API key needed - uses smart template system.
+                </div>
+                
+                <div class="form-group">
+                    <label>Post Topic</label>
+                    <select id="gen-topic">
+                        <option value="wellness">Wellness / Self-care</option>
+                        <option value="yoga">Yoga / Pilates / Fitness</option>
+                        <option value="cairo">Cairo / Egypt / Location</option>
+                        <option value="food">Food / Healthy Eating</option>
+                        <option value="model">Model / Influencer / Brand</option>
+                        <option value="trending">Trending / Viral</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Caption Style</label>
+                    <select id="gen-style">
+                        <option value="inspirational">✨ Inspirational & Motivational</option>
+                        <option value="casual">😊 Casual & Conversational</option>
+                        <option value="question">❓ Question / Engagement</option>
+                        <option value="storytelling">📖 Storytelling</option>
+                        <option value="educational">💡 Educational / Tips</option>
+                        <option value="confidence">💪 Confident & Bold</option>
+                        <option value="gratitude">🙏 Gratitude & Mindful</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Include CTA (Call to Action)?</label>
+                    <select id="gen-cta">
+                        <option value="none">No CTA</option>
+                        <option value="comment">💬 Ask for comments</option>
+                        <option value="save">💾 Ask to save</option>
+                        <option value="follow">➕ Ask to follow</option>
+                        <option value="share">📤 Ask to share</option>
+                    </select>
+                </div>
+                
+                <button type="button" class="btn btn-primary" onclick="generateCaption()" id="gen-caption-btn">
+                    ✨ Generate Caption
+                </button>
+            </div>
+            
+            <!-- Generated Caption Output -->
+            <div id="caption-output" style="display:none;background:rgba(46,204,113,0.1);border:1px solid #2ecc71;border-radius:10px;padding:20px;margin-top:20px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+                    <div style="font-size:0.9em;color:#2ecc71;font-weight:600;">📝 Generated Caption</div>
+                    <button type="button" class="btn btn-success" onclick="copyCaption()" style="padding:8px 16px;font-size:13px;">📋 Copy</button>
+                </div>
+                <div id="caption-text" style="color:#fff;line-height:1.8;font-size:1.05em;white-space:pre-wrap;"></div>
+                <div id="caption-hashtags" style="margin-top:15px;padding-top:15px;border-top:1px solid rgba(255,255,255,0.1);color:#888;font-size:0.9em;"></div>
+            </div>
+            
+            <hr style="border:none;border-top:1px solid rgba(255,255,255,0.1);margin:25px 0;">
+            
+            <div class="form-group">
+                <label>Caption System</label>
+                <div style="background:rgba(0,0,0,0.2);padding:15px;border-radius:8px;font-size:0.9em;color:#888;">
+                    <strong style="color:#667eea;">Template-Based AI</strong><br><br>
+                    The caption generator uses a smart template system with Nour's character data.<br><br>
+                    • 50+ pre-written caption templates<br>
+                    • Topic-based generation (wellness, yoga, Cairo, etc.)<br>
+                    • Auto-hashtag generation<br>
+                    • No API key required - works offline<br><br>
+                    <em>For GPT/Claude integration, use the <a href="/generator.html" style="color:#4dabf7;">AI Generator page</a>.</em>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>👤 Character Settings</h2>
+            
+            <div class="form-group">
+                <label>Character Name</label>
+                <input type="text" id="character-name" placeholder="Nour 2amar">
+            </div>
+            
+            <div class="form-group">
+                <label>Age</label>
+                <input type="text" id="character-age" placeholder="24">
+            </div>
+            
+            <div class="form-group">
+                <label>Location/Area</label>
+                <input type="text" id="character-area" placeholder="Tagammo3">
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>🔑 API Tokens (Optional)</h2>
+            
+            <div class="form-group">
+                <label>Replicate API Token</label>
+                <input type="password" id="replicate-token" placeholder="r8_...">
+                <div class="help-text">Leave empty to keep current token</div>
+            </div>
+            
+            <div class="form-group">
+                <label>Google Gemini API Key</label>
+                <input type="password" id="gemini-token" placeholder="AIza...">
+                <div class="help-text">Leave empty to keep current key</div>
+            </div>
+        </div>
+        
+        <button class="btn btn-success" onclick="saveSettings()">💾 Save All Settings</button>
+        <button class="btn btn-primary" onclick="loadSettings()" style="margin-left: 10px;">🔄 Reload Current</button>
+    </div>
+    
+    <script>
+        function showStatus(msg, type) {
+            const status = document.getElementById('status');
+            status.textContent = msg;
+            status.className = 'status show ' + type;
+            setTimeout(() => status.className = 'status', 3000);
+        }
+        
+        async function loadSettings() {
+            try {
+                const res = await fetch('/api/admin/settings');
+                const data = await res.json();
+                
+                if (data.success) {
+                    const s = data.settings;
+                    
+                    document.getElementById('image-model').value = s.image_model || 'black-forest-labs/flux-schnell';
+                    document.getElementById('image-prompt-template').value = s.image_prompt_template || '';
+                    document.getElementById('video-model').value = s.video_model || 'svd';
+                    document.getElementById('caption-prompt-template').value = s.caption_prompt_template || '';
+                    document.getElementById('character-name').value = s.character_name || '';
+                    document.getElementById('character-age').value = s.character_age || '';
+                    document.getElementById('character-area').value = s.character_area || '';
+                    document.getElementById('reference-image-url').value = s.reference_image_url || '';
+                    if (s.reference_image_url) {
+                        document.getElementById('reference-thumb').src = s.reference_image_url;
+                        document.getElementById('reference-preview').style.display = 'block';
+                    }
+                    
+                    showStatus('✅ Settings loaded', 'success');
+                }
+            } catch (e) {
+                showStatus('❌ Error loading settings', 'error');
+            }
+        }
+        
+        async function saveSettings() {
+            const settings = {
+                image_model: document.getElementById('image-model').value,
+                image_prompt_template: document.getElementById('image-prompt-template').value,
+                video_model: document.getElementById('video-model').value,
+                caption_prompt_template: document.getElementById('caption-prompt-template').value,
+                character_name: document.getElementById('character-name').value,
+                character_age: document.getElementById('character-age').value,
+                character_area: document.getElementById('character-area').value,
+                reference_image_url: document.getElementById('reference-image-url').value
+            };
+            
+            // Only include tokens if filled
+            const repToken = document.getElementById('replicate-token').value;
+            const gemToken = document.getElementById('gemini-token').value;
+            if (repToken) settings.replicate_token = repToken;
+            if (gemToken) settings.gemini_token = gemToken;
+            
+            try {
+                const res = await fetch('/api/admin/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(settings)
+                });
+                
+                const data = await res.json();
+                if (data.success) {
+                    showStatus('✅ Settings saved! Changes apply to new generations.', 'success');
+                } else {
+                    showStatus('❌ Error: ' + data.error, 'error');
+                }
+            } catch (e) {
+                showStatus('❌ Failed to save', 'error');
+            }
+        }
+        
+        // Upload file from PC and get public URL
+        async function uploadReferenceFile() {
+            const fileInput = document.getElementById('reference-file');
+            const statusDiv = document.getElementById('upload-status');
+            const uploadBtn = document.getElementById('upload-btn');
+            
+            if (!fileInput.files || fileInput.files.length === 0) {
+                statusDiv.innerHTML = '<span style="color:#e74c3c;">❌ Please select an image file first</span>';
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                statusDiv.innerHTML = '<span style="color:#e74c3c;">❌ Please select a valid image file (JPG, PNG, etc.)</span>';
+                return;
+            }
+            
+            // Validate file size (max 10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                statusDiv.innerHTML = '<span style="color:#e74c3c;">❌ File too large. Max 10MB.</span>';
+                return;
+            }
+            
+            statusDiv.innerHTML = '<span style="color:#feca57;">⏳ Uploading to Imgur...</span>';
+            uploadBtn.disabled = true;
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                const res = await fetch('/api/upload/file', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    document.getElementById('reference-image-url').value = data.url;
+                    document.getElementById('reference-thumb').src = data.url;
+                    document.getElementById('reference-preview').style.display = 'block';
+                    
+                    let msg = '<span style="color:#2ecc71;">✅ Uploaded successfully!</span>';
+                    if (data.warning) {
+                        msg += '<br><span style="color:#feca57;">⚠️ ' + data.warning + '</span>';
+                    }
+                    if (data.alternatives) {
+                        msg += '<br><span style="color:#888;font-size:0.85em;">Try these alternatives: ' + 
+                               data.alternatives.map(a => a.name).join(', ') + '</span>';
+                    }
+                    statusDiv.innerHTML = msg;
+                    
+                    // Scroll to preview
+                    document.getElementById('reference-preview').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    statusDiv.innerHTML = '<span style="color:#e74c3c;">❌ Error: ' + (data.error || 'Upload failed') + '</span>';
+                }
+            } catch (e) {
+                statusDiv.innerHTML = '<span style="color:#e74c3c;">❌ Upload failed: ' + e.message + '</span>';
+            } finally {
+                uploadBtn.disabled = false;
+            }
+        }
+        
+        // Load gallery images for reference picker
+        async function loadGalleryPicker() {
+            const picker = document.getElementById('gallery-picker');
+            const container = document.getElementById('gallery-images');
+            
+            if (picker.style.display === 'block') {
+                picker.style.display = 'none';
+                return;
+            }
+            
+            try {
+                const res = await fetch('/api/gallery/images');
+                const data = await res.json();
+                
+                if (data.success && data.images.length > 0) {
+                    container.innerHTML = data.images.map(url => 
+                        `<img src="${url}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent;" 
+                              onmouseover="this.style.borderColor='#667eea'" 
+                              onmouseout="this.style.borderColor='transparent'"
+                              onclick="selectReferenceImage('${url}')">`
+                    ).join('');
+                    picker.style.display = 'block';
+                } else {
+                    container.innerHTML = '<div style="grid-column:1/-1;color:#888;text-align:center;padding:20px;">No images in gallery yet. Generate some posts first!</div>';
+                    picker.style.display = 'block';
+                }
+            } catch (e) {
+                container.innerHTML = '<div style="grid-column:1/-1;color:#e74c3c;text-align:center;padding:20px;">Error loading gallery</div>';
+                picker.style.display = 'block';
+            }
+        }
+        
+        // Select reference image from gallery
+        function selectReferenceImage(url) {
+            document.getElementById('reference-image-url').value = url;
+            document.getElementById('reference-thumb').src = url;
+            document.getElementById('reference-preview').style.display = 'block';
+            document.getElementById('gallery-picker').style.display = 'none';
+        }
+        
+        // Generate caption function
+        async function generateCaption() {
+            const btn = document.getElementById('gen-caption-btn');
+            const topic = document.getElementById('gen-topic').value;
+            const style = document.getElementById('gen-style').value;
+            const cta = document.getElementById('gen-cta').value;
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span style="display:inline-block;animation:spin 1s linear infinite;">⚡</span> Generating...';
+            
+            try {
+                const res = await fetch('/api/generate-caption', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic, style, cta })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    document.getElementById('caption-text').textContent = data.caption;
+                    document.getElementById('caption-hashtags').textContent = data.hashtags;
+                    document.getElementById('caption-output').style.display = 'block';
+                    document.getElementById('caption-output').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    showStatus('❌ Error: ' + data.error, 'error');
+                }
+            } catch (e) {
+                showStatus('❌ Failed to generate caption', 'error');
+            }
+            
+            btn.disabled = false;
+            btn.innerHTML = '✨ Generate Caption';
+        }
+        
+        // Copy caption to clipboard
+        function copyCaption() {
+            const caption = document.getElementById('caption-text').textContent;
+            const hashtags = document.getElementById('caption-hashtags').textContent;
+            const fullText = caption + '\n\n' + hashtags;
+            
+            navigator.clipboard.writeText(fullText).then(() => {
+                showStatus('✅ Caption copied to clipboard!', 'success');
+            });
+        }
+        
+        // Add spinner animation
+        const style = document.createElement('style');
+        style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+        document.head.appendChild(style);
+        
+        // Load on page open
+        loadSettings();
+    </script>
+</body>
+</html>

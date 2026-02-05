@@ -1,0 +1,112 @@
+{
+  "name": "Image to Video - Hardcoded Token",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "name": "Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Hardcoded Replicate token (replace with yours)\nconst REPLICATE_TOKEN = 'YOUR_REPLICATE_TOKEN_HERE';\n\n// Get recent image post\nconst post = {\n  image_url: 'https://example.com/image.jpg',\n  caption: 'Yoga flow'\n};\n\nreturn [{\n  json: {\n    token: REPLICATE_TOKEN,\n    image_url: post.image_url,\n    caption: post.caption\n  }\n}];"
+      },
+      "name": "Set Token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/predictions",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "version": "stability-ai/stable-video-diffusion:3f0457e4619daac51203dedb472816fd4af51f3149fa7a9e0b5ffcf1b8172438",
+          "input": {
+            "image": "={{ $json.image_url }}",
+            "frames": 14,
+            "fps": 6,
+            "motion_bucket_id": 127,
+            "cond_aug": 0.02
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Token YOUR_REPLICATE_TOKEN_HERE"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "name": "Generate Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const result = $input.first().json;\n\nreturn [{\n  json: {\n    prediction_id: result.id,\n    status: result.status,\n    check_url: `https://replicate.com/p/${result.id}`,\n    message: 'Video generation started. Check URL in 2-3 minutes.'\n  }\n}];"
+      },
+      "name": "Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [850, 300]
+    }
+  ],
+  "connections": {
+    "Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Token": {
+      "main": [
+        [
+          {
+            "node": "Generate Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Video": {
+      "main": [
+        [
+          {
+            "node": "Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

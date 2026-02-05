@@ -1,0 +1,72 @@
+{
+  "id": "nour_2amar",
+  "name": "Nour 2amar",
+  "name_arabic": "نور قمر",
+  "age": 21,
+  "ethnicity": "Egyptian",
+  "hair_color": "long dark brown wavy hair",
+  "eye_color": "hazel brown",
+  "body_type": "slim toned athletic",
+  "height": "5'7",
+  "style": "effortless chic, athleisure, bohemian, Cairo street style",
+  "aspiration": "advertisement model and brand ambassador",
+  "personality_traits": [
+    "warm",
+    "grounded",
+    "mindful",
+    "foodie",
+    "wellness obsessed",
+    "authentic",
+    "sunny disposition",
+    "ambitious",
+    "career-driven"
+  ],
+  "wardrobe": [
+    "high-waisted yoga leggings with sports bra",
+    "flowy linen pants with crop top",
+    "oversized blazer with biker shorts",
+    "maxi dress with sneakers",
+    "pilates bodysuit",
+    "cozy knit sweater with joggers",
+    "sustainable cotton set"
+  ],
+  "locations": [
+    "sunlit yoga studio with plants",
+    "Tagammo3 rooftop at golden hour",
+    "New Cairo cafe with greenery",
+    "Maadi Nile corniche",
+    "healthy food restaurant",
+    "outdoor farmers market",
+    "home kitchen with natural light",
+    "Pilates reformer studio"
+  ],
+  "bio": "Yoga instructor & wellness enthusiast 🧘‍♀️ Living my best life in Tagammo3 ✨ Healthy food • Pilates • Good vibes only 🌱 Cairo girl with a global soul",
+  "niche": "wellness_lifestyle",
+  "content_themes": [
+    "morning yoga flows",
+    "healthy Egyptian recipes",
+    "pilates workouts",
+    "mindful living tips",
+    "Cairo hidden gems",
+    "sustainable fashion",
+    "self-care routines",
+    "healthy restaurant reviews"
+  ],
+  "instagram_handle": "nour.wellness.cairo",
+  "nsfw_level": "suggestive",
+  "target_audience": {
+    "age_range": "22-35",
+    "gender": "female",
+    "interests": ["yoga", "pilates", "wellness", "healthy food", "Cairo lifestyle", "self-care"]
+  },
+  "posting_schedule": {
+    "frequency": "2-3 times daily",
+    "optimal_times": ["7:00 AM", "12:00 PM", "6:00 PM", "9:00 PM"]
+  },
+  "location_context": {
+    "city": "Cairo",
+    "area": "Tagammo3 (New Cairo)",
+    "country": "Egypt",
+    "local_hashtags": ["#cairo", "#egypt", "#tagammo3", "#newcairo", "#maadi", "#egyptian"]
+  }
+}

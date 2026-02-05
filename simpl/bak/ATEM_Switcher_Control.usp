@@ -1,0 +1,279 @@
+/*******************************************************************************************
+  ATEM Switcher Control Module - Basic
+  SIMPL+ Module for controlling Blackmagic ATEM Switchers
+  
+  Compatible with ATEM Mini series (Port 9977)
+*******************************************************************************************/
+
+/*******************************************************************************************
+  Compiler Directives
+*******************************************************************************************/
+#SYMBOL_NAME "ATEM Switcher Control"
+#HINT "Control ATEM switcher - Program and AUX output switching"
+#CATEGORY "24"
+#DEFAULT_VOLATILE
+#ENABLE_STACK_CHECKING
+#ENABLE_TRACE
+#PRINT_TO_TRACE
+
+/*******************************************************************************************
+  Constants
+*******************************************************************************************/
+#DEFINE_CONSTANT MAX_INPUT 20
+#DEFINE_CONSTANT ERR_NONE 0
+#DEFINE_CONSTANT ERR_INVALID_INPUT 1
+#DEFINE_CONSTANT ERR_INVALID_AUX 2
+#DEFINE_CONSTANT ERR_INVALID_ME 3
+
+/*******************************************************************************************
+  DIGITAL INPUTS
+*******************************************************************************************/
+DIGITAL_INPUT Connect;
+DIGITAL_INPUT Set_Program;
+DIGITAL_INPUT Set_AUX1;
+DIGITAL_INPUT Poll_Status;
+
+/*******************************************************************************************
+  ANALOG INPUTS
+*******************************************************************************************/
+ANALOG_INPUT Program_Input;
+ANALOG_INPUT AUX1_Input;
+ANALOG_INPUT MEBank;
+
+/*******************************************************************************************
+  STRING INPUTS
+*******************************************************************************************/
+STRING_INPUT Device_IP[16];
+STRING_INPUT Password[16];
+
+/*******************************************************************************************
+  BUFFER INPUT
+*******************************************************************************************/
+BUFFER_INPUT Response_Buffer[500];
+
+/*******************************************************************************************
+  DIGITAL OUTPUTS
+*******************************************************************************************/
+DIGITAL_OUTPUT Is_Connected;
+DIGITAL_OUTPUT Command_Busy;
+
+/*******************************************************************************************
+  ANALOG OUTPUTS
+*******************************************************************************************/
+ANALOG_OUTPUT Current_Program;
+ANALOG_OUTPUT Current_AUX1;
+ANALOG_OUTPUT Last_Error;
+
+/*******************************************************************************************
+  STRING OUTPUTS
+*******************************************************************************************/
+STRING_OUTPUT Command_Out;
+STRING_OUTPUT Status_Text;
+
+/*******************************************************************************************
+  Global Variables
+*******************************************************************************************/
+INTEGER Connected;
+INTEGER Busy;
+INTEGER LastError;
+INTEGER LastProgramInput;
+INTEGER LastAUX1Input;
+INTEGER CurrentMEBank;
+STRING CommandString[100];
+STRING TempString[100];
+
+/*******************************************************************************************
+  Functions
+*******************************************************************************************/
+
+FUNCTION SetProgramInput(INTEGER InputNum, INTEGER MEBankNum)
+{
+    IF (InputNum < 1 OR InputNum > MAX_INPUT)
+    {
+        LastError = ERR_INVALID_INPUT;
+        Last_Error = LastError;
+        RETURN;
+    }
+    
+    CurrentMEBank = MEBankNum;
+    IF (CurrentMEBank < 1)
+    {
+        CurrentMEBank = 1;
+    }
+    
+    LastProgramInput = InputNum;
+    
+    MakeString(CommandString, "VIDEO OUTPUT ROUTING:\n0 %d\n\n", InputNum - 1);
+    
+    Command_Out = CommandString;
+    MakeString(Status_Text, "Program set to Input %d", InputNum);
+    Current_Program = InputNum;
+    LastError = ERR_NONE;
+}
+
+FUNCTION SetAUXOutput(INTEGER AUXNum, INTEGER InputNum)
+{
+    IF (InputNum < 1 OR InputNum > MAX_INPUT)
+    {
+        LastError = ERR_INVALID_INPUT;
+        Last_Error = LastError;
+        RETURN;
+    }
+    
+    IF (AUXNum < 1 OR AUXNum > 6)
+    {
+        LastError = ERR_INVALID_AUX;
+        Last_Error = LastError;
+        RETURN;
+    }
+    
+    IF (AUXNum = 1)
+    {
+        LastAUX1Input = InputNum;
+    }
+    
+    INTEGER OutputNum;
+    OutputNum = AUXNum + 1;
+    
+    MakeString(CommandString, "VIDEO OUTPUT ROUTING:\n%d %d\n\n", OutputNum, InputNum - 1);
+    
+    Command_Out = CommandString;
+    MakeString(Status_Text, "AUX %d set to Input %d", AUXNum, InputNum);
+    Current_AUX1 = InputNum;
+    LastError = ERR_NONE;
+    Last_Error = LastError;
+}
+
+FUNCTION SendConnect()
+{
+    Command_Out = "PROTOCOL PREAMBLE:\nVersion: 2.12\n\n";
+    Delay(100);
+    Command_Out = "VIDEOHUB DEVICE:\n\n";
+    Delay(100);
+    Command_Out = "VIDEO OUTPUT ROUTING:\n\n";
+    
+    Connected = 1;
+    Is_Connected = 1;
+    
+    MakeString(Status_Text, "Connected to ATEM");
+}
+
+FUNCTION ProcessResponse()
+{
+    STRING Line[100];
+    INTEGER i;
+    INTEGER LenBuf;
+    
+    LenBuf = Len(Response_Buffer);
+    
+    IF (LenBuf > 0)
+    {
+        Line = "";
+        
+        FOR (i = 1 TO LenBuf)
+        {
+            INTEGER CharVal;
+            CharVal = GetC(Response_Buffer);
+            
+            IF (CharVal = 0x0D)
+            {
+                IF (Find("ROUTING", Line) > 0)
+                {
+                    Status_Text = "Routing confirmed";
+                }
+                ELSE IF (Find("ACK", Line) > 0)
+                {
+                    Is_Connected = 1;
+                }
+                
+                Line = "";
+            }
+            ELSE IF (CharVal <> 0x0A)
+            {
+                Line = Line + Chr(CharVal);
+            }
+        }
+    }
+}
+
+/*******************************************************************************************
+  Event Handlers
+*******************************************************************************************/
+
+PUSH Connect
+{
+    SendConnect();
+}
+
+PUSH Set_Program
+{
+    Busy = 1;
+    Command_Busy = 1;
+    
+    SetProgramInput(Program_Input, MEBank);
+    
+    Delay(50);
+    Busy = 0;
+    Command_Busy = 0;
+}
+
+PUSH Set_AUX1
+{
+    Busy = 1;
+    Command_Busy = 1;
+    
+    SetAUXOutput(1, AUX1_Input);
+    
+    Delay(50);
+    Busy = 0;
+    Command_Busy = 0;
+}
+
+PUSH Poll_Status
+{
+    Command_Out = "VIDEO OUTPUT ROUTING:\n\n";
+    Status_Text = "Polling status...";
+}
+
+CHANGE Response_Buffer
+{
+    ProcessResponse();
+}
+
+CHANGE Program_Input
+{
+    IF (Connected)
+    {
+        SetProgramInput(Program_Input, MEBank);
+    }
+}
+
+CHANGE AUX1_Input
+{
+    IF (Connected)
+    {
+        SetAUXOutput(1, AUX1_Input);
+    }
+}
+
+/*******************************************************************************************
+  Main()
+*******************************************************************************************/
+
+FUNCTION Main()
+{
+    Connected = 0;
+    Is_Connected = 0;
+    Busy = 0;
+    Command_Busy = 0;
+    LastProgramInput = 0;
+    LastAUX1Input = 0;
+    CurrentMEBank = 1;
+    LastError = ERR_NONE;
+    
+    Current_Program = 0;
+    Current_AUX1 = 0;
+    Last_Error = 0;
+    
+    Status_Text = "ATEM Module Initialized";
+}

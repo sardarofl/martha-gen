@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hashtag Research - Nour 2amar</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 25px;
+        }
+        h1 {
+            font-size: 2em;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle { color: #888; margin-top: 5px; }
+        
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #667eea;
+            border-radius: 25px;
+        }
+        .nav a:hover, .nav a.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        .section p {
+            color: #aaa;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+        
+        .category-input {
+            margin-bottom: 20px;
+        }
+        .category-input label {
+            display: block;
+            margin-bottom: 8px;
+            color: #888;
+            font-size: 0.9em;
+        }
+        .category-input input, .category-input textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            background: rgba(0,0,0,0.2);
+            color: #fff;
+            font-size: 14px;
+        }
+        .category-input textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .hashtag-box {
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .hashtag-box h3 {
+            color: #4dabf7;
+            font-size: 1em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .hashtag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .hashtag-tag {
+            background: rgba(77, 171, 247, 0.2);
+            color: #4dabf7;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .hashtag-tag:hover {
+            background: #4dabf7;
+            color: white;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-success {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+        .status.show { display: block; }
+        .status.success { background: rgba(46, 204, 113, 0.2); color: #2ecc71; border: 1px solid #2ecc71; }
+        .status.error { background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; }
+        
+        .preset-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .preset-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .preset-btn:hover {
+            background: rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+        
+        .instructions {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .instructions h3 { margin-bottom: 15px; color: #667eea; }
+        .instructions ol { padding-left: 20px; line-height: 2; color: #aaa; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>#️⃣ Hashtag Research</h1>
+            <p class="subtitle">Manually curate hashtags for Nour 2amar's content</p>
+        </header>
+        
+        <div class="nav">
+            <a href="/">🏠 Dashboard</a>
+            <a href="/gallery.html">🖼️ Gallery</a>
+            <a href="/hashtags.html" class="active">#️⃣ Hashtags</a>
+            <a href="/schedule.html">📅 Schedule</a>
+            <a href="/admin.html">⚙️ Admin</a>
+        </div>
+        
+        <div class="status" id="status"></div>
+        
+        <div class="section">
+            <h2>Quick Presets</h2>
+            <p>Click to load preset hashtags for each category</p>
+            <div class="preset-buttons">
+                <button class="preset-btn" onclick="loadPreset('cairo')">🇪🇬 Cairo/Egypt</button>
+                <button class="preset-btn" onclick="loadPreset('wellness')">🧘 Wellness</button>
+                <button class="preset-btn" onclick="loadPreset('yoga')">🧘‍♀️ Yoga</button>
+                <button class="preset-btn" onclick="loadPreset('pilates')">🤸 Pilates</button>
+                <button class="preset-btn" onclick="loadPreset('food')">🥗 Healthy Food</button>
+                <button class="preset-btn" onclick="loadPreset('model')">✨ Model/Ad</button>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Edit Hashtag Categories</h2>
+            <p>Edit or paste your researched hashtags. These will be used for new posts.</p>
+            
+            <div class="category-input">
+                <label>Cairo / Egypt / Location Tags</label>
+                <textarea id="hashtags-cairo" placeholder="#cairo #egypt #newcairo #tagammo3...">#cairo #egypt #newcairo #tagammo3 #maadi #thisisegypt #cairospots #egyptian</textarea>
+            </div>
+            
+            <div class="category-input">
+                <label>Wellness / Self-care / Mindfulness</label>
+                <textarea id="hashtags-wellness" placeholder="#wellness #selfcare...">#wellness #selfcare #mindfulness #healthylifestyle #wellbeing #selflove #mentalhealth #holistichealth</textarea>
+            </div>
+            
+            <div class="category-input">
+                <label>Yoga / Pilates / Fitness</label>
+                <textarea id="hashtags-fitness" placeholder="#yoga #pilates...">#yoga #yogalife #yogainspiration #pilates #pilatesbody #fitness #workout #fitnessmotivation</textarea>
+            </div>
+            
+            <div class="category-input">
+                <label>Food / Healthy Eating / Lifestyle</label>
+                <textarea id="hashtags-lifestyle" placeholder="#healthyfood...">#healthyfood #cleaneating #organic #nutrition #lifestyle #slowliving #mindfulliving #healthyliving</textarea>
+            </div>
+            
+            <div class="category-input">
+                <label>Model / Influencer / Brand</label>
+                <textarea id="hashtags-model" placeholder="#model #influencer...">#model #admodel #brandambassador #influencer #contentcreator #egyptinfluencer #cairoblogger</textarea>
+            </div>
+            
+            <div class="category-input">
+                <label>Trending / Viral Tags</label>
+                <textarea id="hashtags-trending" placeholder="#explore #viral...">#explore #explorepage #instadaily #photooftheday #instagood #picoftheday #love #beautiful</textarea>
+            </div>
+            
+            <button class="btn btn-success" onclick="saveHashtags()">💾 Save All Hashtags</button>
+        </div>
+        
+        <div class="section">
+            <h2>Currently Saved Hashtags</h2>
+            <p>These hashtags will be used for the next posts generated.</p>
+            <div id="saved-hashtags"></div>
+            <button class="btn btn-primary" onclick="loadSavedHashtags()" style="margin-top:15px;">🔄 Refresh Saved</button>
+        </div>
+        
+        <!-- TikTok Trends Section -->
+        <div class="section tiktok-section" style="border: 2px solid #ff0050; background: linear-gradient(135deg, rgba(255,0,80,0.1) 0%, rgba(0,0,0,0.3) 100%);">
+            <h2 style="color: #ff0050;">🎵 TikTok Trends - Egypt 🇪🇬</h2>
+            <p style="color: #888;">Daily & weekly trend research for viral content</p>
+            
+            <!-- Tabs -->
+            <div style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,0,80,0.3); padding-bottom: 10px;">
+                <button class="tiktok-tab active" onclick="switchTab('daily')" id="tab-daily" style="padding: 10px 20px; background: #ff0050; color: white; border: none; border-radius: 20px; cursor: pointer;">📅 Daily</button>
+                <button class="tiktok-tab" onclick="switchTab('weekly')" id="tab-weekly" style="padding: 10px 20px; background: transparent; color: #ff0050; border: 1px solid #ff0050; border-radius: 20px; cursor: pointer;">📊 Weekly</button>
+                <button class="tiktok-tab" onclick="switchTab('content')" id="tab-content" style="padding: 10px 20px; background: transparent; color: #ff0050; border: 1px solid #ff0050; border-radius: 20px; cursor: pointer;">💡 Content Ideas</button>
+            </div>
+            
+            <!-- Loading State -->
+            <div id="tiktok-loading" style="text-align: center; padding: 40px; color: #888;">
+                <div style="font-size: 2em; margin-bottom: 10px;">⏳</div>
+                <div>Loading TikTok trends...</div>
+            </div>
+            
+            <!-- Daily Trends Panel -->
+            <div id="panel-daily" class="tiktok-panel" style="display: none;">
+                <div id="trending-hashtags"></div>
+                <div id="trending-sounds"></div>
+                <div id="top-creators"></div>
+                <div id="viral-opportunities"></div>
+            </div>
+            
+            <!-- Weekly Trends Panel -->
+            <div id="panel-weekly" class="tiktok-panel" style="display: none;">
+                <div id="weekly-insights"></div>
+                <div id="best-posting-times"></div>
+            </div>
+            
+            <!-- Content Ideas Panel -->
+            <div id="panel-content" class="tiktok-panel" style="display: none;">
+                <div id="content-ideas"></div>
+            </div>
+            
+            <button class="btn btn-primary" onclick="loadTikTokTrends()" style="margin-top: 15px; background: #ff0050; border-color: #ff0050;">🔄 Refresh Trends</button>
+        </div>
+
+        <style>
+            .tiktok-section .hashtag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+            .tiktok-section .hashtag-tag { 
+                background: rgba(255,0,80,0.2); 
+                color: #ff0050; 
+                padding: 5px 12px; 
+                border-radius: 15px; 
+                font-size: 0.9em;
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+            .tiktok-section .hashtag-tag:hover { background: #ff0050; color: white; }
+            .tiktok-section .trend-box {
+                background: rgba(0,0,0,0.3);
+                border-radius: 10px;
+                padding: 15px;
+                margin-bottom: 15px;
+                border-left: 4px solid #ff0050;
+            }
+            .tiktok-section .trend-box h4 { color: #ff0050; margin-bottom: 10px; }
+            .tiktok-section .growth-high { color: #2ecc71; }
+            .tiktok-section .growth-medium { color: #feca57; }
+            .tiktok-section .growth-low { color: #888; }
+            .tiktok-section .viral-badge {
+                background: #ff0050;
+                color: white;
+                padding: 2px 8px;
+                border-radius: 10px;
+                font-size: 0.75em;
+                margin-left: 8px;
+            }
+            .tiktok-section .time-slot {
+                display: flex;
+                justify-content: space-between;
+                padding: 8px;
+                background: rgba(255,255,255,0.05);
+                border-radius: 6px;
+                margin-bottom: 5px;
+            }
+            .tiktok-section .content-idea-card {
+                background: rgba(255,0,80,0.1);
+                border: 1px solid rgba(255,0,80,0.3);
+                border-radius: 10px;
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+            .tiktok-section .content-idea-card h4 { color: #ff0050; margin-bottom: 8px; }
+            .tiktok-section .copy-btn {
+                background: rgba(255,0,80,0.2);
+                color: #ff0050;
+                border: 1px solid #ff0050;
+                padding: 5px 15px;
+                border-radius: 15px;
+                cursor: pointer;
+                font-size: 0.85em;
+                margin-top: 10px;
+            }
+            .tiktok-section .copy-btn:hover { background: #ff0050; color: white; }
+        </style>
+
+        <div class="instructions">
+            <h3>📖 How to Research Hashtags</h3>
+            <ol>
+                <li><strong>Instagram:</strong> Search your niche, see what top posts use</li>
+                <li><strong>TikTok:</strong> Check trending hashtags in Egypt</li>
+                <li><strong>Google:</strong> "Trending hashtags Egypt 2025"</li>
+                <li><strong>Competitors:</strong> Check similar influencers' posts</li>
+                <li><strong>Edit above:</strong> Paste your researched hashtags</li>
+                <li><strong>Save:</strong> Click "Save All Hashtags"</li>
+                <li><strong>Generate posts:</strong> Go to Dashboard, create content!</li>
+            </ol>
+        </div>
+    </div>
+    
+    <script>
+        const presets = {
+            cairo: '#cairo #egypt #newcairo #tagammo3 #maadi #thisisegypt #cairospots #cairoscene #egyptian #egyptlife',
+            wellness: '#wellness #selfcare #mindfulness #healthylifestyle #wellbeing #selflove #mentalhealth #holistichealth #balancedlife #innerpeace',
+            yoga: '#yoga #yogalife #yogainspiration #yogaeverydamnday #yogapractice #yogacommunity #yogaflow #yogagirl #yogaegypt #cairoyoga',
+            pilates: '#pilates #pilatesbody #pilateslovers #pilatesinstructor #pilateslife #pilatesworkout #pilatesreformer #pilatescommunity #pilatesegypt',
+            food: '#healthyfood #cleaneating #organic #nutrition #eatclean #healthychoices #foodie #healthyliving #plantbased #healthycairo',
+            model: '#model #admodel #brandambassador #influencer #contentcreator #egyptinfluencer #cairoblogger #modelcairo #aspiringmodel #adgirl'
+        };
+        
+        function loadPreset(category) {
+            const textarea = document.querySelector(`#hashtags-${category === 'cairo' ? 'cairo' : category === 'fitness' ? 'fitness' : category}`);
+            if (textarea && presets[category]) {
+                textarea.value = presets[category];
+                showStatus(`Loaded ${category} preset!`, 'success');
+            }
+        }
+        
+        function showStatus(msg, type) {
+            const status = document.getElementById('status');
+            status.textContent = msg;
+            status.className = 'status show ' + type;
+            setTimeout(() => status.className = 'status', 3000);
+        }
+        
+        async function saveHashtags() {
+            const categories = {
+                cairo: document.getElementById('hashtags-cairo').value,
+                wellness: document.getElementById('hashtags-wellness').value,
+                fitness: document.getElementById('hashtags-fitness').value,
+                lifestyle: document.getElementById('hashtags-lifestyle').value,
+                model: document.getElementById('hashtags-model').value,
+                trending: document.getElementById('hashtags-trending').value
+            };
+            
+            try {
+                const res = await fetch('/api/hashtags/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(categories)
+                });
+                
+                const data = await res.json();
+                if (data.success) {
+                    showStatus('✅ Hashtags saved! Will be used for new posts.', 'success');
+                    loadSavedHashtags();
+                } else {
+                    showStatus('❌ Error: ' + data.error, 'error');
+                }
+            } catch (e) {
+                showStatus('❌ Failed to save', 'error');
+            }
+        }
+        
+        async function loadSavedHashtags() {
+            try {
+                const res = await fetch('/api/hashtags');
+                const data = await res.json();
+                
+                if (data.success) {
+                    const container = document.getElementById('saved-hashtags');
+                    container.innerHTML = '';
+                    
+                    for (const [cat, tags] of Object.entries(data.hashtags)) {
+                        if (tags) {
+                            container.innerHTML += `
+                                <div class="hashtag-box">
+                                    <h3>${cat}</h3>
+                                    <div class="hashtag-list">
+                                        ${tags.split(' ').map(t => `<span class="hashtag-tag" onclick="navigator.clipboard.writeText('${t}')">${t}</span>`).join('')}
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+        
+        // TikTok Trends Functions
+        let currentTrends = null;
+        let currentTab = 'daily';
+        
+        function switchTab(tab) {
+            currentTab = tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tiktok-tab').forEach(btn => {
+                btn.style.background = 'transparent';
+                btn.style.color = '#ff0050';
+            });
+            document.getElementById(`tab-${tab}`).style.background = '#ff0050';
+            document.getElementById(`tab-${tab}`).style.color = 'white';
+            
+            // Show/hide panels
+            document.querySelectorAll('.tiktok-panel').forEach(panel => {
+                panel.style.display = 'none';
+            });
+            document.getElementById(`panel-${tab}`).style.display = 'block';
+            
+            // Render content if we have data
+            if (currentTrends) {
+                if (tab === 'daily') renderDailyTrends(currentTrends);
+                if (tab === 'weekly') renderWeeklyTrends(currentTrends);
+                if (tab === 'content') renderContentIdeas(currentTrends);
+            }
+        }
+        
+        async function loadTikTokTrends() {
+            document.getElementById('tiktok-loading').style.display = 'block';
+            document.querySelectorAll('.tiktok-panel').forEach(p => p.style.display = 'none');
+            
+            try {
+                // Load daily trends
+                const dailyRes = await fetch('/api/tiktok/trends/daily');
+                const dailyData = await dailyRes.json();
+                
+                if (dailyData.success) {
+                    currentTrends = dailyData.data;
+                    
+                    // Also load content ideas
+                    const ideasRes = await fetch('/api/tiktok/content-ideas');
+                    const ideasData = await ideasRes.json();
+                    
+                    if (ideasData.success) {
+                        currentTrends.content_ideas = ideasData.ideas;
+                        currentTrends.high_potential = ideasData.high_potential;
+                        currentTrends.best_posting_times = ideasData.best_posting_times;
+                        currentTrends.viral_opportunities = ideasData.viral_opportunities;
+                    }
+                    
+                    document.getElementById('tiktok-loading').style.display = 'none';
+                    switchTab(currentTab);
+                }
+            } catch (e) {
+                console.error('Error loading TikTok trends:', e);
+                document.getElementById('tiktok-loading').innerHTML = 
+                    '<div style="color: #e74c3c;">❌ Failed to load trends. Please try again.</div>';
+            }
+        }
+        
+        function renderDailyTrends(data) {
+            // Trending Hashtags
+            const hashtagsHtml = data.hashtags.slice(0, 10).map(h => {
+                const growthClass = h.trending ? 'growth-high' : 
+                                   parseInt(h.growth) > 10 ? 'growth-medium' : 'growth-low';
+                const trendingBadge = h.trending ? '<span class="viral-badge">🔥 HOT</span>' : '';
+                return `<span class="hashtag-tag ${growthClass}" onclick="copyToClipboard('${h.tag}')">${h.tag} ${h.growth}${trendingBadge}</span>`;
+            }).join('');
+            
+            document.getElementById('trending-hashtags').innerHTML = `
+                <div class="trend-box">
+                    <h4>🔥 Trending Hashtags in Egypt</h4>
+                    <div class="hashtag-list">${hashtagsHtml}</div>
+                    <div style="margin-top: 10px; font-size: 0.85em; color: #888;">
+                        💡 Click any hashtag to copy
+                    </div>
+                </div>
+            `;
+            
+            // Trending Sounds
+            const soundsHtml = data.sounds.map(s => `
+                <div class="time-slot">
+                    <span>🎵 ${s.name}</span>
+                    <span style="color: #ff0050;">${s.uses} uses</span>
+                </div>
+            `).join('');
+            
+            document.getElementById('trending-sounds').innerHTML = `
+                <div class="trend-box">
+                    <h4>🎵 Trending Sounds</h4>
+                    ${soundsHtml}
+                </div>
+            `;
+            
+            // Top Creators
+            const creatorsHtml = data.creators.map(c => `
+                <div class="time-slot">
+                    <span>👤 ${c.name}</span>
+                    <span style="color: #888;">${c.followers} followers • ${c.niche}</span>
+                </div>
+            `).join('');
+            
+            document.getElementById('top-creators').innerHTML = `
+                <div class="trend-box">
+                    <h4>⭐ Creators to Watch</h4>
+                    ${creatorsHtml}
+                </div>
+            `;
+            
+            // Viral Opportunities
+            const opportunitiesHtml = data.viral_opportunities.map(o => `
+                <div class="content-idea-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <strong style="color: #ff0050;">${o.type}</strong>
+                        <span class="viral-badge">${o.urgency}</span>
+                    </div>
+                    <div style="margin-bottom: 8px;">${o.opportunity}</div>
+                    <div style="color: #888; font-size: 0.9em;">💡 ${o.action}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('viral-opportunities').innerHTML = `
+                <div class="trend-box">
+                    <h4>🚀 Viral Opportunities</h4>
+                    ${opportunitiesHtml}
+                </div>
+            `;
+        }
+        
+        function renderWeeklyTrends(data) {
+            // Best Posting Times
+            const weekdayHtml = data.best_posting_times.weekdays.map(t => `
+                <div class="time-slot">
+                    <span>🕐 ${t.time}</span>
+                    <div style="text-align: right;">
+                        <div style="color: ${t.score > 90 ? '#2ecc71' : t.score > 80 ? '#feca57' : '#888'};">${t.engagement}</div>
+                        <div style="font-size: 0.8em; color: #666;">Score: ${t.score}/100</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            const weekendHtml = data.best_posting_times.weekends.map(t => `
+                <div class="time-slot">
+                    <span>🕐 ${t.time}</span>
+                    <div style="text-align: right;">
+                        <div style="color: ${t.score > 90 ? '#2ecc71' : t.score > 80 ? '#feca57' : '#888'};">${t.engagement}</div>
+                        <div style="font-size: 0.8em; color: #666;">Score: ${t.score}/100</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('best-posting-times').innerHTML = `
+                <div class="trend-box">
+                    <h4>📅 Best Posting Times (Egypt Time)</h4>
+                    <div style="margin-bottom: 15px;">
+                        <strong style="color: #667eea;">Weekdays:</strong>
+                        ${weekdayHtml}
+                    </div>
+                    <div>
+                        <strong style="color: #667eea;">Weekends:</strong>
+                        ${weekendHtml}
+                    </div>
+                </div>
+            `;
+            
+            // Weekly Insights
+            const topHashtag = data.hashtags[0];
+            document.getElementById('weekly-insights').innerHTML = `
+                <div class="trend-box">
+                    <h4>📊 Weekly Insights</h4>
+                    <div class="time-slot">
+                        <span>🔥 Top Growing Hashtag:</span>
+                        <span style="color: #ff0050;">${topHashtag.tag} (${topHashtag.growth})</span>
+                    </div>
+                    <div class="time-slot">
+                        <span>💰 Best Category:</span>
+                        <span style="color: #2ecc71;">Wellness & Lifestyle</span>
+                    </div>
+                    <div class="time-slot">
+                        <span>📈 Recommended Frequency:</span>
+                        <span>2-3 posts daily</span>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderContentIdeas(data) {
+            // High Potential Ideas First
+            const highPotentialHtml = data.high_potential.map(idea => `
+                <div class="content-idea-card" style="border: 2px solid #ff0050;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h4>🚀 ${idea.title}</h4>
+                        <span class="viral-badge">HIGH VIRAL POTENTIAL</span>
+                    </div>
+                    <p style="margin-bottom: 10px; color: #ccc;">${idea.concept}</p>
+                    <div class="hashtag-list" style="margin-bottom: 10px;">
+                        ${idea.hashtags.map(h => `<span class="hashtag-tag">${h}</span>`).join('')}
+                    </div>
+                    <div style="color: #888; font-size: 0.9em; margin-bottom: 10px;">🎵 Sound: ${idea.sound}</div>
+                    <button class="copy-btn" onclick="copyToClipboard('${idea.title} - ${idea.concept}')">📋 Copy Idea</button>
+                </div>
+            `).join('');
+            
+            // All Ideas
+            const allIdeasHtml = data.content_ideas.filter(i => i.viral_potential !== 'HIGH').map(idea => `
+                <div class="content-idea-card">
+                    <h4>${idea.title}</h4>
+                    <p style="margin-bottom: 10px; color: #ccc;">${idea.concept}</p>
+                    <div class="hashtag-list" style="margin-bottom: 10px;">
+                        ${idea.hashtags.map(h => `<span class="hashtag-tag">${h}</span>`).join('')}
+                    </div>
+                    <div style="color: #888; font-size: 0.9em; margin-bottom: 10px;">🎵 Sound: ${idea.sound}</div>
+                    <button class="copy-btn" onclick="copyToClipboard('${idea.title} - ${idea.concept}')">📋 Copy Idea</button>
+                </div>
+            `).join('');
+            
+            document.getElementById('content-ideas').innerHTML = `
+                <div class="trend-box">
+                    <h4>🔥 High Viral Potential (Do These First!)</h4>
+                    ${highPotentialHtml}
+                </div>
+                <div class="trend-box">
+                    <h4>💡 More Content Ideas</h4>
+                    ${allIdeasHtml}
+                </div>
+            `;
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showStatus('✅ Copied to clipboard!', 'success');
+            });
+        }
+
+        // Load on page open
+        loadSavedHashtags();
+        loadTikTokTrends();
+    </script>
+</body>
+</html>

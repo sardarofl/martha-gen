@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nour 2amar - AI Content Studio</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 25px;
+        }
+        h1 {
+            font-size: 2.2em;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle { color: #888; font-size: 1em; margin-top: 5px; }
+        .aspiration {
+            background: rgba(102, 126, 234, 0.2);
+            border: 1px solid #667eea;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 12px;
+            color: #667eea;
+            font-size: 0.9em;
+        }
+        
+        .main-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 50px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-video {
+            background: linear-gradient(45deg, #f093fb, #f5576c);
+            color: white;
+        }
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .status-bar {
+            background: rgba(0,0,0,0.3);
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #888;
+            font-size: 0.95em;
+        }
+        .status-bar.processing { color: #feca57; }
+        .status-bar.success { color: #2ecc71; }
+        .status-bar.error { color: #e74c3c; }
+        
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .media-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .media-card.hidden { display: none; }
+        .media-header {
+            padding: 15px 20px;
+            background: rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .media-header h3 { font-size: 1em; color: #667eea; }
+        .media-badge {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+        .media-badge.video { background: #f5576c; }
+        
+        .media-container {
+            aspect-ratio: 4/5;
+            background: rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .media-container img, .media-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .media-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #888;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .media-placeholder::before {
+            content: '📸';
+            font-size: 48px;
+        }
+        .loading-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .loading-overlay::after {
+            content: '';
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255,255,255,0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        .download-btn {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 13px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+        .download-btn:hover {
+            background: #667eea;
+        }
+        
+        .caption-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .caption-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .caption-header h3 {
+            font-size: 0.9em;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .caption-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .hashtags-text {
+            color: #4dabf7;
+            font-size: 0.95em;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        .copy-row {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-copy {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            border: 1px solid;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-copy.caption-btn { color: #4dabf7; border-color: #4dabf7; }
+        .btn-copy.full-btn { color: #667eea; border-color: #667eea; }
+        .btn-copy:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        .btn-copy.copied {
+            background: #2ecc71 !important;
+            color: white !important;
+            border-color: #2ecc71 !important;
+        }
+        
+        .gallery-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .gallery-link a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 12px 30px;
+            border: 1px solid #667eea;
+            border-radius: 25px;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .gallery-link a:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #2ecc71;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Nour 2amar 🌙</h1>
+            <p class="subtitle">نور قمر • Wellness & Lifestyle • Tagammo3, Cairo</p>
+            <div class="aspiration">✨ Aspiring Brand Ambassador & Ad Model</div>
+        </header>
+        
+        <nav style="display:flex;justify-content:center;gap:15px;margin-bottom:25px;flex-wrap:wrap;">
+            <a href="/" style="color:#667eea;text-decoration:none;padding:10px 20px;border:1px solid #667eea;border-radius:25px;background:#667eea;color:white;">🏠 Dashboard</a>
+            <a href="/gallery.html" style="color:#667eea;text-decoration:none;padding:10px 20px;border:1px solid #667eea;border-radius:25px;">🖼️ Gallery</a>
+            <a href="/hashtags.html" style="color:#667eea;text-decoration:none;padding:10px 20px;border:1px solid #667eea;border-radius:25px;">#️⃣ Hashtags</a>
+            <a href="/schedule.html" style="color:#667eea;text-decoration:none;padding:10px 20px;border:1px solid #667eea;border-radius:25px;">📅 Schedule</a>
+            <a href="/admin.html" style="color:#667eea;text-decoration:none;padding:10px 20px;border:1px solid #667eea;border-radius:25px;">⚙️ Admin</a>
+        </nav>
+        
+        <!-- Topic Selector -->
+        <div class="topic-selector" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:20px;margin-bottom:20px;">
+            <div style="display:flex;align-items:center;gap:15px;flex-wrap:wrap;">
+                <label style="color:#667eea;font-weight:600;">📌 Select Topic:</label>
+                <select id="caption-topic" style="flex:1;min-width:200px;padding:10px 15px;background:rgba(0,0,0,0.3);border:1px solid rgba(102,126,234,0.5);border-radius:8px;color:#fff;font-size:14px;cursor:pointer;">
+                    <option value="general">✨ Auto (Random)</option>
+                    <option value="cairo">🇪🇬 Cairo / Egypt / Location</option>
+                    <option value="wellness">🧘 Wellness / Self-care</option>
+                    <option value="yoga">🤸 Yoga / Pilates / Fitness</option>
+                    <option value="food">🥗 Food / Healthy Eating</option>
+                    <option value="model">💃 Model / Influencer</option>
+                    <option value="trending">🔥 Trending / Viral</option>
+                </select>
+                <div style="font-size:12px;color:#888;">
+                    💡 Caption will be generated based on this topic
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-controls">
+            <button class="btn-primary" id="generate-btn" onclick="generatePost()">
+                ✨ Generate Post
+            </button>
+            <button class="btn-video" id="video-btn" onclick="generateVideo()" disabled>
+                🎬 Animate to Video
+            </button>
+            <button class="btn-secondary" onclick="location.reload()">
+                🔄 New Session
+            </button>
+        </div>
+        
+        <div class="status-bar" id="status-bar">Ready to create content for Nour</div>
+        
+        <!-- Editable Image Prompt Section -->
+        <div class="prompt-editor" id="image-prompt-editor" style="background:rgba(102,126,234,0.1);border:1px solid #667eea;border-radius:12px;padding:20px;margin-bottom:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h3 style="color:#667eea;font-size:1em;">📝 Image Prompt (Editable)</h3>
+                <button class="btn-secondary" onclick="regenerateImagePrompt()" style="padding:5px 15px;font-size:12px;">🔄 Regenerate</button>
+            </div>
+            <textarea id="editable-image-prompt" style="width:100%;min-height:80px;background:rgba(0,0,0,0.3);border:1px solid rgba(102,126,234,0.5);border-radius:8px;padding:12px;color:#fff;font-size:14px;resize:vertical;" placeholder="Click 'Prepare Prompt' to generate..."></textarea>
+            <div style="margin-top:10px;font-size:12px;color:#888;">
+                💡 Edit this prompt before generating. Use {name}, {age}, {area}, {style}, {setting} as variables.
+            </div>
+        </div>
+        
+        <!-- Editable Video Prompt Section (hidden until image generated) -->
+        <div class="prompt-editor" id="video-prompt-editor" style="display:none;background:rgba(255,0,80,0.1);border:1px solid #ff0050;border-radius:12px;padding:20px;margin-bottom:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h3 style="color:#ff0050;font-size:1em;">🎬 Video Prompt (Editable)</h3>
+            </div>
+            <textarea id="editable-video-prompt" style="width:100%;min-height:60px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,0,80,0.5);border-radius:8px;padding:12px;color:#fff;font-size:14px;resize:vertical;">woman moving naturally, realistic motion, high quality video</textarea>
+            <div style="margin-top:10px;font-size:12px;color:#888;">
+                💡 Describe how you want the image to animate. Be specific about motion.
+            </div>
+        </div>
+        
+        <div class="debug-panel" id="debug-panel" style="display:none;background:rgba(0,0,0,0.3);border-radius:10px;padding:15px;margin-bottom:20px;font-size:12px;color:#888;">
+            <div style="font-weight:bold;color:#667eea;margin-bottom:8px;">🛠️ Generation Details</div>
+            <div id="debug-image-model">Image Model: -</div>
+            <div id="debug-image-prompt" style="word-wrap:break-word;white-space:normal;overflow-wrap:break-word;">Image Prompt: -</div>
+            <div id="debug-caption-model">Caption Model: -</div>
+            <div id="debug-caption-prompt" style="word-wrap:break-word;white-space:normal;overflow-wrap:break-word;margin-top:5px;">Caption Prompt: -</div>
+            <div id="debug-reference-image-container" style="display:none;margin-top:10px;padding:10px;background:rgba(0,0,0,0.2);border-radius:8px;">
+                <div style="margin-bottom:5px;">📸 Reference Image Used:</div>
+                <img id="debug-reference-image" src="" style="max-width:150px;max-height:150px;border-radius:8px;border:2px solid #667eea;">
+                <div style="font-size:10px;color:#888;margin-top:5px;">This image was used to maintain character consistency</div>
+            </div>
+            <div id="debug-video-model" style="display:none;">Video Model: -</div>
+        </div>
+        
+        <div class="content-grid">
+            <!-- Image Card -->
+            <div class="media-card" id="image-card">
+                <div class="media-header">
+                    <h3>📸 Generated Image</h3>
+                    <span class="media-badge">PHOTO</span>
+                </div>
+                <div class="media-container" id="image-container">
+                    <div class="media-placeholder">
+                        Click "Generate Post" to create image
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Video Card -->
+            <div class="media-card hidden" id="video-card">
+                <div class="media-header">
+                    <h3>🎬 Animated Video</h3>
+                    <span class="media-badge video">VIDEO</span>
+                </div>
+                <div class="media-container" id="video-container">
+                    <div class="media-placeholder">
+                        Click "Animate to Video" after generating image
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="caption-section" id="caption-section" style="display:none;">
+            <div class="caption-header">
+                <h3>Caption & Hashtags</h3>
+            </div>
+            <div class="caption-text" id="caption-text"></div>
+            <div class="hashtags-text" id="hashtags-text"></div>
+            <div class="copy-row">
+                <button class="btn-copy caption-btn" onclick="copyCaption()">📋 Copy Caption</button>
+                <button class="btn-copy full-btn" onclick="copyFullPost()">📱 Copy Full Post</button>
+            </div>
+        </div>
+        
+        <div class="gallery-link">
+            <a href="/gallery.html">🖼️ View All Generated Posts</a>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast">Copied!</div>
+    
+    <script>
+        let currentData = {
+            imageUrl: '',
+            caption: '',
+            hashtags: '',
+            videoUrl: '',
+            predictionId: ''
+        };
+        
+        function setStatus(msg, type = '') {
+            const bar = document.getElementById('status-bar');
+            bar.textContent = msg;
+            bar.className = 'status-bar ' + type;
+        }
+        
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+        
+        async function generatePost() {
+            setStatus('Generating image & caption...', 'processing');
+            document.getElementById('generate-btn').disabled = true;
+            
+            try {
+                const res = await fetch('/api/generate', { method: 'POST' });
+                const data = await res.json();
+                
+                if (!data.success) throw new Error(data.error);
+                
+                currentData.imageUrl = data.image_url;
+                currentData.caption = data.caption;
+                currentData.hashtags = data.hashtags;
+                
+                // Show image
+                document.getElementById('image-container').innerHTML = `
+                    <img src="${data.image_url}" alt="Nour 2amar">
+                    <a href="${data.image_url}" download class="download-btn" target="_blank">⬇️ Download</a>
+                `;
+                
+                // Show caption
+                document.getElementById('caption-text').textContent = data.caption;
+                document.getElementById('hashtags-text').textContent = data.hashtags;
+                document.getElementById('caption-section').style.display = 'block';
+                
+                // Enable video button
+                document.getElementById('video-btn').disabled = false;
+                
+                // Show debug info
+                if (data.debug) {
+                    document.getElementById('debug-panel').style.display = 'block';
+                    document.getElementById('debug-image-model').textContent = '🎨 Image Model: ' + (data.debug.image_model || 'Unknown');
+                    
+                    // Show if custom template was used
+                    let promptPrefix = '📝 Image Prompt: ';
+                    if (data.debug.custom_template_used) {
+                        promptPrefix = '📝 Image Prompt (Custom Template): ';
+                    }
+                    document.getElementById('debug-image-prompt').textContent = promptPrefix + (data.debug.image_prompt || 'Unknown');
+                    
+                    document.getElementById('debug-caption-model').textContent = '💬 Caption Model: ' + (data.debug.caption_model || 'Unknown');
+                    if (data.debug.caption_prompt) {
+                        document.getElementById('debug-caption-prompt').textContent = '📝 Caption Prompt: ' + data.debug.caption_prompt;
+                        document.getElementById('debug-caption-prompt').style.display = 'block';
+                    }
+                    // Show reference image if used
+                    if (data.debug.reference_used && data.debug.reference_image_url) {
+                        document.getElementById('debug-reference-image-container').style.display = 'block';
+                        document.getElementById('debug-reference-image').src = data.debug.reference_image_url;
+                    } else {
+                        document.getElementById('debug-reference-image-container').style.display = 'none';
+                    }
+                }
+                
+                setStatus('✅ Image ready! Click "Animate to Video" to create video.', 'success');
+                showToast('Post generated!');
+                
+            } catch (e) {
+                setStatus('❌ Error: ' + e.message, 'error');
+            } finally {
+                document.getElementById('generate-btn').disabled = false;
+            }
+        }
+        
+        async function generateVideo() {
+            if (!currentData.imageUrl) return;
+            
+            setStatus('Starting video animation (2-3 minutes)...', 'processing');
+            document.getElementById('video-btn').disabled = true;
+            document.getElementById('video-card').classList.remove('hidden');
+            
+            // Show loading in video container
+            document.getElementById('video-container').innerHTML = `
+                <div class="loading-overlay">
+                    <div>🎬 Creating video...</div>
+                    <div style="font-size:13px;color:#888;">This takes 2-3 minutes</div>
+                </div>
+            `;
+            
+            try {
+                const res = await fetch('/api/generate/video', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        image_url: currentData.imageUrl,
+                        prompt: currentData.caption
+                    })
+                });
+                const data = await res.json();
+                
+                if (!data.success) throw new Error(data.error);
+                
+                currentData.predictionId = data.prediction_id;
+                
+                // Show video debug info
+                if (data.debug) {
+                    document.getElementById('debug-video-model').style.display = 'block';
+                    document.getElementById('debug-video-model').textContent = '🎬 Video Model: ' + (data.debug.model_used || 'Unknown') + ' (' + (data.debug.quality || 'Unknown quality') + ')';
+                }
+                
+                setStatus('⏳ Video processing with ' + (data.debug ? data.debug.model_used : 'selected') + '... checking in 30 seconds', 'processing');
+                
+                // Start polling
+                setTimeout(checkVideoStatus, 30000);
+                
+            } catch (e) {
+                setStatus('❌ Video error: ' + e.message, 'error');
+                document.getElementById('video-btn').disabled = false;
+            }
+        }
+        
+        async function checkVideoStatus() {
+            if (!currentData.predictionId) return;
+            
+            try {
+                const res = await fetch(`/api/video/status/${currentData.predictionId}`);
+                const data = await res.json();
+                
+                if (data.status === 'succeeded' && data.video_url) {
+                    currentData.videoUrl = data.video_url;
+                    
+                    // Save video to gallery (with timeout and error handling)
+                    try {
+                        const saveRes = await fetch('/api/videos', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                prediction_id: currentData.predictionId,
+                                image_url: currentData.imageUrl,
+                                video_url: data.video_url,
+                                model_used: 'svd',
+                                status: 'completed'
+                            })
+                        });
+                        if (saveRes.ok) {
+                            console.log('Video saved to gallery');
+                        } else {
+                            console.warn('Failed to save video to gallery, but video is ready');
+                        }
+                    } catch (saveErr) {
+                        console.warn('Error saving video:', saveErr);
+                        // Video is still ready even if save failed
+                    }
+                    
+                    document.getElementById('video-container').innerHTML = `
+                        <video src="${data.video_url}" autoplay loop muted playsinline></video>
+                        <a href="${data.video_url}" download class="download-btn" target="_blank">⬇️ Download Video</a>
+                    `;
+                    
+                    setStatus('✅ Video ready! Download to post on Instagram.', 'success');
+                    showToast('Video complete!');
+                    
+                } else if (data.status === 'processing' || data.status === 'starting') {
+                    setStatus('⏳ Still processing... checking again in 30s', 'processing');
+                    setTimeout(checkVideoStatus, 30000);
+                } else {
+                    setStatus('❌ Video generation failed', 'error');
+                    document.getElementById('video-btn').disabled = false;
+                }
+            } catch (e) {
+                setStatus('❌ Error checking status', 'error');
+            }
+        }
+        
+        function copyCaption() {
+            navigator.clipboard.writeText(currentData.caption);
+            showToast('Caption copied!');
+        }
+        
+        function copyFullPost() {
+            const full = currentData.caption + '\n\n' + currentData.hashtags;
+            navigator.clipboard.writeText(full);
+            showToast('Full post copied!');
+        }
+        
+        // Prepare prompt before generation
+        async function preparePrompt() {
+            try {
+                setStatus('Preparing prompt...', 'processing');
+                const res = await fetch('/api/generate/preview', { method: 'POST' });
+                const data = await res.json();
+                
+                if (data.success) {
+                    document.getElementById('editable-image-prompt').value = data.prompt;
+                    setStatus('✅ Prompt ready! Edit it above, then click Generate Post.', 'success');
+                    return true;
+                }
+            } catch (e) {
+                setStatus('❌ Error preparing prompt: ' + e.message, 'error');
+                return false;
+            }
+        }
+        
+        async function regenerateImagePrompt() {
+            await preparePrompt();
+        }
+        
+        // Update generate functions to use editable prompts
+        async function generatePost() {
+            const customPrompt = document.getElementById('editable-image-prompt').value.trim();
+            
+            if (!customPrompt) {
+                // Auto-prepare if empty
+                const prepared = await preparePrompt();
+                if (!prepared) return;
+                
+                // Ask user to confirm or edit
+                if (!confirm('Prompt prepared! Click OK to generate with this prompt, or Cancel to edit first.')) {
+                    return;
+                }
+            }
+            
+            const finalPrompt = document.getElementById('editable-image-prompt').value.trim();
+            const selectedTopic = document.getElementById('caption-topic').value;
+            
+            setStatus('Generating image with your custom prompt...', 'processing');
+            document.getElementById('generate-btn').disabled = true;
+            
+            try {
+                const res = await fetch('/api/generate', { 
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        custom_prompt: finalPrompt,
+                        topic: selectedTopic
+                    })
+                });
+                const data = await res.json();
+                
+                if (!data.success) throw new Error(data.error);
+                
+                currentData.imageUrl = data.image_url;
+                currentData.caption = data.caption;
+                currentData.hashtags = data.hashtags;
+                
+                // Show image
+                document.getElementById('image-container').innerHTML = `
+                    <img src="${data.image_url}" alt="Nour 2amar">
+                    <a href="${data.image_url}" download class="download-btn" target="_blank">⬇️ Download</a>
+                `;
+                
+                // Show caption
+                document.getElementById('caption-text').textContent = data.caption;
+                document.getElementById('hashtags-text').textContent = data.hashtags;
+                document.getElementById('caption-section').style.display = 'block';
+                
+                // Enable video button and show video prompt editor
+                document.getElementById('video-btn').disabled = false;
+                document.getElementById('video-prompt-editor').style.display = 'block';
+                
+                // Show debug info
+                if (data.debug) {
+                    document.getElementById('debug-panel').style.display = 'block';
+                    document.getElementById('debug-image-model').textContent = '🎨 Image Model: ' + (data.debug.image_model || 'Unknown');
+                    document.getElementById('debug-image-prompt').textContent = '📝 Final Prompt Used: ' + (data.debug.final_prompt || finalPrompt);
+                    document.getElementById('debug-caption-model').textContent = '💬 Caption Model: ' + (data.debug.caption_model || 'Unknown');
+                    if (data.debug.caption_prompt) {
+                        document.getElementById('debug-caption-prompt').textContent = '📝 Caption Prompt: ' + data.debug.caption_prompt;
+                    }
+                }
+                
+                setStatus('✅ Image ready! Edit video prompt above, then click Animate to Video.', 'success');
+                showToast('Post generated!');
+                
+            } catch (e) {
+                setStatus('❌ Error: ' + e.message, 'error');
+            } finally {
+                document.getElementById('generate-btn').disabled = false;
+            }
+        }
+        
+        async function generateVideo() {
+            if (!currentData.imageUrl) return;
+            
+            const videoPrompt = document.getElementById('editable-video-prompt').value.trim();
+            
+            setStatus('Starting video animation with custom prompt...', 'processing');
+            document.getElementById('video-btn').disabled = true;
+            document.getElementById('video-card').classList.remove('hidden');
+            
+            // Show loading in video container
+            document.getElementById('video-container').innerHTML = `
+                <div class="loading-overlay">
+                    <div>🎬 Creating video...</div>
+                    <div style="font-size:13px;color:#888;">Using prompt: ${videoPrompt.substring(0, 50)}...</div>
+                </div>
+            `;
+            
+            try {
+                const res = await fetch('/api/generate/video', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        image_url: currentData.imageUrl,
+                        prompt: videoPrompt
+                    })
+                });
+                const data = await res.json();
+                
+                if (!data.success) throw new Error(data.error);
+                
+                currentData.predictionId = data.prediction_id;
+                
+                // Show video debug info
+                if (data.debug) {
+                    document.getElementById('debug-video-model').style.display = 'block';
+                    document.getElementById('debug-video-model').textContent = '🎬 Video Model: ' + (data.debug.model_used || 'Unknown');
+                }
+                
+                setStatus('⏳ Video processing... checking in 30 seconds', 'processing');
+                
+                // Start polling
+                setTimeout(checkVideoStatus, 30000);
+                
+            } catch (e) {
+                setStatus('❌ Video error: ' + e.message, 'error');
+                document.getElementById('video-btn').disabled = false;
+            }
+        }
+        
+        // Page loaded - prepare initial prompt
+        window.onload = async () => {
+            console.log('Dashboard ready - preparing initial prompt...');
+            await preparePrompt();
+        };
+    </script>
+</body>
+</html>

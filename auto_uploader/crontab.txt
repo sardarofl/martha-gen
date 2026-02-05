@@ -1,0 +1,16 @@
+# TIKTOK MONEY MACHINE CRONTAB
+
+# Generate 3 new images daily at 2 AM
+0 2 * * * cd /home/ubuntu/clawd/auto_uploader && python3 batch_generate.py 3 >> /home/ubuntu/clawd/auto_uploader/generate.log 2>&1
+
+# Post to TikTok at 10 AM and 6 PM
+0 10 * * * cd /home/ubuntu/clawd/auto_uploader && python3 tiktok_poster.py >> /home/ubuntu/clawd/auto_uploader/tiktok_money.log 2>&1
+0 18 * * * cd /home/ubuntu/clawd/auto_uploader && python3 tiktok_poster.py >> /home/ubuntu/clawd/auto_uploader/tiktok_money.log 2>&1
+
+# Instagram posts (3x daily)
+0 9 * * * cd /home/ubuntu/clawd/auto_uploader && python3 post_now.py >> /home/ubuntu/clawd/auto_uploader/ig_post.log 2>&1
+0 15 * * * cd /home/ubuntu/clawd/auto_uploader && python3 post_now.py >> /home/ubuntu/clawd/auto_uploader/ig_post.log 2>&1
+0 21 * * * cd /home/ubuntu/clawd/auto_uploader && python3 post_now.py >> /home/ubuntu/clawd/auto_uploader/ig_post.log 2>&1
+
+# Daily stats at 11 PM
+0 23 * * * cd /home/ubuntu/clawd/auto_uploader && python3 daily_report.py >> /home/ubuntu/clawd/auto_uploader/daily_report.log 2>&1

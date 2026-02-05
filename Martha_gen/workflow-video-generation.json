@@ -1,0 +1,198 @@
+{
+  "name": "Image to Video Animation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "name": "Trigger After Image Post",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get recent image posts from database that don't have videos yet\n// This simulates checking for new posts\n\nconst recentPosts = [\n  {\n    id: 1,\n    image_url: 'https://example.com/image1.jpg',\n    caption: 'Morning yoga flow',\n    character: 'Nour 2amar'\n  }\n];\n\nreturn recentPosts.map(p => ({\n  json: p\n}));"
+      },
+      "name": "Get New Image Posts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/predictions",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "version": "lucataco/animate-diff:beecf48e1e11f01f76a9b1c1b1c5e3c0b5b5b5b5",
+          "input": {
+            "image": "={{ $json.image_url }}",
+            "prompt": "={{ 'elegant subtle movement, ' + $json.caption + ', professional video, smooth motion, high quality' }}",
+            "num_frames": 16,
+            "fps": 8,
+            "motion_module": "mm_sd_v15_v2"
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Token {{ $env.REPLICATE_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "name": "Animate Image (AnimateDiff)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Alternative: Using Runway Gen-2 or similar\nconst imageUrl = $input.all()[0].json.image_url;\nconst caption = $input.all()[0].json.caption;\n\n// Poll for video result\nconst predictionId = $input.all()[0].json.id;\n\nreturn [{\n  json: {\n    prediction_id: predictionId,\n    status: 'processing',\n    message: 'Video generation started. Check Replicate dashboard for progress.'\n  }\n}];"
+      },
+      "name": "Process Video Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/predictions",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "version": "stability-ai/stable-video-diffusion:3f0457e4619daac51203dedb472816fd4af51f3149fa7a9e0b5ffcf1b8172438",
+          "input": {
+            "image": "={{ $json.image_url }}",
+            "frames": 14,
+            "fps": 6,
+            "motion_bucket_id": 127,
+            "cond_aug": 0.02
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Token {{ $env.REPLICATE_API_TOKEN }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "name": "Video Gen - SVD (Alternative)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [650, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "const videoResult = $input.all()[0].json;\nconst originalPost = $('Get New Image Posts').item.json;\n\n// Combine for final output\nreturn [{\n  json: {\n    post_id: originalPost.id,\n    image_url: originalPost.image_url,\n    video_prediction_id: videoResult.id,\n    video_status: videoResult.status,\n    caption: originalPost.caption,\n    message: 'Video generation queued. Check back in 2-3 minutes.',\n    replicate_url: `https://replicate.com/p/${videoResult.id}`\n  }\n}];"
+      },
+      "name": "Combine Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [850, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log final result\nconst result = $input.all()[0].json;\nconsole.log('Video Generation Queued:', result);\n\nreturn $input.all();"
+      },
+      "name": "Log Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1050, 400]
+    }
+  ],
+  "connections": {
+    "Trigger After Image Post": {
+      "main": [
+        [
+          {
+            "node": "Get New Image Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get New Image Posts": {
+      "main": [
+        [
+          {
+            "node": "Animate Image (AnimateDiff)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Video Gen - SVD (Alternative)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Animate Image (AnimateDiff)": {
+      "main": [
+        [
+          {
+            "node": "Process Video Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Video Result": {
+      "main": [
+        [
+          {
+            "node": "Log Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video Gen - SVD (Alternative)": {
+      "main": [
+        [
+          {
+            "node": "Combine Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Results": {
+      "main": [
+        [
+          {
+            "node": "Log Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

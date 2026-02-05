@@ -1,0 +1,504 @@
+/*******************************************************************************************
+  ATEM TV Studio 4K8 - PROPER SIMPL+ Module
+  
+  This module works with a TCP-to-ATEM proxy (SKAARHOJ TCP Link or OpenSwitcher)
+  Connects on port 8899 (or configured port)
+  
+  Protocol: Text-based commands over TCP
+  Format: CommandName:index=value\n
+  REQUIRED: Pair with TCP/IP Client symbol in SIMPL Windows
+  - Set TCP/IP Client "Connect" to this module's TCP_Connect output
+  - Set TCP/IP Client "Connect Time" to 5 seconds
+  - Set this module's TCP_Status input from TCP/IP Client "Status"
+  - Set this module's Response_Buffer from TCP/IP Client "Rx$"
+  - Set TCP/IP Client "Tx$" to this module's Command_Out
+*******************************************************************************************/
+
+#SYMBOL_NAME "ATEM TV Studio 4K8 TCP"
+#HINT "ATEM control via TCP proxy (SKAARHOJ/OpenSwitcher). Requires TCP/IP Client symbol."
+#CATEGORY "24"
+#DEFAULT_VOLATILE
+#ENABLE_STACK_CHECKING
+#ENABLE_TRACE
+
+/*******************************************************************************************
+  DIGITAL INPUTS
+*******************************************************************************************/
+DIGITAL_INPUT Connect;
+DIGITAL_INPUT Disconnect;
+DIGITAL_INPUT Set_Program;
+DIGITAL_INPUT Set_Preview;
+DIGITAL_INPUT Set_AUX1;
+DIGITAL_INPUT Set_AUX2;
+DIGITAL_INPUT Set_AUX3;
+DIGITAL_INPUT Set_AUX4;
+DIGITAL_INPUT Set_AUX_N;
+DIGITAL_INPUT Cut;
+DIGITAL_INPUT Auto_Transition;
+DIGITAL_INPUT Poll_Status;
+
+/*******************************************************************************************
+  ANALOG INPUTS
+*******************************************************************************************/
+ANALOG_INPUT Program_Input;
+ANALOG_INPUT Preview_Input;
+ANALOG_INPUT AUX_Input;
+ANALOG_INPUT AUX_Number;
+
+/*******************************************************************************************
+  STRING INPUTS
+*******************************************************************************************/
+STRING_INPUT Device_IP[16];
+STRING_INPUT Device_Name[32];
+STRING_INPUT Proxy_IP[16];           // IP of the TCP proxy (SKAARHOJ Blue Pill, OpenSwitcher, etc.)
+STRING_INPUT Response_Buffer[1000];  // FROM TCP/IP Client Rx$
+
+/*******************************************************************************************
+  DIGITAL OUTPUTS
+*******************************************************************************************/
+DIGITAL_OUTPUT Is_Connected;
+DIGITAL_OUTPUT Command_Busy;
+DIGITAL_OUTPUT Is_Sending;
+DIGITAL_OUTPUT In_Transition;
+DIGITAL_OUTPUT TCP_Connect;          // TO TCP/IP Client "Connect" input
+
+/*******************************************************************************************
+  ANALOG OUTPUTS
+*******************************************************************************************/
+ANALOG_OUTPUT Current_Program;
+ANALOG_OUTPUT Current_Preview;
+ANALOG_OUTPUT Current_AUX1;
+ANALOG_OUTPUT Current_AUX2;
+ANALOG_OUTPUT Current_AUX3;
+ANALOG_OUTPUT Current_AUX4;
+ANALOG_OUTPUT Error_Code;
+
+/*******************************************************************************************
+  STRING OUTPUTS
+*******************************************************************************************/
+STRING_OUTPUT Command_Out;           // TO TCP/IP Client "Tx$"
+STRING_OUTPUT Status_Text;
+
+/*******************************************************************************************
+  Global Variables
+*******************************************************************************************/
+INTEGER Connected;
+INTEGER TCPClientConnected;          // Actual TCP client status
+INTEGER Busy;
+INTEGER LastError;
+INTEGER LastProgram;
+INTEGER LastPreview;
+INTEGER LastAUX1, LastAUX2, LastAUX3, LastAUX4;
+STRING CmdBuffer[200];
+STRING LineBuf[200];
+INTEGER PendingResponse;
+INTEGER ResponseTimer;
+
+/*******************************************************************************************
+  Functions
+*******************************************************************************************/
+
+INTEGER_FUNCTION ValidateInput(INTEGER InputNum)
+{
+    if (InputNum < 0)
+        return (0);
+    if (InputNum > 40)
+        return (0);
+    return (1);
+}
+
+INTEGER_FUNCTION ValidateAUX(INTEGER AUXNum)
+{
+    if (AUXNum < 1)
+        return (0);
+    if (AUXNum > 10)
+        return (0);
+    return (1);
+}
+
+Function UpdateStatus(STRING msg)
+{
+    Status_Text = msg;
+    Trace("ATEM: %s", msg);
+}
+
+Function SendCommand(STRING cmd)
+{
+    if (TCPClientConnected = 0)
+    {
+        UpdateStatus("Error: TCP not connected");
+        LastError = 4;
+        Error_Code = LastError;
+        return;
+    }
+    
+    Command_Out = cmd + "\n";
+    Is_Sending = 1;
+    Busy = 1;
+    Command_Busy = 1;
+    PendingResponse = 1;
+    ResponseTimer = 50;  // 500ms timeout for response
+    
+    Trace("ATEM TX: %s", cmd);
+    
+    Delay(10);
+    Is_Sending = 0;
+}
+
+Function DoConnect()
+{
+    if (Len(Proxy_IP) = 0)
+    {
+        UpdateStatus("Error: No Proxy IP set");
+        LastError = 5;
+        Error_Code = LastError;
+        return;
+    }
+    
+    UpdateStatus("Connecting to proxy...");
+    TCP_Connect = 1;  // Tell TCP/IP Client to connect
+    Busy = 1;
+    Command_Busy = 1;
+}
+
+Function DoDisconnect()
+{
+    TCP_Connect = 0;  // Tell TCP/IP Client to disconnect
+    Connected = 0;
+    Is_Connected = 0;
+    TCPClientConnected = 0;
+    UpdateStatus("Disconnected");
+}
+
+Function DoSetProgram(INTEGER InputNum)
+{
+    if (ValidateInput(InputNum) = 0)
+    {
+        LastError = 1;
+        Error_Code = LastError;
+        UpdateStatus("Error: Invalid input");
+        return;
+    }
+    
+    if (TCPClientConnected = 0)
+    {
+        LastError = 4;
+        Error_Code = LastError;
+        UpdateStatus("Error: Not connected");
+        return;
+    }
+    
+    LastProgram = InputNum;
+    MakeString(CmdBuffer, "ProgramInput:0=%d", InputNum);
+    SendCommand(CmdBuffer);
+    UpdateStatus("Setting Program...");
+}
+
+Function DoSetPreview(INTEGER InputNum)
+{
+    if (ValidateInput(InputNum) = 0)
+    {
+        LastError = 1;
+        Error_Code = LastError;
+        UpdateStatus("Error: Invalid input");
+        return;
+    }
+    
+    if (TCPClientConnected = 0)
+    {
+        LastError = 4;
+        Error_Code = LastError;
+        UpdateStatus("Error: Not connected");
+        return;
+    }
+    
+    LastPreview = InputNum;
+    MakeString(CmdBuffer, "PreviewInput:0=%d", InputNum);
+    SendCommand(CmdBuffer);
+    UpdateStatus("Setting Preview...");
+}
+
+Function DoSetAUX(INTEGER AUXNum, INTEGER InputNum)
+{
+    if (ValidateInput(InputNum) = 0)
+    {
+        LastError = 1;
+        Error_Code = LastError;
+        UpdateStatus("Error: Invalid input");
+        return;
+    }
+    
+    if (ValidateAUX(AUXNum) = 0)
+    {
+        LastError = 2;
+        Error_Code = LastError;
+        UpdateStatus("Error: Invalid AUX");
+        return;
+    }
+    
+    if (TCPClientConnected = 0)
+    {
+        LastError = 4;
+        Error_Code = LastError;
+        UpdateStatus("Error: Not connected");
+        return;
+    }
+    
+    // AUX indexes are 0-based in protocol
+    MakeString(CmdBuffer, "AuxSourceInput:%d=%d", AUXNum - 1, InputNum);
+    SendCommand(CmdBuffer);
+    MakeString(Status_Text, "Setting AUX %d...", AUXNum);
+}
+
+Function DoCut()
+{
+    if (TCPClientConnected = 0)
+    {
+        UpdateStatus("Error: Not connected");
+        return;
+    }
+    
+    SendCommand("performCutME:0=1");
+    UpdateStatus("Cut executing...");
+}
+
+Function DoAuto()
+{
+    if (TCPClientConnected = 0)
+    {
+        UpdateStatus("Error: Not connected");
+        return;
+    }
+    
+    In_Transition = 1;
+    SendCommand("performAutoME:0=1");
+    UpdateStatus("Auto transition...");
+    
+    Delay(1000);
+    In_Transition = 0;
+}
+
+Function ParseResponse(STRING line)
+{
+    INTEGER idx, val, auxIdx;
+    STRING cmdName[50];
+    
+    Trace("ATEM RX: %s", line);
+    
+    // Check for program input feedback: ProgramInput:0=5
+    if (Find("ProgramInput:0=", line) > 0)
+    {
+        val = atoi(Mid(line, Find("=", line) + 1, 3));
+        Current_Program = val;
+        LastProgram = val;
+        UpdateStatus("Program feedback received");
+        PendingResponse = 0;
+        return;
+    }
+    
+    // Check for preview input feedback: PreviewInput:0=3
+    if (Find("PreviewInput:0=", line) > 0)
+    {
+        val = atoi(Mid(line, Find("=", line) + 1, 3));
+        Current_Preview = val;
+        LastPreview = val;
+        UpdateStatus("Preview feedback received");
+        PendingResponse = 0;
+        return;
+    }
+    
+    // Check for AUX feedback: AuxSourceInput:0=5 (AUX 1)
+    if (Find("AuxSourceInput:", line) > 0)
+    {
+        auxIdx = atoi(Mid(line, Find(":", line) + 1, 1));
+        val = atoi(Mid(line, Find("=", line) + 1, 3));
+        
+        // Store in appropriate output (convert 0-based to 1-based)
+        if (auxIdx = 0)
+            Current_AUX1 = val;
+        else if (auxIdx = 1)
+            Current_AUX2 = val;
+        else if (auxIdx = 2)
+            Current_AUX3 = val;
+        else if (auxIdx = 3)
+            Current_AUX4 = val;
+        
+        MakeString(Status_Text, "AUX %d feedback: Input %d", auxIdx + 1, val);
+        PendingResponse = 0;
+        return;
+    }
+    
+    // Check for connection/ready messages
+    if (Find("connected", Lower(line)) > 0)
+    {
+        Connected = 1;
+        Is_Connected = 1;
+        UpdateStatus("Proxy connected");
+        return;
+    }
+    
+    // Check for transition state
+    if (Find("InTransition:0=1", line) > 0)
+    {
+        In_Transition = 1;
+        return;
+    }
+    if (Find("InTransition:0=0", line) > 0)
+    {
+        In_Transition = 0;
+        return;
+    }
+}
+
+Function ProcessBuffer()
+{
+    INTEGER CharVal;
+    STRING tempBuf[1000];
+    
+    tempBuf = Response_Buffer;
+    LineBuf = "";
+    
+    while (Len(tempBuf) > 0)
+    {
+        CharVal = GetC(tempBuf);
+        
+        if (CharVal = 0x0A)  // Newline
+        {
+            if (Len(LineBuf) > 0)
+            {
+                ParseResponse(LineBuf);
+                LineBuf = "";
+            }
+        }
+        else if (CharVal <> 0x0D)  // Ignore carriage return
+        {
+            LineBuf = LineBuf + Chr(CharVal);
+        }
+    }
+}
+
+Function CheckResponseTimeout()
+{
+    if (PendingResponse = 1)
+    {
+        if (ResponseTimer > 0)
+        {
+            ResponseTimer = ResponseTimer - 1;
+        }
+        else
+        {
+            PendingResponse = 0;
+            Busy = 0;
+            Command_Busy = 0;
+            UpdateStatus("Command timeout");
+        }
+    }
+}
+
+/*******************************************************************************************
+  Event Handlers
+*******************************************************************************************/
+
+PUSH Connect
+{
+    DoConnect();
+}
+
+PUSH Disconnect
+{
+    DoDisconnect();
+}
+
+PUSH Set_Program
+{
+    DoSetProgram(Program_Input);
+}
+
+PUSH Set_Preview
+{
+    DoSetPreview(Preview_Input);
+}
+
+PUSH Set_AUX1
+{
+    DoSetAUX(1, AUX_Input);
+}
+
+PUSH Set_AUX2
+{
+    DoSetAUX(2, AUX_Input);
+}
+
+PUSH Set_AUX3
+{
+    DoSetAUX(3, AUX_Input);
+}
+
+PUSH Set_AUX4
+{
+    DoSetAUX(4, AUX_Input);
+}
+
+PUSH Set_AUX_N
+{
+    DoSetAUX(AUX_Number, AUX_Input);
+}
+
+PUSH Cut
+{
+    DoCut();
+}
+
+PUSH Auto_Transition
+{
+    DoAuto();
+}
+
+PUSH Poll_Status
+{
+    if (TCPClientConnected = 1)
+    {
+        SendCommand("ProgramInput:0");
+        Delay(50);
+        SendCommand("PreviewInput:0");
+    }
+}
+
+// This tracks the actual TCP client connection status
+// Wire this to the TCP/IP Client symbol's "Status" output
+CHANGE Response_Buffer
+{
+    ProcessBuffer();
+}
+
+/*******************************************************************************************
+  Main()
+*******************************************************************************************/
+
+Function Main()
+{
+    Connected = 0;
+    Is_Connected = 0;
+    TCPClientConnected = 0;
+    Busy = 0;
+    Command_Busy = 0;
+    Is_Sending = 0;
+    In_Transition = 0;
+    TCP_Connect = 0;
+    LastProgram = 0;
+    LastPreview = 0;
+    LastError = 0;
+    Current_Program = 0;
+    Current_Preview = 0;
+    Current_AUX1 = 0;
+    Current_AUX2 = 0;
+    Current_AUX3 = 0;
+    Current_AUX4 = 0;
+    Error_Code = 0;
+    PendingResponse = 0;
+    ResponseTimer = 0;
+    CmdBuffer = "";
+    LineBuf = "";
+    
+    UpdateStatus("ATEM 4K8 TCP Ready - Set Proxy_IP and Connect");
+}

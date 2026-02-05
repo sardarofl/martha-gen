@@ -1,0 +1,165 @@
+{
+  "name": "AI Model - Gemini + Replicate (No OpenAI)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Load character profile\nconst character = {\n  id: 'sophia_chen',\n  name: 'Sophia Chen',\n  age: 24,\n  personality: 'flirty, confident fitness influencer',\n  prompt_template: 'professional photo of Sophia Chen, 24 year old Asian woman, long black silky hair, brown eyes, slim athletic toned body, STYLE, SETTING, natural lighting, photorealistic, 8k, Instagram model aesthetic, highly detailed'\n};\n\n// Random selection\nconst styles = ['black sports bra and high-waisted leggings', 'red evening dress', 'white bikini', 'designer casual wear', 'yoga pants and crop top'];\nconst settings = ['modern luxury gym with city view', 'tropical beach at sunset', 'rooftop bar', '5-star hotel suite', 'yoga studio'];\n\nconst style = styles[Math.floor(Math.random() * styles.length)];\nconst setting = settings[Math.floor(Math.random() * settings.length)];\n\nconst prompt = character.prompt_template\n  .replace('STYLE', 'wearing ' + style)\n  .replace('SETTING', 'at ' + setting);\n\nreturn [{\n  json: {\n    character_id: character.id,\n    character_name: character.name,\n    prompt: prompt,\n    style: style,\n    setting: setting,\n    personality: character.personality\n  }\n}];"
+      },
+      "name": "Load Character",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.replicate.com/v1/predictions",
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "version": "black-forest-labs/flux-schnell",
+          "input": {
+            "prompt": "={{ $json.prompt }}",
+            "num_outputs": 1,
+            "aspect_ratio": "4:5"
+          }
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "name": "Generate Image (Replicate)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "key",
+              "value": "YOUR_GEMINI_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "body": {
+          "contents": [
+            {
+              "role": "user",
+              "parts": [
+                {
+                  "text": "={{ 'You are ' + $json.character_name + ', a ' + $json.personality + '. Write a flirty, engaging Instagram caption about wearing ' + $json.style + ' at ' + $json.setting + '. Keep it under 150 characters. Add 2-3 emojis. Be playful and confident.' }}"
+                }
+              ]
+            }
+          ],
+          "generationConfig": {
+            "maxOutputTokens": 200,
+            "temperature": 0.7
+          }
+        }
+      },
+      "name": "Generate Caption (Gemini)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const imageResult = $input.all()[0].json;\nconst captionResult = $input.all()[1].json;\n\n// Extract caption from Gemini response\nlet caption = 'Living my best life ✨💪';\nif (captionResult.candidates && captionResult.candidates[0] && captionResult.candidates[0].content) {\n  caption = captionResult.candidates[0].content.parts[0].text;\n}\n\n// Clean up caption\ncaption = caption.replace(/['\"]/g, '').trim();\n\n// Hashtags\nconst hashtags = '#fitness #lifestyle #model #fitnessmodel #glamour #luxury #travel #motivation #fitnessmotivation #workout #gymmotivation #bodygoals #fitspo #instagood #photooftheday';\n\nreturn [{\n  json: {\n    character_id: $('Load Character').item.json.character_id,\n    character_name: $('Load Character').item.json.character_name,\n    prediction_id: imageResult.id,\n    prediction_status: imageResult.status,\n    caption: caption,\n    hashtags: hashtags,\n    full_post: caption + '\n\n' + hashtags,\n    image_prompt: $('Load Character').item.json.prompt,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "name": "Merge Content",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Log the generated content\nconst content = $input.all()[0].json;\nconsole.log('='.repeat(60));\nconsole.log('🎉 NEW CONTENT GENERATED');\nconsole.log('='.repeat(60));\nconsole.log('Character:', content.character_name);\nconsole.log('Prediction ID:', content.prediction_id);\nconsole.log('Status:', content.prediction_status);\nconsole.log('Caption:', content.caption);\nconsole.log('Full Post:', content.full_post);\nconsole.log('Generated at:', content.timestamp);\nconsole.log('='.repeat(60));\nreturn $input.all();"
+      },
+      "name": "Log Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1250, 300]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": {
+      "main": [
+        [
+          {
+            "node": "Load Character",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Character": {
+      "main": [
+        [
+          {
+            "node": "Generate Image (Replicate)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image (Replicate)": {
+      "main": [
+        [
+          {
+            "node": "Generate Caption (Gemini)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Caption (Gemini)": {
+      "main": [
+        [
+          {
+            "node": "Merge Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Content": {
+      "main": [
+        [
+          {
+            "node": "Log Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

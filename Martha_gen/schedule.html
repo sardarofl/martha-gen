@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Scheduler - Nour 2amar</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 25px;
+        }
+        h1 {
+            font-size: 2.2em;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle { color: #888; margin-top: 5px; }
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            padding: 10px 20px;
+            border: 1px solid #667eea;
+            border-radius: 25px;
+            transition: all 0.3s;
+        }
+        .nav a:hover, .nav a.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        /* Instagram Connection Section */
+        .ig-connect {
+            background: linear-gradient(135deg, rgba(225,48,108,0.1) 0%, rgba(131,58,180,0.1) 100%);
+            border: 1px solid rgba(225,48,108,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .ig-connect h3 {
+            color: #e1306c;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .ig-connect.connected {
+            border-color: #2ecc71;
+            background: linear-gradient(135deg, rgba(46,204,113,0.1) 0%, rgba(39,174,96,0.1) 100%);
+        }
+        .ig-connect.connected h3 {
+            color: #2ecc71;
+        }
+        .ig-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .ig-form input {
+            padding: 12px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: #fff;
+        }
+        
+        /* Instructions */
+        .instructions {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .instructions h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .instructions ol {
+            padding-left: 20px;
+            color: #888;
+            line-height: 1.8;
+        }
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        
+        /* Action Buttons */
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        .btn-success {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        .btn-warning {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        
+        /* Schedule Table */
+        .schedule-table {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .schedule-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .schedule-table th {
+            background: rgba(102,126,234,0.2);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #667eea;
+        }
+        .schedule-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .schedule-table tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        /* Thumbnail */
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        /* Editable fields */
+        .editable textarea {
+            width: 100%;
+            min-height: 60px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 6px;
+            padding: 8px;
+            color: #fff;
+            font-size: 13px;
+            resize: vertical;
+        }
+        .editable textarea:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        /* Date/Time inputs */
+        .datetime-input {
+            display: flex;
+            gap: 5px;
+        }
+        .datetime-input input {
+            padding: 8px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 6px;
+            color: #fff;
+            font-size: 13px;
+        }
+        
+        /* Toggle switch */
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background: #e74c3c;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .toggle-switch.active {
+            background: #2ecc71;
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+        }
+        .toggle-switch.active::after {
+            transform: translateX(24px);
+        }
+        
+        /* Content type selector */
+        .content-type {
+            display: flex;
+            gap: 5px;
+        }
+        .content-type button {
+            padding: 6px 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: transparent;
+            color: #888;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .content-type button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        /* Delete button */
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 5px;
+        }
+        .delete-btn:hover {
+            color: #c0392b;
+        }
+        
+        /* Status badge */
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .status-active {
+            background: rgba(46,204,113,0.2);
+            color: #2ecc71;
+        }
+        .status-paused {
+            background: rgba(243,156,18,0.2);
+            color: #f39c12;
+        }
+        .status-posted {
+            background: rgba(102,126,234,0.2);
+            color: #667eea;
+        }
+        
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #888;
+        }
+        
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #888;
+        }
+        .empty-state h2 {
+            margin-bottom: 15px;
+            color: #fff;
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #2ecc71;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast.error {
+            background: #e74c3c;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.show {
+            display: flex;
+        }
+        .modal-content {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 24px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📅 Content Scheduler</h1>
+            <p class="subtitle">Plan and schedule your Instagram content</p>
+        </header>
+        
+        <div class="nav">
+            <a href="/">🏠 Dashboard</a>
+            <a href="/gallery.html">🖼️ Gallery</a>
+            <a href="/hashtags.html">#️⃣ Hashtags</a>
+            <a href="/schedule.html" class="active">📅 Schedule</a>
+            <a href="/admin.html">⚙️ Admin</a>
+        </div>
+        
+        <!-- Instagram Connection -->
+        <div class="ig-connect" id="ig-connect">
+            <h3>📱 Instagram Connection</h3>
+            <div id="ig-status">
+                <p style="color: #888;">Connect your Instagram account for direct publishing (optional)</p>
+                <button class="btn btn-primary" onclick="showIGInstructions()">How to Connect</button>
+            </div>
+            <div id="ig-form" style="display: none;">
+                <div class="ig-form">
+                    <input type="text" id="ig-username" placeholder="Instagram Username">
+                    <input type="password" id="ig-access-token" placeholder="Access Token">
+                    <input type="text" id="ig-account-id" placeholder="Instagram Account ID">
+                </div>
+                <button class="btn btn-success" onclick="saveIGSettings()" style="margin-top: 15px;">💾 Save Connection</button>
+            </div>
+        </div>
+        
+        <!-- Instructions -->
+        <div class="instructions">
+            <h3>📖 How to Schedule Content</h3>
+            <ol>
+                <li>Go to <strong>Gallery</strong> and click "📅 Add to Schedule" on any post</li>
+                <li>Or click <strong>"Generate Week"</strong> below to create 7 new posts</li>
+                <li>Set the <strong>date and time</strong> for each post</li>
+                <li>Edit <strong>captions and hashtags</strong> as needed</li>
+                <li>Choose <strong>Post or Reel</strong> for each item</li>
+                <li>Toggle <strong>Active/Inactive</strong> to control publishing</li>
+                <li>Click <strong>"Publish to Instagram"</strong> when it's time (or connect for auto-publish)</li>
+            </ol>
+        </div>
+        
+        <!-- Actions -->
+        <div class="actions">
+            <button class="btn btn-success" onclick="generateWeek()">📅 Generate Week</button>
+            <button class="btn btn-primary" onclick="loadSchedule()">🔄 Refresh List</button>
+            <button class="btn btn-warning" onclick="exportSchedule()">📤 Export for Later.com</button>
+        </div>
+        
+        <!-- Schedule Table -->
+        <div class="schedule-table" id="schedule-container">
+            <div class="loading">Loading scheduled posts...</div>
+        </div>
+    </div>
+    
+    <!-- Instructions Modal -->
+    <div class="modal" id="instructions-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📱 How to Connect Instagram</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div style="color: #888; line-height: 1.8;">
+                <p><strong>Option 1: Manual Posting (Easiest)</strong></p>
+                <ol style="margin: 10px 0 20px 20px;">
+                    <li>Use this scheduler to organize content</li>
+                    <li>When it's time, click "Publish"</li>
+                    <li>Copy caption and download image</li>
+                    <li>Post manually to Instagram</li>
+                </ol>
+                
+                <p><strong>Option 2: Later.com Integration (Recommended)</strong></p>
+                <ol style="margin: 10px 0 20px 20px;">
+                    <li>Sign up at <a href="https://later.com" target="_blank" style="color: #667eea;">Later.com</a></li>
+                    <li>Connect your Instagram</li>
+                    <li>Click "Export for Later.com" above</li>
+                    <li>Upload to Later and schedule</li>
+                </ol>
+                
+                <p><strong>Option 3: Facebook Graph API (Advanced)</strong></p>
+                <ol style="margin: 10px 0 20px 20px;">
+                    <li>Go to <a href="https://developers.facebook.com" target="_blank" style="color: #667eea;">Facebook Developers</a></li>
+                    <li>Create app with Instagram Basic Display</li>
+                    <li>Get Access Token and Account ID</li>
+                    <li>Enter them above</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast">Saved!</div>
+    
+    <script>
+        let scheduledPosts = [];
+        
+        // Load schedule on page load
+        loadSchedule();
+        loadIGSettings();
+        
+        async function loadSchedule() {
+            try {
+                const res = await fetch('/api/schedule');
+                const data = await res.json();
+                
+                if (data.success) {
+                    scheduledPosts = data.posts;
+                    renderSchedule();
+                } else {
+                    showError('Failed to load schedule');
+                }
+            } catch (e) {
+                console.error('Error:', e);
+                showError('Failed to load schedule');
+            }
+        }
+        
+        function renderSchedule() {
+            const container = document.getElementById('schedule-container');
+            
+            if (scheduledPosts.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h2>📅 No posts scheduled</h2>
+                        <p>Go to Gallery and click "Add to Schedule" on any post,<br>or click "Generate Week" above.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Caption</th>
+                            <th>Hashtags</th>
+                            <th>Date & Time</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            scheduledPosts.forEach(post => {
+                const isActive = post.status === 'active';
+                const statusClass = post.status === 'posted' ? 'status-posted' : 
+                                   isActive ? 'status-active' : 'status-paused';
+                
+                html += `
+                    <tr data-id="${post.id}">
+                        <td>
+                            <img src="${post.image_url}" class="thumbnail" onclick="window.open('${post.image_url}', '_blank')">
+                        </td>
+                        <td class="editable">
+                            <textarea onchange="updatePost(${post.id}, 'caption', this.value)">${post.caption || ''}</textarea>
+                        </td>
+                        <td class="editable">
+                            <textarea onchange="updatePost(${post.id}, 'hashtags', this.value)">${post.hashtags || ''}</textarea>
+                        </td>
+                        <td>
+                            <div class="datetime-input">
+                                <input type="date" value="${post.scheduled_date}" onchange="updatePost(${post.id}, 'scheduled_date', this.value)">
+                                <input type="time" value="${post.scheduled_time}" onchange="updatePost(${post.id}, 'scheduled_time', this.value)">
+                            </div>
+                        </td>
+                        <td>
+                            <div class="content-type">
+                                <button class="${post.content_type === 'post' ? 'active' : ''}" onclick="updatePost(${post.id}, 'content_type', 'post')">📷 Post</button>
+                                <button class="${post.content_type === 'reel' ? 'active' : ''}" onclick="updatePost(${post.id}, 'content_type', 'reel')">🎬 Reel</button>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="toggle">
+                                <div class="toggle-switch ${isActive ? 'active' : ''}" onclick="toggleStatus(${post.id}, '${isActive ? 'paused' : 'active'}')"></div>
+                                <span class="status-badge ${statusClass}">${post.status.toUpperCase()}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <button class="btn btn-primary" onclick="publishPost(${post.id})" ${!isActive ? 'disabled' : ''}>📤 Publish</button>
+                            <button class="delete-btn" onclick="deletePost(${post.id})">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+        
+        async function updatePost(id, field, value) {
+            try {
+                const res = await fetch(`/api/schedule/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ [field]: value })
+                });
+                
+                if (res.ok) {
+                    showToast('Updated!');
+                    // Update local data
+                    const post = scheduledPosts.find(p => p.id === id);
+                    if (post) post[field] = value;
+                }
+            } catch (e) {
+                console.error('Error:', e);
+                showToast('Failed to update', true);
+            }
+        }
+        
+        async function toggleStatus(id, newStatus) {
+            await updatePost(id, 'status', newStatus);
+            loadSchedule(); // Reload to update UI
+        }
+        
+        async function deletePost(id) {
+            if (!confirm('Delete this scheduled post?')) return;
+            
+            try {
+                const res = await fetch(`/api/schedule/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    showToast('Deleted!');
+                    loadSchedule();
+                }
+            } catch (e) {
+                showToast('Failed to delete', true);
+            }
+        }
+        
+        async function publishPost(id) {
+            const post = scheduledPosts.find(p => p.id === id);
+            if (!post) return;
+            
+            // Copy caption
+            const fullCaption = `${post.caption}\n\n${post.hashtags}`;
+            navigator.clipboard.writeText(fullCaption);
+            
+            // Open image in new tab for download
+            window.open(post.image_url, '_blank');
+            
+            // Mark as published
+            await fetch(`/api/instagram/publish/${id}`, { method: 'POST' });
+            
+            showToast('Caption copied! Image opened for download. Paste in Instagram!');
+            loadSchedule();
+        }
+        
+        async function generateWeek() {
+            if (!confirm('Generate 7 new posts for the week?')) return;
+            
+            showToast('Generating week of content...');
+            
+            try {
+                const res = await fetch('/api/schedule/generate-week', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topics: ['wellness', 'cairo', 'yoga', 'food', 'model', 'wellness', 'cairo'] })
+                });
+                
+                const data = await res.json();
+                if (data.success) {
+                    showToast(`Generated ${data.count} posts! Check Gallery to add them to schedule.`);
+                    // Redirect to gallery
+                    setTimeout(() => window.location.href = '/gallery.html', 2000);
+                }
+            } catch (e) {
+                showToast('Failed to generate week', true);
+            }
+        }
+        
+        function exportSchedule() {
+            // Create CSV for Later.com import
+            let csv = 'Date,Time,Caption,Media URL\n';
+            scheduledPosts.forEach(post => {
+                const caption = `"${(post.caption || '').replace(/"/g, '""')}\n\n${(post.hashtags || '').replace(/"/g, '""')}"`;
+                csv += `${post.scheduled_date},${post.scheduled_time},${caption},${post.image_url}\n`;
+            });
+            
+            // Download
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'nour_schedule.csv';
+            a.click();
+            
+            showToast('CSV exported! Import to Later.com');
+        }
+        
+        // Instagram Settings
+        async function loadIGSettings() {
+            try {
+                const res = await fetch('/api/instagram/settings');
+                const data = await res.json();
+                
+                if (data.success && data.settings.is_connected) {
+                    document.getElementById('ig-connect').classList.add('connected');
+                    document.getElementById('ig-status').innerHTML = `
+                        <p style="color: #2ecc71;">✅ Connected to Instagram: @${data.settings.username}</p>
+                    `;
+                }
+            } catch (e) {
+                console.error('Error loading IG settings:', e);
+            }
+        }
+        
+        async function saveIGSettings() {
+            const settings = {
+                username: document.getElementById('ig-username').value,
+                access_token: document.getElementById('ig-access-token').value,
+                instagram_account_id: document.getElementById('ig-account-id').value,
+                is_connected: true
+            };
+            
+            try {
+                const res = await fetch('/api/instagram/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(settings)
+                });
+                
+                if (res.ok) {
+                    showToast('Instagram connected!');
+                    loadIGSettings();
+                }
+            } catch (e) {
+                showToast('Failed to save', true);
+            }
+        }
+        
+        function showIGInstructions() {
+            document.getElementById('instructions-modal').classList.add('show');
+            document.getElementById('ig-form').style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('instructions-modal').classList.remove('show');
+        }
+        
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast show' + (isError ? ' error' : '');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+        
+        function showError(message) {
+            document.getElementById('schedule-container').innerHTML = `
+                <div class="empty-state">
+                    <h2>⚠️ Error</h2>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+        
+        // Close modal on outside click
+        document.getElementById('instructions-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'instructions-modal') closeModal();
+        });
+    </script>
+</body>
+</html>

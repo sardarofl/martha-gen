@@ -1,0 +1,173 @@
+{
+  "name": "Hashtag Research - Twitter/X + Instagram Trends",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "name": "Daily Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Define search queries for different content categories\nconst searches = [\n  {\n    category: 'wellness_egypt',\n    queries: ['wellness cairo', 'self care egypt', 'mindful living cairo', 'healthy lifestyle egypt']\n  },\n  {\n    category: 'yoga_egypt',\n    queries: ['yoga cairo', 'yoga egypt', 'yoga studio cairo', 'yoga community egypt']\n  },\n  {\n    category: 'fitness_egypt',\n    queries: ['fitness cairo', 'gym egypt', 'workout cairo', 'fitness model egypt']\n  },\n  {\n    category: 'lifestyle_cairo',\n    queries: ['cairo lifestyle', 'new cairo', 'tagammo3', 'cairo influencer']\n  },\n  {\n    category: 'fashion_beauty',\n    queries: ['egypt fashion', 'cairo fashion', 'beauty egypt', 'ad model egypt']\n  }\n];\n\nreturn searches.map(s => ({\n  json: s\n}));"
+      },
+      "name": "Setup Searches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.twitter.com/2/tweets/search/recent",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $json.queries[0] }}"
+            },
+            {
+              "name": "max_results",
+              "value": "=100"
+            },
+            {
+              "name": "tweet.fields",
+              "value": "=public_metrics,created_at"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Search Twitter/X",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.1,
+      "position": [650, 300],
+      "credentials": {
+        "twitterOAuth2Api": {
+          "id": "twitter-cred",
+          "name": "Twitter API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract hashtags from tweets\nconst tweets = $input.all()[0].json.data || [];\nconst hashtagRegex = /#\\w+/g;\nconst hashtagCounts = {};\n\ntweets.forEach(tweet => {\n  const text = tweet.text;\n  const hashtags = text.match(hashtagRegex) || [];\n  \n  hashtags.forEach(tag => {\n    const lowerTag = tag.toLowerCase();\n    hashtagCounts[lowerTag] = (hashtagCounts[lowerTag] || 0) + 1;\n  });\n});\n\n// Sort by frequency\nconst sortedHashtags = Object.entries(hashtagCounts)\n  .sort((a, b) => b[1] - a[1])\n  .slice(0, 20)\n  .map(([tag, count]) => ({\n    hashtag: tag,\n    count: count,\n    category: $('Setup Searches').item.json.category\n  }));\n\nreturn sortedHashtags.map(h => ({ json: h }));"
+      },
+      "name": "Extract Hashtags",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Fallback hashtags when Twitter API is not available\n// These are curated trending hashtags for Egypt wellness/lifestyle\n\nconst trendingHashtags = [\n  // Egypt & Cairo\n  { hashtag: '#cairo', count: 999, category: 'location', source: 'curated' },\n  { hashtag: '#egypt', count: 999, category: 'location', source: 'curated' },\n  { hashtag: '#newcairo', count: 850, category: 'location', source: 'curated' },\n  { hashtag: '#tagammo3', count: 720, category: 'location', source: 'curated' },\n  { hashtag: '#maadi', count: 680, category: 'location', source: 'curated' },\n  { hashtag: '#egyptian', count: 650, category: 'location', source: 'curated' },\n  { hashtag: '#thisisegypt', count: 600, category: 'location', source: 'curated' },\n  \n  // Wellness & Health\n  { hashtag: '#wellness', count: 890, category: 'wellness', source: 'curated' },\n  { hashtag: '#selfcare', count: 870, category: 'wellness', source: 'curated' },\n  { hashtag: '#mindfulness', count: 820, category: 'wellness', source: 'curated' },\n  { hashtag: '#healthylifestyle', count: 800, category: 'wellness', source: 'curated' },\n  { hashtag: '#holistichealth', count: 750, category: 'wellness', source: 'curated' },\n  { hashtag: '#mentalhealth', count: 700, category: 'wellness', source: 'curated' },\n  \n  // Yoga & Fitness\n  { hashtag: '#yoga', count: 950, category: 'yoga', source: 'curated' },\n  { hashtag: '#yogalife', count: 880, category: 'yoga', source: 'curated' },\n  { hashtag: '#yogainspiration', count: 820, category: 'yoga', source: 'curated' },\n  { hashtag: '#pilates', count: 790, category: 'fitness', source: 'curated' },\n  { hashtag: '#pilatesbody', count: 760, category: 'fitness', source: 'curated' },\n  { hashtag: '#fitness', count: 740, category: 'fitness', source: 'curated' },\n  \n  // Food & Lifestyle\n  { hashtag: '#healthyfood', count: 780, category: 'food', source: 'curated' },\n  { hashtag: '#cleaneating', count: 750, category: 'food', source: 'curated' },\n  { hashtag: '#organic', count: 720, category: 'food', source: 'curated' },\n  { hashtag: '#lifestyle', count: 700, category: 'lifestyle', source: 'curated' },\n  { hashtag: '#slowliving', count: 680, category: 'lifestyle', source: 'curated' },\n  \n  // Model & Brand\n  { hashtag: '#model', count: 850, category: 'career', source: 'curated' },\n  { hashtag: '#admodel', count: 780, category: 'career', source: 'curated' },\n  { hashtag: '#brandambassador', count: 760, category: 'career', source: 'curated' },\n  { hashtag: '#influencer', count: 740, category: 'career', source: 'curated' },\n  { hashtag: '#contentcreator', count: 720, category: 'career', source: 'curated' },\n  \n  // Trending\n  { hashtag: '#explore', count: 990, category: 'trending', source: 'curated' },\n  { hashtag: '#explorepage', count: 980, category: 'trending', source: 'curated' },\n  { hashtag: '#instadaily', count: 970, category: 'trending', source: 'curated' },\n  { hashtag: '#photooftheday', count: 960, category: 'trending', source: 'curated' },\n  { hashtag: '#instagood', count: 950, category: 'trending', source: 'curated' }\n];\n\nreturn trendingHashtags.map(h => ({ json: h }));"
+      },
+      "name": "Curated Hashtags (Fallback)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [650, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge all hashtags and create final sets\nconst allHashtags = $input.all().map(item => item.json);\n\n// Group by category\nconst byCategory = {};\nallHashtags.forEach(h => {\n  const cat = h.category || 'general';\n  if (!byCategory[cat]) byCategory[cat] = [];\n  byCategory[cat].push(h);\n});\n\n// Create hashtag sets for different content types\nconst hashtagSets = {\n  yoga: [\n    ...((byCategory['yoga'] || []).slice(0, 5)),\n    ...((byCategory['wellness'] || []).slice(0, 3)),\n    ...((byCategory['location'] || []).slice(0, 4)),\n    ...((byCategory['trending'] || []).slice(0, 2))\n  ].map(h => h.hashtag),\n  \n  pilates: [\n    ...((byCategory['fitness'] || []).slice(0, 5)),\n    ...((byCategory['wellness'] || []).slice(0, 3)),\n    ...((byCategory['location'] || []).slice(0, 4)),\n    ...((byCategory['trending'] || []).slice(0, 2))\n  ].map(h => h.hashtag),\n  \n  food: [\n    ...((byCategory['food'] || []).slice(0, 5)),\n    ...((byCategory['location'] || []).slice(0, 4)),\n    ...((byCategory['wellness'] || []).slice(0, 3)),\n    ...((byCategory['trending'] || []).slice(0, 2))\n  ].map(h => h.hashtag),\n  \n  lifestyle: [\n    ...((byCategory['lifestyle'] || []).slice(0, 4)),\n    ...((byCategory['location'] || []).slice(0, 4)),\n    ...((byCategory['wellness'] || []).slice(0, 3)),\n    ...((byCategory['trending'] || []).slice(0, 3))\n  ].map(h => h.hashtag),\n  \n  modeling: [\n    ...((byCategory['career'] || []).slice(0, 5)),\n    ...((byCategory['location'] || []).slice(0, 4)),\n    ...((byCategory['wellness'] || []).slice(0, 3)),\n    ...((byCategory['trending'] || []).slice(0, 2))\n  ].map(h => h.hashtag),\n  \n  general: [\n    ...((byCategory['wellness'] || []).slice(0, 4)),\n    ...((byCategory['location'] || []).slice(0, 4)),\n    ...((byCategory['trending'] || []).slice(0, 4)),\n    ...((byCategory['lifestyle'] || []).slice(0, 3))\n  ].map(h => h.hashtag)\n};\n\nreturn [{\n  json: {\n    updated_at: new Date().toISOString(),\n    hashtag_sets: hashtagSets,\n    all_hashtags: allHashtags.slice(0, 50),\n    categories: Object.keys(byCategory)\n  }\n}];"
+      },
+      "name": "Merge & Create Sets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1050, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Save to database or file\nconst fs = require('fs');\nconst path = '/home/ubuntu/clawd/Martha_gen/hashtag_research.json';\n\nconst data = $input.all()[0].json;\n\nfs.writeFileSync(path, JSON.stringify(data, null, 2));\n\nreturn [{\n  json: {\n    saved: true,\n    path: path,\n    timestamp: data.updated_at\n  }\n}];"
+      },
+      "name": "Save Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1250, 400]
+    }
+  ],
+  "connections": {
+    "Daily Trigger": {
+      "main": [
+        [
+          {
+            "node": "Setup Searches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Setup Searches": {
+      "main": [
+        [
+          {
+            "node": "Search Twitter/X",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Curated Hashtags (Fallback)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Twitter/X": {
+      "main": [
+        [
+          {
+            "node": "Extract Hashtags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Hashtags": {
+      "main": [
+        [
+          {
+            "node": "Merge & Create Sets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Curated Hashtags (Fallback)": {
+      "main": [
+        [
+          {
+            "node": "Merge & Create Sets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge & Create Sets": {
+      "main": [
+        [
+          {
+            "node": "Save Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

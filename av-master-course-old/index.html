@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AV Master Course Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); min-height: 100vh; color: #fff; }
+        
+        .portal-header { text-align: center; padding: 60px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .portal-header h1 { font-size: 3em; margin-bottom: 10px; }
+        .portal-header p { font-size: 1.2em; opacity: 0.9; }
+        
+        .courses-container { max-width: 1200px; margin: 0 auto; padding: 60px 20px; }
+        .courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+        
+        .course-card { background: rgba(255,255,255,0.1); border-radius: 16px; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .course-card:hover { transform: translateY(-10px); box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        
+        .course-card.audio { border-top: 4px solid #e74c3c; }
+        .course-card.video { border-top: 4px solid #3498db; }
+        .course-card.led { border-top: 4px solid #2ecc71; }
+        
+        .course-icon { font-size: 80px; padding: 40px 20px; text-align: center; background: rgba(0,0,0,0.2); }
+        .course-info { padding: 30px; }
+        .course-info h2 { font-size: 1.8em; margin-bottom: 10px; }
+        .course-info p { color: rgba(255,255,255,0.7); margin-bottom: 20px; line-height: 1.6; }
+        
+        .course-link { display: inline-block; padding: 12px 30px; background: #fff; color: #1a1a2e; text-decoration: none; border-radius: 8px; font-weight: 600; transition: background 0.3s; }
+        .course-link:hover { background: rgba(255,255,255,0.9); }
+        
+        .course-stats { display: flex; gap: 20px; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .stat { text-align: center; }
+        .stat-value { font-size: 1.5em; font-weight: bold; }
+        .stat-label { font-size: 0.85em; opacity: 0.7; }
+        
+        .footer { text-align: center; padding: 40px; opacity: 0.6; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <header class="portal-header">
+        <h1>🎓 AV Master Course Portal</h1>
+        <p>Professional Audio-Visual Systems Training</p>
+    </header>
+    
+    <main class="courses-container">
+        <div class="courses-grid">
+            <!-- Audio Course -->
+            <div class="course-card audio">
+                <div class="course-icon">🎵</div>
+                <div class="course-info">
+                    <h2>Audio Systems</h2>
+                    <p>Master professional audio from basics to enterprise installations. Learn signal flow, mixing, DSP, Dante networking, and large venue design.</p>
+                    <a href="audio-course/" class="course-link">Start Audio Course →</a>
+                    <div class="course-stats">
+                        <div class="stat">
+                            <div class="stat-value">9</div>
+                            <div class="stat-label">Stages</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">Basic→Expert</div>
+                            <div class="stat-label">Level</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Video Course -->
+            <div class="course-card video">
+                <div class="course-icon">📺</div>
+                <div class="course-info">
+                    <h2>Video Systems</h2>
+                    <p>Complete video distribution training. HDMI, EDID, HDCP, matrix switching, video walls, scaling, and AV over IP systems.</p>
+                    <a href="matrix-course/" class="course-link">Start Video Course →</a>
+                    <div class="course-stats">
+                        <div class="stat">
+                            <div class="stat-value">10</div>
+                            <div class="stat-label">Modules</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">Basic→Expert</div>
+                            <div class="stat-label">Level</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- LED Course -->
+            <div class="course-card led">
+                <div class="course-icon">💡</div>
+                <div class="course-info">
+                    <h2>LED Displays</h2>
+                    <p>Modern LED display technology and applications. Pixel pitch, SMD/DIP/COB/GOB technologies, processing, and system design.</p>
+                    <a href="led-course/" class="course-link">Start LED Course →</a>
+                    <div class="course-stats">
+                        <div class="stat">
+                            <div class="stat-value">13</div>
+                            <div class="stat-label">Sections</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">Basic→Expert</div>
+                            <div class="stat-label">Level</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <p>AV Master Course Portal | Three Complete Courses in One Place</p>
+    </footer>
+</body>
+</html>

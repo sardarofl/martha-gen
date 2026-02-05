@@ -177,8 +177,11 @@
                     </div>
                     <div class="mt-4" x-show="currentPost && (currentPost.video_url || currentPost.video_path)">
                         <video :src="videoSrc" controls class="w-full rounded-lg border"></video>
-                        <a :href="videoSrc" target="_blank" class="inline-block mt-3 text-indigo-600">Open Video</a>
-                        <div class="text-xs text-gray-500 mt-1">On iPhone: tap Share → Save Video</div>
+                        <div class="mt-3 flex items-center gap-3">
+                            <a :href="videoSrc" target="_blank" class="inline-block text-indigo-600">Open Video</a>
+                            <button @click="shareVideo()" class="text-indigo-600">Share</button>
+                        </div>
+                        <div class="text-xs text-gray-500 mt-1">If Share is missing, open in Safari → Share → Save Video</div>
                     </div>
                 </div>
 
@@ -229,6 +232,11 @@ function contentApp() {
             if (!this.currentPost) return '';
             if (this.currentPost.video_path) return '/' + this.currentPost.video_path;
             return this.currentPost.video_url || '';
+        },
+        get videoLink() {
+            if (!this.videoSrc) return '';
+            if (this.videoSrc.startsWith('http')) return this.videoSrc;
+            return window.location.origin + this.videoSrc;
         },
         async init() {
             if (!this.token) return window.location.href = '/login';
@@ -326,6 +334,14 @@ function contentApp() {
                 alert(e.message);
             } finally {
                 this.animateLoading = false;
+            }
+        },
+        async shareVideo() {
+            if (!this.videoLink || !navigator.share) return alert('Sharing not supported on this browser');
+            try {
+                await navigator.share({ title: 'Video', url: this.videoLink });
+            } catch (e) {
+                // user cancelled
             }
         },
         async saveDraft() {

@@ -474,6 +474,7 @@ def animate_post(id):
                 post.video_prompt = video_prompt
 
                 # download video to disk
+                video_path = None
                 try:
                     import requests
                     from datetime import datetime
@@ -483,6 +484,7 @@ def animate_post(id):
                     if vresp.status_code == 200:
                         with open(video_path, 'wb') as f:
                             f.write(vresp.content)
+                        post.video_path = video_path
                 except Exception:
                     video_path = None
 

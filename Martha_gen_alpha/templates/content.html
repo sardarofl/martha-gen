@@ -175,9 +175,10 @@
                         </button>
                         <div class="text-xs text-gray-500 mt-2" x-show="animateLoading">Generating video (this can take ~30–90s)…</div>
                     </div>
-                    <div class="mt-4" x-show="currentPost && currentPost.video_url">
-                        <video :src="currentPost.video_url" controls class="w-full rounded-lg border"></video>
-                        <a :href="currentPost.video_url" download class="inline-block mt-3 text-indigo-600">Download Video</a>
+                    <div class="mt-4" x-show="currentPost && (currentPost.video_url || currentPost.video_path)">
+                        <video :src="videoSrc" controls class="w-full rounded-lg border"></video>
+                        <a :href="videoSrc" target="_blank" class="inline-block mt-3 text-indigo-600">Open Video</a>
+                        <div class="text-xs text-gray-500 mt-1">On iPhone: tap Share → Save Video</div>
                     </div>
                 </div>
 
@@ -223,6 +224,11 @@ function contentApp() {
         get imageSrc() {
             if (!this.currentPost || !this.currentPost.local_path) return '';
             return '/' + this.currentPost.local_path;
+        },
+        get videoSrc() {
+            if (!this.currentPost) return '';
+            if (this.currentPost.video_path) return '/' + this.currentPost.video_path;
+            return this.currentPost.video_url || '';
         },
         async init() {
             if (!this.token) return window.location.href = '/login';
@@ -362,6 +368,7 @@ function contentApp() {
             this.form.video_prompt = p.video_prompt || '';
             this.form.caption = p.caption || '';
             this.form.hashtags = p.hashtags || '';
+            this.currentPost.video_path = p.video_path;
         },
         loadDraftById(id) {
             const draft = this.drafts.find(d => String(d.id) === String(id));

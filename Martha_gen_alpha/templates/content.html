@@ -177,6 +177,7 @@
                     </div>
                     <div class="mt-4" x-show="currentPost && currentPost.video_url">
                         <video :src="currentPost.video_url" controls class="w-full rounded-lg border"></video>
+                        <a :href="currentPost.video_url" download class="inline-block mt-3 text-indigo-600">Download Video</a>
                     </div>
                 </div>
 

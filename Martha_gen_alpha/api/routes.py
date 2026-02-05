@@ -128,23 +128,26 @@ def upload_reference_image(id):
     file.save(save_path)
 
     local_url = request.host_url.rstrip('/') + f"/uploads/{filename}"
-    reference_url = local_url
 
     from flask import current_app
     replicate_key = Settings.get('replicate_api_token') or current_app.config['REPLICATE_API_TOKEN']
-    if replicate_key and replicate_key != 'YOUR_REPLICATE_TOKEN':
-        try:
-            import requests
-            with open(save_path, 'rb') as f:
-                files = {'content': (filename, f, 'application/octet-stream')}
-                headers = {'Authorization': f'Bearer {replicate_key}'}
-                resp = requests.post('https://api.replicate.com/v1/files', headers=headers, files=files, timeout=30)
-            if resp.status_code in (200, 201):
-                data = resp.json()
-                if data.get('url'):
-                    reference_url = data['url']
-        except Exception:
-            pass
+    if not replicate_key or replicate_key == 'YOUR_REPLICATE_TOKEN':
+        return jsonify({'error': 'Replicate API token is missing. Set it in Settings first.'}), 400
+
+    try:
+        import requests
+        with open(save_path, 'rb') as f:
+            files = {'content': (filename, f, 'application/octet-stream')}
+            headers = {'Authorization': f'Token {replicate_key}'}
+            resp = requests.post('https://api.replicate.com/v1/files', headers=headers, files=files, timeout=30)
+        if resp.status_code not in (200, 201):
+            return jsonify({'error': f'Replicate upload failed: {resp.status_code} {resp.text}'}), 400
+        data = resp.json()
+        reference_url = data.get('url')
+        if not reference_url:
+            return jsonify({'error': 'Replicate upload failed: no URL returned'}), 400
+    except Exception as e:
+        return jsonify({'error': f'Replicate upload error: {str(e)}'}), 400
 
     character.reference_image_url = reference_url
     db.session.commit()

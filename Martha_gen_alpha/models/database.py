@@ -85,6 +85,8 @@ class Post(db.Model):
     style = db.Column(db.String(100))  # e.g., "casual summer dress"
     setting = db.Column(db.String(100))  # e.g., "Cairo cafe"
     setting_image_url = db.Column(db.Text)
+    video_prompt = db.Column(db.Text)
+    video_url = db.Column(db.String(500))
     status = db.Column(db.String(20), default='draft')  # draft, scheduled, posted, failed
     
     # Platform status
@@ -120,6 +122,8 @@ class Post(db.Model):
             'style': self.style,
             'setting': self.setting,
             'setting_image_url': self.setting_image_url,
+            'video_prompt': self.video_prompt,
+            'video_url': self.video_url,
             'status': self.status,
             'instagram_posted': self.instagram_posted,
             'instagram_url': self.instagram_url,

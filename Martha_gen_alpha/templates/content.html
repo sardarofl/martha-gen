@@ -162,6 +162,14 @@
                     </div>
                     <div class="mt-4 text-sm text-gray-600" x-text="currentPost ? currentPost.status : ''"></div>
                     <a x-show="currentPost && currentPost.local_path" :href="imageSrc" download class="inline-block mt-3 text-indigo-600">Download</a>
+                    <div class="mt-4">
+                        <label class="text-sm text-gray-600">Animate Prompt (Kling)</label>
+                        <textarea x-model="form.video_prompt" rows="3" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="Describe motion, camera, vibe..."></textarea>
+                        <button @click="animate()" class="mt-2 bg-purple-600 text-white px-4 py-2 rounded-lg">Animate (5s)</button>
+                    </div>
+                    <div class="mt-4" x-show="currentPost && currentPost.video_url">
+                        <video :src="currentPost.video_url" controls class="w-full rounded-lg border"></video>
+                    </div>
                 </div>
 
                 <div class="bg-white rounded-xl shadow-sm p-6">
@@ -199,7 +207,7 @@ function contentApp() {
         referenceImageUrl: '',
         referenceImageOk: null,
         lastPayload: '',
-        form: { character_id: '', style: '', setting: '', setting_image_url: '', caption: '', hashtags: '', scheduled_for: '' },
+        form: { character_id: '', style: '', setting: '', setting_image_url: '', video_prompt: '', caption: '', hashtags: '', scheduled_for: '' },
         token: localStorage.getItem('access_token'),
         get imageSrc() {
             if (!this.currentPost || !this.currentPost.local_path) return '';
@@ -238,6 +246,7 @@ function contentApp() {
                     style: this.form.style,
                     setting: this.form.setting,
                     setting_image_url: this.form.setting_image_url,
+                    video_prompt: this.form.video_prompt,
                     caption: this.form.caption,
                     hashtags: this.form.hashtags
                 });
@@ -285,6 +294,17 @@ function contentApp() {
                 alert(e.message);
             }
         },
+        async animate() {
+            if (!this.currentPost) return alert('Generate or load a post first');
+            try {
+                const result = await this.api(`/api/posts/${this.currentPost.id}/animate`, 'POST', {
+                    video_prompt: this.form.video_prompt
+                });
+                this.currentPost.video_url = result.video_url;
+            } catch (e) {
+                alert(e.message);
+            }
+        },
         async saveDraft() {
             if (!this.currentPost) return alert('Generate or load a post first');
             const updated = await this.api(`/api/posts/${this.currentPost.id}`, 'PUT', {
@@ -292,7 +312,8 @@ function contentApp() {
                 hashtags: this.form.hashtags,
                 style: this.form.style,
                 setting: this.form.setting,
-                setting_image_url: this.form.setting_image_url
+                setting_image_url: this.form.setting_image_url,
+                video_prompt: this.form.video_prompt
             });
             this.currentPost = updated;
             await this.loadDrafts();
@@ -321,6 +342,7 @@ function contentApp() {
             this.form.style = p.style || '';
             this.form.setting = p.setting || '';
             this.form.setting_image_url = p.setting_image_url || '';
+            this.form.video_prompt = p.video_prompt || '';
             this.form.caption = p.caption || '';
             this.form.hashtags = p.hashtags || '';
         },
@@ -335,7 +357,7 @@ function contentApp() {
             this.referenceImageUrl = '';
             this.referenceImageOk = null;
             this.lastPayload = '';
-            this.form = { character_id: this.characters[0]?.id || '', style: '', setting: '', setting_image_url: '', caption: '', hashtags: '', scheduled_for: '' };
+            this.form = { character_id: this.characters[0]?.id || '', style: '', setting: '', setting_image_url: '', video_prompt: '', caption: '', hashtags: '', scheduled_for: '' };
         },
         copyCaption() {
             const text = (this.form.caption || '') + '\n\n' + (this.form.hashtags || '');

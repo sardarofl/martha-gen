@@ -207,6 +207,7 @@ def create_post():
         style=data.get('style'),
         setting=data.get('setting'),
         setting_image_url=data.get('setting_image_url'),
+        video_prompt=data.get('video_prompt'),
         character_id=data['character_id'],
         user_id=user_id,
         status='draft'
@@ -224,7 +225,7 @@ def update_post(id):
     post = Post.query.filter_by(id=id, user_id=user_id).first_or_404()
     data = request.get_json()
 
-    for field in ['caption', 'hashtags', 'style', 'setting', 'setting_image_url', 'status']:
+    for field in ['caption', 'hashtags', 'style', 'setting', 'setting_image_url', 'video_prompt', 'status']:
         if field in data:
             setattr(post, field, data[field])
 
@@ -370,6 +371,58 @@ def generate_caption_ai(id):
             post.hashtags = hashtags
         db.session.commit()
         return jsonify({'caption': post.caption, 'hashtags': post.hashtags}), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@api_bp.route('/posts/<int:id>/animate', methods=['POST'])
+@jwt_required()
+def animate_post(id):
+    user_id = get_jwt_identity()
+    post = Post.query.filter_by(id=id, user_id=user_id).first_or_404()
+    if not post.image_url:
+        return jsonify({'error': 'Generate an image first'}), 400
+
+    from flask import current_app
+    replicate_key = Settings.get('replicate_api_token') or current_app.config['REPLICATE_API_TOKEN']
+    if not replicate_key or replicate_key == 'YOUR_REPLICATE_TOKEN':
+        return jsonify({'error': 'Replicate API token not set'}), 400
+
+    data = request.get_json() or {}
+    video_prompt = data.get('video_prompt') or post.video_prompt or ""
+
+    payload = {
+        'version': 'kwaivgi/kling-v2.5-turbo-pro:18f41bfca7f1997ce37b04b407152c385c9159095681a6f5a4ff47718bc25a57',
+        'input': {
+            'start_image': post.image_url,
+            'prompt': video_prompt,
+            'duration': 5,
+            'aspect_ratio': '9:16'
+        }
+    }
+
+    try:
+        import requests
+        headers = {'Authorization': f'Token {replicate_key}', 'Content-Type': 'application/json'}
+        resp = requests.post('https://api.replicate.com/v1/predictions', headers=headers, json=payload, timeout=30)
+        if resp.status_code != 201:
+            return jsonify({'error': f'Replicate error: {resp.status_code} {resp.text}'}), 400
+        pred = resp.json()
+        pred_id = pred['id']
+        poll_url = f"https://api.replicate.com/v1/predictions/{pred_id}"
+        for _ in range(60):
+            import time
+            time.sleep(2)
+            poll = requests.get(poll_url, headers=headers, timeout=30).json()
+            if poll.get('status') == 'succeeded':
+                output = poll.get('output')
+                video_url = output[0] if isinstance(output, list) else output
+                post.video_url = video_url
+                post.video_prompt = video_prompt
+                db.session.commit()
+                return jsonify({'video_url': video_url}), 200
+            if poll.get('status') == 'failed':
+                return jsonify({'error': poll.get('error', 'Video generation failed')}), 400
+        return jsonify({'error': 'Timeout waiting for video'}), 400
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 

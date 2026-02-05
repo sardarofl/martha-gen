@@ -85,6 +85,14 @@ def create_app():
             resp.headers['Content-Disposition'] = f'inline; filename="{filename}"'
             resp.headers['Accept-Ranges'] = 'bytes'
         return resp
+
+    @app.route('/downloads/<path:filename>')
+    def download_file(filename):
+        resp = send_from_directory(app.config['UPLOAD_FOLDER'], filename, as_attachment=True)
+        if filename.lower().endswith('.mp4'):
+            resp.headers['Content-Type'] = 'video/mp4'
+            resp.headers['Content-Disposition'] = f'attachment; filename="{filename}"'
+        return resp
     
     return app
 

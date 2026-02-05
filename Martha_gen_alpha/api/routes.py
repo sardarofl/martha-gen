@@ -331,6 +331,12 @@ def generate_caption_ai(id):
                     if upload.status_code in (200, 201):
                         up = upload.json()
                         image_url = (up.get('urls') or {}).get('get') or up.get('url')
+                        if image_url and image_url.startswith('https://api.replicate.com/v1/files/'):
+                            # resolve to public url
+                            file_resp = requests.get(image_url, headers={'Authorization': f'Token {replicate_key}'}, timeout=20)
+                            if file_resp.status_code == 200:
+                                file_data = file_resp.json()
+                                image_url = (file_data.get('urls') or {}).get('get') or image_url
             except Exception:
                 image_url = None
     if not image_url:

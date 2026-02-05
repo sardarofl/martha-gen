@@ -293,7 +293,22 @@ def preview_prompt():
     }
     prompt = ai.build_image_prompt(char_dict, style, setting, template=character.style_prompt)
 
-    return jsonify({'prompt': prompt, 'model': image_model}), 200
+    ref_url = character.reference_image_url
+    ref_ok = None
+    if ref_url:
+        try:
+            import requests
+            resp = requests.get(ref_url, timeout=10)
+            ref_ok = resp.status_code == 200
+        except Exception:
+            ref_ok = False
+
+    return jsonify({
+        'prompt': prompt,
+        'model': image_model,
+        'reference_image_url': ref_url,
+        'reference_image_ok': ref_ok
+    }), 200
 
 @api_bp.route('/posts/<int:id>/generate', methods=['POST'])
 @jwt_required()
@@ -345,7 +360,8 @@ def generate_post_content(id):
             'message': 'Content generated successfully',
             'post': post.to_dict(),
             'prompt': image_result.get('prompt'),
-            'model': image_result.get('model')
+            'model': image_result.get('model'),
+            'reference_image_url': character.reference_image_url
         }), 200
     else:
         return jsonify({'error': image_result['error']}), 500

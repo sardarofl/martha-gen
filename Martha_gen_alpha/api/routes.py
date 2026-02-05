@@ -342,6 +342,10 @@ def generate_caption_ai(id):
     if not image_url:
         image_url = post.image_url or None
 
+    # Only send image if it's a public URL
+    if image_url and image_url.startswith('https://api.replicate.com/v1/files/'):
+        image_url = None
+
     system = (
         "You are a social media copywriter for Instagram. "
         "Generate a caption and hashtags in the same voice as the character. "
@@ -360,6 +364,8 @@ def generate_caption_ai(id):
         user_parts.append({"type": "text", "text": f"Include a question: {question}."})
     if image_url:
         user_parts.append({"type": "image_url", "image_url": {"url": image_url}})
+    else:
+        user_parts.append({"type": "text", "text": "No public image URL available; generate based on text only."})
 
     payload = {
         "model": openai_model,

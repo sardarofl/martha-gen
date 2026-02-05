@@ -165,7 +165,11 @@
                     <div class="mt-4">
                         <label class="text-sm text-gray-600">Animate Prompt (Kling)</label>
                         <textarea x-model="form.video_prompt" rows="3" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="Describe motion, camera, vibe..."></textarea>
-                        <button @click="animate()" class="mt-2 bg-purple-600 text-white px-4 py-2 rounded-lg">Animate (5s)</button>
+                        <button @click="animate()" :disabled="animateLoading" class="mt-2 bg-purple-600 text-white px-4 py-2 rounded-lg">
+                            <span x-show="!animateLoading">Animate (5s)</span>
+                            <span x-show="animateLoading">Animating…</span>
+                        </button>
+                        <div class="text-xs text-gray-500 mt-2" x-show="animateLoading">Generating video (this can take ~30–90s)…</div>
                     </div>
                     <div class="mt-4" x-show="currentPost && currentPost.video_url">
                         <video :src="currentPost.video_url" controls class="w-full rounded-lg border"></video>
@@ -202,6 +206,7 @@ function contentApp() {
         drafts: [],
         currentPost: null,
         captionOptions: { cta: '', tone: '', question: '' },
+        animateLoading: false,
         promptPreview: '',
         promptModel: '',
         referenceImageUrl: '',
@@ -296,6 +301,7 @@ function contentApp() {
         },
         async animate() {
             if (!this.currentPost) return alert('Generate or load a post first');
+            this.animateLoading = true;
             try {
                 const result = await this.api(`/api/posts/${this.currentPost.id}/animate`, 'POST', {
                     video_prompt: this.form.video_prompt
@@ -303,6 +309,8 @@ function contentApp() {
                 this.currentPost.video_url = result.video_url;
             } catch (e) {
                 alert(e.message);
+            } finally {
+                this.animateLoading = false;
             }
         },
         async saveDraft() {

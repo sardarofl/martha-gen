@@ -418,8 +418,22 @@ def animate_post(id):
                 video_url = output[0] if isinstance(output, list) else output
                 post.video_url = video_url
                 post.video_prompt = video_prompt
+
+                # download video to disk
+                try:
+                    import requests
+                    from datetime import datetime
+                    ts = int(datetime.utcnow().timestamp())
+                    video_path = f"uploads/video_{post.id}_{ts}.mp4"
+                    vresp = requests.get(video_url, timeout=60)
+                    if vresp.status_code == 200:
+                        with open(video_path, 'wb') as f:
+                            f.write(vresp.content)
+                except Exception:
+                    video_path = None
+
                 db.session.commit()
-                return jsonify({'video_url': video_url}), 200
+                return jsonify({'video_url': video_url, 'video_path': video_path}), 200
             if poll.get('status') == 'failed':
                 return jsonify({'error': poll.get('error', 'Video generation failed')}), 400
         return jsonify({'error': 'Timeout waiting for video'}), 400

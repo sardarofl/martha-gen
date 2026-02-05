@@ -42,7 +42,8 @@ class AIGenerator:
         }
         ref_img = character.get('reference_image_url')
         if ref_img:
-            input_payload['image'] = ref_img
+            input_payload['input_image'] = [ref_img]
+            input_payload['aspect_ratio'] = 'match_input_image'
 
         data = {
             'version': self.image_model,

@@ -361,7 +361,7 @@ def generate_caption_ai(id):
     if cta:
         user_parts.append({"type": "text", "text": f"Call to action: {cta}."})
     if question:
-        user_parts.append({"type": "text", "text": f"Include a question: {question}."})
+        user_parts.append({"type": "text", "text": f"Include this question or mood cue: {question}."})
     if image_url:
         user_parts.append({"type": "image_url", "image_url": {"url": image_url}})
     else:

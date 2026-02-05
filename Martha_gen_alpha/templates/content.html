@@ -133,7 +133,11 @@
                             <input x-model="captionOptions.question" class="w-full mt-1 px-3 py-2 border rounded-lg" placeholder="Ask a question" />
                         </div>
                     </div>
-                    <button @click="generateCaption()" class="mt-4 bg-gray-900 text-white px-4 py-2 rounded-lg">Generate Caption (GPT)</button>
+                    <button @click="generateCaption()" :disabled="captionLoading" class="mt-4 bg-gray-900 text-white px-4 py-2 rounded-lg">
+                        <span x-show="!captionLoading">Generate Caption (GPT)</span>
+                        <span x-show="captionLoading">Generating…</span>
+                    </button>
+                    <div class="text-xs text-gray-500 mt-2" x-show="captionLoading">Generating caption (this can take ~10–30s)…</div>
                     <textarea x-model="form.caption" rows="6" class="w-full mt-3 px-3 py-2 border rounded-lg"></textarea>
                     <textarea x-model="form.hashtags" rows="2" class="w-full mt-3 px-3 py-2 border rounded-lg" placeholder="#hashtags"></textarea>
                     <div class="flex gap-3 mt-4">
@@ -207,6 +211,7 @@ function contentApp() {
         currentPost: null,
         captionOptions: { cta: '', tone: '', question: '' },
         animateLoading: false,
+        captionLoading: false,
         promptPreview: '',
         promptModel: '',
         referenceImageUrl: '',
@@ -287,6 +292,7 @@ function contentApp() {
         },
         async generateCaption() {
             if (!this.currentPost) return alert('Generate or load a post first');
+            this.captionLoading = true;
             try {
                 const result = await this.api(`/api/posts/${this.currentPost.id}/caption`, 'POST', {
                     cta: this.captionOptions.cta,
@@ -297,6 +303,8 @@ function contentApp() {
                 this.form.hashtags = result.hashtags || '';
             } catch (e) {
                 alert(e.message);
+            } finally {
+                this.captionLoading = false;
             }
         },
         async animate() {

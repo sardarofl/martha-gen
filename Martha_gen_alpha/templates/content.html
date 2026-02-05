@@ -335,6 +335,7 @@ function contentApp() {
                     video_prompt: this.form.video_prompt
                 });
                 this.currentPost.video_url = result.video_url;
+                if (result.video_path) this.currentPost.video_path = result.video_path;
             } catch (e) {
                 alert(e.message);
             } finally {

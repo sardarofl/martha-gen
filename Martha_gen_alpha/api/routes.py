@@ -379,7 +379,7 @@ def generate_caption_ai(id):
 def animate_post(id):
     user_id = get_jwt_identity()
     post = Post.query.filter_by(id=id, user_id=user_id).first_or_404()
-    if not post.image_url:
+    if not post.image_url and not post.local_path:
         return jsonify({'error': 'Generate an image first'}), 400
 
     from flask import current_app
@@ -390,10 +390,26 @@ def animate_post(id):
     data = request.get_json() or {}
     video_prompt = data.get('video_prompt') or post.video_prompt or ""
 
+    # Ensure a public start image URL (Replicate delivery links can expire)
+    start_image = post.image_url
+    if post.local_path:
+        try:
+            import os
+            if os.path.exists(post.local_path):
+                with open(post.local_path, 'rb') as f:
+                    files = {'content': (os.path.basename(post.local_path), f, 'application/octet-stream')}
+                    headers = {'Authorization': f'Token {replicate_key}'}
+                    upload = requests.post('https://api.replicate.com/v1/files', headers=headers, files=files, timeout=30)
+                if upload.status_code in (200, 201):
+                    up = upload.json()
+                    start_image = (up.get('urls') or {}).get('get') or up.get('url') or start_image
+        except Exception:
+            pass
+
     payload = {
         'version': 'kwaivgi/kling-v2.5-turbo-pro:18f41bfca7f1997ce37b04b407152c385c9159095681a6f5a4ff47718bc25a57',
         'input': {
-            'start_image': post.image_url,
+            'start_image': start_image,
             'prompt': video_prompt,
             'duration': 5,
             'aspect_ratio': '9:16'

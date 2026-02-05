@@ -361,7 +361,8 @@ def generate_post_content(id):
             'post': post.to_dict(),
             'prompt': image_result.get('prompt'),
             'model': image_result.get('model'),
-            'reference_image_url': character.reference_image_url
+            'reference_image_url': character.reference_image_url,
+            'request_payload': image_result.get('request_payload')
         }), 200
     else:
         return jsonify({'error': image_result['error']}), 500

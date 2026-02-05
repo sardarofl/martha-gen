@@ -86,7 +86,8 @@ class AIGenerator:
                             'image_url': image_url,
                             'local_path': output_path,
                             'prompt': prompt,
-                            'model': self.image_model
+                            'model': self.image_model,
+                            'request_payload': data
                         }
                 
                 elif poll['status'] == 'failed':

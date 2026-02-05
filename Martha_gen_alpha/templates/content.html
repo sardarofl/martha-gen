@@ -132,6 +132,11 @@
                     </div>
                     <img x-show="referenceImageUrl" :src="referenceImageUrl" class="mt-3 w-full rounded-lg border" />
                     <textarea x-model="promptPreview" rows="6" readonly class="w-full mt-3 px-3 py-2 border rounded-lg text-sm text-gray-700" placeholder="Click ‘Preview Prompt’ to see the exact prompt."></textarea>
+
+                    <div class="mt-4">
+                        <div class="text-xs text-gray-500">Last Request Payload</div>
+                        <textarea x-model="lastPayload" rows="6" readonly class="w-full mt-2 px-3 py-2 border rounded-lg text-xs text-gray-700" placeholder="Generate to see the exact payload sent to Replicate."></textarea>
+                    </div>
                 </div>
 
                 <div class="bg-white rounded-xl shadow-sm p-6">
@@ -163,6 +168,7 @@ function contentApp() {
         promptModel: '',
         referenceImageUrl: '',
         referenceImageOk: null,
+        lastPayload: '',
         form: { character_id: '', style: '', setting: '', caption: '', hashtags: '', scheduled_for: '' },
         token: localStorage.getItem('access_token'),
         get imageSrc() {
@@ -211,6 +217,7 @@ function contentApp() {
                 if (generated.prompt) this.promptPreview = generated.prompt;
                 if (generated.model) this.promptModel = generated.model;
                 if (generated.reference_image_url) this.referenceImageUrl = generated.reference_image_url;
+                if (generated.request_payload) this.lastPayload = JSON.stringify(generated.request_payload, null, 2);
                 await this.loadDrafts();
             } catch (e) {
                 alert(e.message);
@@ -276,6 +283,7 @@ function contentApp() {
             this.promptModel = '';
             this.referenceImageUrl = '';
             this.referenceImageOk = null;
+            this.lastPayload = '';
             this.form = { character_id: this.characters[0]?.id || '', style: '', setting: '', caption: '', hashtags: '', scheduled_for: '' };
         },
         copyCaption() {

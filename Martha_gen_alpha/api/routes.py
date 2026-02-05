@@ -143,7 +143,7 @@ def upload_reference_image(id):
         if resp.status_code not in (200, 201):
             return jsonify({'error': f'Replicate upload failed: {resp.status_code} {resp.text}'}), 400
         data = resp.json()
-        reference_url = data.get('url') or (data.get('urls') or {}).get('get')
+        reference_url = (data.get('urls') or {}).get('get') or data.get('url')
         if not reference_url:
             return jsonify({'error': f"Replicate upload failed: no URL returned. Response: {data}"}), 400
     except Exception as e:

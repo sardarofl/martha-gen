@@ -315,7 +315,27 @@ def generate_caption_ai(id):
     if not openai_key:
         return jsonify({'error': 'OpenAI API key not set in Settings'}), 400
 
-    image_url = post.image_url or None
+    # Ensure a fresh public image URL for OpenAI (replicate.delivery links can expire)
+    image_url = None
+    if post.local_path:
+        replicate_key = Settings.get('replicate_api_token')
+        if replicate_key:
+            try:
+                import os
+                import requests
+                if os.path.exists(post.local_path):
+                    with open(post.local_path, 'rb') as f:
+                        files = {'content': (os.path.basename(post.local_path), f, 'application/octet-stream')}
+                        headers = {'Authorization': f'Token {replicate_key}'}
+                        upload = requests.post('https://api.replicate.com/v1/files', headers=headers, files=files, timeout=30)
+                    if upload.status_code in (200, 201):
+                        up = upload.json()
+                        image_url = (up.get('urls') or {}).get('get') or up.get('url')
+            except Exception:
+                image_url = None
+    if not image_url:
+        image_url = post.image_url or None
+
     system = (
         "You are a social media copywriter for Instagram. "
         "Generate a caption and hashtags in the same voice as the character. "

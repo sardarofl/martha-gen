@@ -49,7 +49,7 @@ class AIGenerator:
         if images:
             input_payload['input_image'] = images
             input_payload['image_input'] = images
-            input_payload['aspect_ratio'] = 'match_input_image'
+            input_payload['aspect_ratio'] = '4:5'
 
         data = {
             'version': self.image_model,

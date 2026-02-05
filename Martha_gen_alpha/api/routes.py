@@ -74,6 +74,8 @@ def create_character():
         location=data.get('location'),
         bio=data.get('bio'),
         personality=data.get('personality'),
+        style_prompt=data.get('style_prompt'),
+        reference_image_url=data.get('reference_image_url'),
         instagram_handle=data.get('instagram_handle'),
         tiktok_handle=data.get('tiktok_handle'),
         user_id=user_id
@@ -90,6 +92,46 @@ def get_character(id):
     user_id = get_jwt_identity()
     character = Character.query.filter_by(id=id, user_id=user_id).first_or_404()
     return jsonify(character.to_dict()), 200
+
+@api_bp.route('/characters/<int:id>', methods=['PUT'])
+@jwt_required()
+def update_character(id):
+    user_id = get_jwt_identity()
+    character = Character.query.filter_by(id=id, user_id=user_id).first_or_404()
+    data = request.get_json() or {}
+
+    for field in ['name', 'age', 'location', 'bio', 'personality', 'style_prompt', 'reference_image_url', 'instagram_handle', 'tiktok_handle', 'is_active']:
+        if field in data:
+            setattr(character, field, data[field])
+
+    db.session.commit()
+    return jsonify(character.to_dict()), 200
+
+@api_bp.route('/characters/<int:id>/reference-image', methods=['POST'])
+@jwt_required()
+def upload_reference_image(id):
+    user_id = get_jwt_identity()
+    character = Character.query.filter_by(id=id, user_id=user_id).first_or_404()
+
+    if 'file' not in request.files:
+        return jsonify({'error': 'file required'}), 400
+    file = request.files['file']
+    if not file.filename:
+        return jsonify({'error': 'file required'}), 400
+
+    from flask import current_app
+    upload_folder = current_app.config['UPLOAD_FOLDER']
+    os.makedirs(upload_folder, exist_ok=True)
+    ext = os.path.splitext(file.filename)[1].lower() or '.jpg'
+    filename = f"char_{character.id}_{int(datetime.utcnow().timestamp())}{ext}"
+    save_path = os.path.join(upload_folder, filename)
+    file.save(save_path)
+
+    url = request.host_url.rstrip('/') + f"/uploads/{filename}"
+    character.reference_image_url = url
+    db.session.commit()
+
+    return jsonify({'reference_image_url': url}), 200
 
 # Post routes
 @api_bp.route('/posts', methods=['GET'])
@@ -246,7 +288,8 @@ def preview_prompt():
     char_dict = {
         'name': character.name,
         'age': character.age,
-        'location': character.location
+        'location': character.location,
+        'reference_image_url': character.reference_image_url
     }
     prompt = ai.build_image_prompt(char_dict, style, setting, template=character.style_prompt)
 
@@ -287,7 +330,8 @@ def generate_post_content(id):
     char_dict = {
         'name': character.name,
         'age': character.age,
-        'location': character.location
+        'location': character.location,
+        'reference_image_url': character.reference_image_url
     }
     
     image_result = ai.generate_image(char_dict, post.style, post.setting, output_path, prompt_template=character.style_prompt)

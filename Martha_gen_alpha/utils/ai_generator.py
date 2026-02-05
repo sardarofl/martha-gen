@@ -35,13 +35,18 @@ class AIGenerator:
             'Content-Type': 'application/json'
         }
         
+        input_payload = {
+            'prompt': prompt,
+            'num_outputs': 1,
+            'aspect_ratio': '4:5'
+        }
+        ref_img = character.get('reference_image_url')
+        if ref_img:
+            input_payload['image'] = ref_img
+
         data = {
             'version': self.image_model,
-            'input': {
-                'prompt': prompt,
-                'num_outputs': 1,
-                'aspect_ratio': '4:5'
-            }
+            'input': input_payload
         }
         
         try:

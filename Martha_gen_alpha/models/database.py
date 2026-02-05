@@ -47,6 +47,7 @@ class Character(db.Model):
     location = db.Column(db.String(100))
     bio = db.Column(db.Text)
     style_prompt = db.Column(db.Text)  # AI prompt for image generation
+    reference_image_url = db.Column(db.Text)
     personality = db.Column(db.Text)
     instagram_handle = db.Column(db.String(100))
     tiktok_handle = db.Column(db.String(100))
@@ -65,6 +66,8 @@ class Character(db.Model):
             'location': self.location,
             'bio': self.bio,
             'personality': self.personality,
+            'style_prompt': self.style_prompt,
+            'reference_image_url': self.reference_image_url,
             'instagram_handle': self.instagram_handle,
             'tiktok_handle': self.tiktok_handle,
             'is_active': self.is_active,

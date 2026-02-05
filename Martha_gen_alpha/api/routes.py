@@ -146,6 +146,16 @@ def upload_reference_image(id):
         reference_url = (data.get('urls') or {}).get('get') or data.get('url')
         if not reference_url:
             return jsonify({'error': f"Replicate upload failed: no URL returned. Response: {data}"}), 400
+
+        # If we only got the API file URL, fetch the public URL
+        if reference_url.startswith('https://api.replicate.com/v1/files/'):
+            try:
+                file_resp = requests.get(reference_url, headers={'Authorization': f'Token {replicate_key}'}, timeout=20)
+                if file_resp.status_code == 200:
+                    file_data = file_resp.json()
+                    reference_url = (file_data.get('urls') or {}).get('get') or reference_url
+            except Exception:
+                pass
     except Exception as e:
         return jsonify({'error': f'Replicate upload error: {str(e)}'}), 400
 

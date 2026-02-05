@@ -145,7 +145,17 @@
 
             <div class="space-y-6">
                 <div class="bg-white rounded-xl shadow-sm p-6">
-                    <h2 class="text-lg font-semibold text-gray-800">Preview</h2>
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-gray-800">Preview</h2>
+                        <div class="w-2/3">
+                            <select @change="loadDraftById($event.target.value)" class="w-full px-3 py-2 border rounded-lg text-sm">
+                                <option value="">Select a draft…</option>
+                                <template x-for="p in drafts" :key="p.id">
+                                    <option :value="p.id" x-text="p.style + ' • ' + p.setting"></option>
+                                </template>
+                            </select>
+                        </div>
+                    </div>
                     <div class="mt-4 border rounded-lg overflow-hidden bg-gray-50">
                         <img x-show="currentPost && currentPost.local_path" :src="imageSrc" class="w-full" />
                         <div x-show="!currentPost || !currentPost.local_path" class="p-6 text-gray-400 text-center">No image yet</div>
@@ -168,19 +178,6 @@
                     <div class="mt-4">
                         <div class="text-xs text-gray-500">Last Request Payload</div>
                         <textarea x-model="lastPayload" rows="6" readonly class="w-full mt-2 px-3 py-2 border rounded-lg text-xs text-gray-700" placeholder="Generate to see the exact payload sent to Replicate."></textarea>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-sm p-6">
-                    <h2 class="text-lg font-semibold text-gray-800">Recent Drafts</h2>
-                    <div class="mt-4 space-y-3">
-                        <template x-for="p in drafts" :key="p.id">
-                            <div class="p-3 border rounded-lg hover:bg-gray-50 cursor-pointer" @click="loadPost(p)">
-                                <div class="text-sm font-medium" x-text="p.style + ' • ' + p.setting"></div>
-                                <div class="text-xs text-gray-500" x-text="p.status"></div>
-                            </div>
-                        </template>
-                        <div x-show="drafts.length === 0" class="text-sm text-gray-400">No drafts yet</div>
                     </div>
                 </div>
             </div>
@@ -326,6 +323,10 @@ function contentApp() {
             this.form.setting_image_url = p.setting_image_url || '';
             this.form.caption = p.caption || '';
             this.form.hashtags = p.hashtags || '';
+        },
+        loadDraftById(id) {
+            const draft = this.drafts.find(d => String(d.id) === String(id));
+            if (draft) this.loadPost(draft);
         },
         resetForm() {
             this.currentPost = null;

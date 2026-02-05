@@ -391,7 +391,7 @@ def animate_post(id):
     video_prompt = data.get('video_prompt') or post.video_prompt or ""
 
     # Ensure a public start image URL (Replicate delivery links can expire)
-    start_image = post.image_url
+    start_image = None
     if post.local_path:
         try:
             import os
@@ -402,9 +402,12 @@ def animate_post(id):
                     upload = requests.post('https://api.replicate.com/v1/files', headers=headers, files=files, timeout=30)
                 if upload.status_code in (200, 201):
                     up = upload.json()
-                    start_image = (up.get('urls') or {}).get('get') or up.get('url') or start_image
+                    start_image = (up.get('urls') or {}).get('get') or up.get('url')
         except Exception:
             pass
+    if not start_image:
+        # Fallback to stored URL if upload failed
+        start_image = post.image_url
 
     payload = {
         'version': 'kwaivgi/kling-v2.5-turbo-pro:18f41bfca7f1997ce37b04b407152c385c9159095681a6f5a4ff47718bc25a57',
@@ -449,7 +452,7 @@ def animate_post(id):
                     video_path = None
 
                 db.session.commit()
-                return jsonify({'video_url': video_url, 'video_path': video_path}), 200
+                return jsonify({'video_url': video_url, 'video_path': video_path, 'start_image': start_image}), 200
             if poll.get('status') == 'failed':
                 return jsonify({'error': poll.get('error', 'Video generation failed')}), 400
         return jsonify({'error': 'Timeout waiting for video'}), 400

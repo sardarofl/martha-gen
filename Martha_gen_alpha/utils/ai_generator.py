@@ -84,8 +84,15 @@ class AIGenerator:
                     # Download image
                     img_response = requests.get(image_url, timeout=30)
                     if img_response.status_code == 200:
-                        with open(output_path, 'wb') as f:
-                            f.write(img_response.content)
+                        # Save as JPEG for better iPhone compatibility
+                        try:
+                            from io import BytesIO
+                            from PIL import Image
+                            img = Image.open(BytesIO(img_response.content)).convert('RGB')
+                            img.save(output_path, format='JPEG', quality=95)
+                        except Exception:
+                            with open(output_path, 'wb') as f:
+                                f.write(img_response.content)
                         
                         return {
                             'success': True,

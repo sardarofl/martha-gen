@@ -447,7 +447,7 @@ def generate_post_content(id):
     # Generate image
     import time
     timestamp = int(time.time())
-    output_path = f"uploads/post_{post.id}_{timestamp}.webp"
+    output_path = f"uploads/post_{post.id}_{timestamp}.jpg"
     
     char_dict = {
         'name': character.name,

@@ -298,6 +298,81 @@ def post_to_tt(id):
         return jsonify({'message': 'Posted to TikTok', 'url': url}), 200
     return jsonify({'error': url}), 500
 
+@api_bp.route('/posts/<int:id>/caption', methods=['POST'])
+@jwt_required()
+def generate_caption_ai(id):
+    user_id = get_jwt_identity()
+    post = Post.query.filter_by(id=id, user_id=user_id).first_or_404()
+    character = Character.query.get(post.character_id)
+    data = request.get_json() or {}
+    cta = data.get('cta')
+    question = data.get('question')
+    tone = data.get('tone')
+
+    openai_key = Settings.get('openai_api_key')
+    openai_model = Settings.get('openai_model', 'gpt-5.2')
+    if not openai_key:
+        return jsonify({'error': 'OpenAI API key not set in Settings'}), 400
+
+    image_url = post.image_url or None
+    system = (
+        "You are a social media copywriter for Instagram. "
+        "Generate a caption and hashtags in the same voice as the character. "
+        "Return JSON with keys: caption, hashtags (string of hashtags)."
+    )
+
+    user_parts = [
+        {"type": "text", "text": f"Character: {character.name}. Personality: {character.personality or ''}. Bio: {character.bio or ''}."},
+        {"type": "text", "text": f"Style: {post.style or ''}. Setting: {post.setting or ''}."},
+    ]
+    if tone:
+        user_parts.append({"type": "text", "text": f"Tone: {tone}."})
+    if cta:
+        user_parts.append({"type": "text", "text": f"Call to action: {cta}."})
+    if question:
+        user_parts.append({"type": "text", "text": f"Include a question: {question}."})
+    if image_url:
+        user_parts.append({"type": "image_url", "image_url": {"url": image_url}})
+
+    payload = {
+        "model": openai_model,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user_parts}
+        ],
+        "temperature": 0.7
+    }
+
+    try:
+        import requests
+        resp = requests.post(
+            'https://api.openai.com/v1/chat/completions',
+            headers={'Authorization': f'Bearer {openai_key}', 'Content-Type': 'application/json'},
+            json=payload,
+            timeout=60
+        )
+        if resp.status_code != 200:
+            return jsonify({'error': f'OpenAI error: {resp.status_code} {resp.text}'}), 400
+        result = resp.json()
+        text = result['choices'][0]['message']['content']
+        import json as _json
+        caption = None
+        hashtags = None
+        try:
+            parsed = _json.loads(text)
+            caption = parsed.get('caption')
+            hashtags = parsed.get('hashtags')
+        except Exception:
+            caption = text
+        if caption:
+            post.caption = caption
+        if hashtags:
+            post.hashtags = hashtags
+        db.session.commit()
+        return jsonify({'caption': post.caption, 'hashtags': post.hashtags}), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 @api_bp.route('/prompt', methods=['POST'])
 @jwt_required()
 def preview_prompt():
@@ -449,6 +524,10 @@ def get_settings():
         'image_model': Settings.get('image_model', 'google/nano-banana'),
         'replicate_api_token': Settings.get('replicate_api_token', ''),
         'google_api_key': Settings.get('google_api_key', ''),
+        'openai_api_key': Settings.get('openai_api_key', ''),
+        'openai_model': Settings.get('openai_model', 'gpt-5.2'),
+        'openai_api_key': Settings.get('openai_api_key', ''),
+        'openai_model': Settings.get('openai_model', 'gpt-5.2'),
         'instagram_username': Settings.get('instagram_username', ''),
         'instagram_password': Settings.get('instagram_password', ''),
         'tiktok_username': Settings.get('tiktok_username', ''),

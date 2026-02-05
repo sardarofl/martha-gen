@@ -106,6 +106,34 @@
 
                 <div class="bg-white rounded-xl shadow-sm p-6" x-show="currentPost">
                     <h2 class="text-lg font-semibold text-gray-800">Caption</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+                        <div>
+                            <label class="text-sm text-gray-600">CTA</label>
+                            <select x-model="captionOptions.cta" class="w-full mt-1 px-3 py-2 border rounded-lg">
+                                <option value="">None</option>
+                                <option value="Follow for more">Follow for more</option>
+                                <option value="Save this">Save this</option>
+                                <option value="Comment your thoughts">Comment your thoughts</option>
+                                <option value="Share with a friend">Share with a friend</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-600">Tone</label>
+                            <select x-model="captionOptions.tone" class="w-full mt-1 px-3 py-2 border rounded-lg">
+                                <option value="">Default</option>
+                                <option value="Inspirational">Inspirational</option>
+                                <option value="Casual">Casual</option>
+                                <option value="Confident">Confident</option>
+                                <option value="Minimal">Minimal</option>
+                                <option value="Question">Question-driven</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-sm text-gray-600">Question (optional)</label>
+                            <input x-model="captionOptions.question" class="w-full mt-1 px-3 py-2 border rounded-lg" placeholder="Ask a question" />
+                        </div>
+                    </div>
+                    <button @click="generateCaption()" class="mt-4 bg-gray-900 text-white px-4 py-2 rounded-lg">Generate Caption (GPT)</button>
                     <textarea x-model="form.caption" rows="6" class="w-full mt-3 px-3 py-2 border rounded-lg"></textarea>
                     <textarea x-model="form.hashtags" rows="2" class="w-full mt-3 px-3 py-2 border rounded-lg" placeholder="#hashtags"></textarea>
                     <div class="flex gap-3 mt-4">
@@ -168,6 +196,7 @@ function contentApp() {
         characters: [],
         drafts: [],
         currentPost: null,
+        captionOptions: { cta: '', tone: '', question: '' },
         promptPreview: '',
         promptModel: '',
         referenceImageUrl: '',
@@ -241,6 +270,20 @@ function contentApp() {
                 this.promptModel = preview.model || '';
                 this.referenceImageUrl = preview.reference_image_url || '';
                 this.referenceImageOk = preview.reference_image_ok;
+            } catch (e) {
+                alert(e.message);
+            }
+        },
+        async generateCaption() {
+            if (!this.currentPost) return alert('Generate or load a post first');
+            try {
+                const result = await this.api(`/api/posts/${this.currentPost.id}/caption`, 'POST', {
+                    cta: this.captionOptions.cta,
+                    tone: this.captionOptions.tone,
+                    question: this.captionOptions.question
+                });
+                this.form.caption = result.caption || '';
+                this.form.hashtags = result.hashtags || '';
             } catch (e) {
                 alert(e.message);
             }

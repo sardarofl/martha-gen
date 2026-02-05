@@ -59,6 +59,14 @@
                         <input x-model="settings.google_api_key" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="AIza..." />
                         <button @click="testApi('gemini')" class="mt-2 text-xs bg-gray-100 px-2 py-1 rounded">Test</button>
                     </div>
+                    <div>
+                        <label class="text-sm">OpenAI API Key</label>
+                        <input x-model="settings.openai_api_key" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="sk-..." />
+                    </div>
+                    <div>
+                        <label class="text-sm">OpenAI Model</label>
+                        <input x-model="settings.openai_model" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="gpt-5.2" />
+                    </div>
                 </div>
             </div>
 

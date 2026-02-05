@@ -127,11 +127,29 @@ def upload_reference_image(id):
     save_path = os.path.join(upload_folder, filename)
     file.save(save_path)
 
-    url = request.host_url.rstrip('/') + f"/uploads/{filename}"
-    character.reference_image_url = url
+    local_url = request.host_url.rstrip('/') + f"/uploads/{filename}"
+    reference_url = local_url
+
+    from flask import current_app
+    replicate_key = Settings.get('replicate_api_token') or current_app.config['REPLICATE_API_TOKEN']
+    if replicate_key and replicate_key != 'YOUR_REPLICATE_TOKEN':
+        try:
+            import requests
+            with open(save_path, 'rb') as f:
+                files = {'content': (filename, f, 'application/octet-stream')}
+                headers = {'Authorization': f'Bearer {replicate_key}'}
+                resp = requests.post('https://api.replicate.com/v1/files', headers=headers, files=files, timeout=30)
+            if resp.status_code in (200, 201):
+                data = resp.json()
+                if data.get('url'):
+                    reference_url = data['url']
+        except Exception:
+            pass
+
+    character.reference_image_url = reference_url
     db.session.commit()
 
-    return jsonify({'reference_image_url': url}), 200
+    return jsonify({'reference_image_url': reference_url, 'local_url': local_url}), 200
 
 # Post routes
 @api_bp.route('/posts', methods=['GET'])

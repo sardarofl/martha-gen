@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Martha Gen Alpha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .sidebar-gradient { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); }
+    </style>
+</head>
+<body class="bg-gray-50" x-data="settingsApp()" x-init="init()">
+<div class="min-h-screen flex">
+    <aside class="sidebar-gradient w-64 fixed h-full z-20 transition-transform transform"
+           :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 lg:static'">
+        <div class="p-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center"><i class="fas fa-sparkles text-white text-lg"></i></div>
+                <span class="text-white font-bold text-xl">Martha Alpha</span>
+            </div>
+        </div>
+        <nav class="mt-6 px-4">
+            <a href="/dashboard" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition"><i class="fas fa-chart-pie w-5"></i><span>Dashboard</span></a>
+            <a href="/characters" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-user-circle w-5"></i><span>Characters</span></a>
+            <a href="/content" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-images w-5"></i><span>Content</span></a>
+            <a href="/scheduler" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-calendar-alt w-5"></i><span>Scheduler</span></a>
+            <a href="/analytics" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-chart-line w-5"></i><span>Analytics</span></a>
+            <a href="/settings" class="flex items-center space-x-3 text-white bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-cog w-5"></i><span>Settings</span></a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 lg:ml-0">
+        <header class="bg-white shadow-sm sticky top-0 z-10">
+            <div class="px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-600 hover:text-gray-900"><i class="fas fa-bars text-xl"></i></button>
+                    <h1 class="text-2xl font-bold text-gray-800">Settings</h1>
+                </div>
+                <button @click="save" class="bg-indigo-600 text-white px-4 py-2 rounded-lg">Save All</button>
+            </div>
+        </header>
+
+        <div class="p-6 space-y-6">
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold">API Keys</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <label class="text-sm">Replicate API Token</label>
+                        <input x-model="settings.replicate_api_token" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="r8_..." />
+                        <button @click="testApi('replicate')" class="mt-2 text-xs bg-gray-100 px-2 py-1 rounded">Test</button>
+                    </div>
+                    <div>
+                        <label class="text-sm">Gemini API Key</label>
+                        <input x-model="settings.google_api_key" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="AIza..." />
+                        <button @click="testApi('gemini')" class="mt-2 text-xs bg-gray-100 px-2 py-1 rounded">Test</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold">Social Media</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <label class="text-sm">Instagram Username</label>
+                        <input x-model="settings.instagram_username" class="w-full mt-2 px-3 py-2 border rounded-lg" />
+                        <label class="text-sm mt-2 block">Instagram Password</label>
+                        <input type="password" x-model="settings.instagram_password" class="w-full mt-2 px-3 py-2 border rounded-lg" />
+                        <button @click="testSocial('instagram')" class="mt-2 text-xs bg-gray-100 px-2 py-1 rounded">Test Login</button>
+                    </div>
+                    <div>
+                        <label class="text-sm">TikTok Username</label>
+                        <input x-model="settings.tiktok_username" class="w-full mt-2 px-3 py-2 border rounded-lg" />
+                        <label class="text-sm mt-2 block">TikTok Password</label>
+                        <input type="password" x-model="settings.tiktok_password" class="w-full mt-2 px-3 py-2 border rounded-lg" />
+                        <button @click="testSocial('tiktok')" class="mt-2 text-xs bg-gray-100 px-2 py-1 rounded">Save Credentials</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold">Automation</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <label class="text-sm">Auto Post Enabled</label>
+                        <select x-model="settings.auto_post_enabled" class="w-full mt-2 px-3 py-2 border rounded-lg">
+                            <option value="true">Enabled</option>
+                            <option value="false">Disabled</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-sm">Max Posts/Day</label>
+                        <input x-model="settings.max_posts_per_day" type="number" class="w-full mt-2 px-3 py-2 border rounded-lg" />
+                    </div>
+                    <div>
+                        <label class="text-sm">Post Times (comma separated)</label>
+                        <input x-model="settings.post_times" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="09:00,15:00,21:00" />
+                    </div>
+                    <div>
+                        <label class="text-sm">Default Character ID</label>
+                        <input x-model="settings.default_character_id" class="w-full mt-2 px-3 py-2 border rounded-lg" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold">Platform</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div>
+                        <label class="text-sm">Site Name</label>
+                        <input x-model="settings.site_name" class="w-full mt-2 px-3 py-2 border rounded-lg" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+function settingsApp(){
+    return {
+        sidebarOpen:false,
+        token: localStorage.getItem('access_token'),
+        settings: {},
+        async api(url, method='GET', body=null){
+            const opts = {method, headers:{'Authorization':`Bearer ${this.token}`,'Content-Type':'application/json'}};
+            if(body) opts.body=JSON.stringify(body);
+            const res = await fetch(url, opts); const data=await res.json();
+            if(!res.ok) throw new Error(data.error||'Request failed');
+            return data;
+        },
+        async init(){
+            if(!this.token) return window.location.href='/login';
+            this.settings = await this.api('/api/settings');
+        },
+        async save(){
+            await this.api('/api/settings','POST', this.settings);
+            alert('Settings saved');
+        },
+        async testApi(type){
+            const payload = type==='replicate' ? {type:'replicate', token:this.settings.replicate_api_token} : {type:'gemini', key:this.settings.google_api_key};
+            const res = await this.api('/api/settings/test-api','POST', payload);
+            alert(res.message);
+        },
+        async testSocial(platform){
+            const payload = platform==='instagram' ? {platform:'instagram', username:this.settings.instagram_username, password:this.settings.instagram_password} : {platform:'tiktok', username:this.settings.tiktok_username, password:this.settings.tiktok_password};
+            const res = await this.api('/api/settings/test-social','POST', payload);
+            alert(res.message || res.error);
+        }
+    }
+}
+</script>
+</body>
+</html>

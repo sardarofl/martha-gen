@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Martha Gen Alpha - AI Content Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .sidebar-gradient { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); }
+    </style>
+</head>
+<body class="bg-gray-50" x-data="{ sidebarOpen: false }">
+    <div class="min-h-screen flex">
+        <!-- Sidebar -->
+        <aside class="sidebar-gradient w-64 fixed h-full z-20 transition-transform transform"
+               :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 lg:static'">
+            <div class="p-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                        <i class="fas fa-sparkles text-white text-lg"></i>
+                    </div>
+                    <span class="text-white font-bold text-xl">Martha Alpha</span>
+                </div>
+            </div>
+            
+            <nav class="mt-6 px-4">
+                <a href="/dashboard" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition">
+                    <i class="fas fa-chart-pie w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/characters" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1">
+                    <i class="fas fa-user-circle w-5"></i>
+                    <span>Characters</span>
+                </a>
+                <a href="/content" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1">
+                    <i class="fas fa-images w-5"></i>
+                    <span>Content</span>
+                </a>
+                <a href="/scheduler" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1">
+                    <i class="fas fa-calendar-alt w-5"></i>
+                    <span>Scheduler</span>
+                </a>
+                <a href="/analytics" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1">
+                    <i class="fas fa-chart-line w-5"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="/settings" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1">
+                    <i class="fas fa-cog w-5"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            
+            <div class="absolute bottom-0 w-full p-4">
+                <div class="bg-white/10 rounded-lg p-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-pink-400 to-purple-500 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-white text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="text-white font-medium text-sm">Admin User</p>
+                            <p class="text-gray-400 text-xs">admin@martha.local</p>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="mt-3 w-full bg-red-500/20 text-red-300 hover:bg-red-500/30 py-2 rounded-lg text-sm transition">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="flex-1 lg:ml-0">
+            <!-- Header -->
+            <header class="bg-white shadow-sm sticky top-0 z-10">
+                <div class="px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-600 hover:text-gray-900">
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+                        <h1 class="text-2xl font-bold text-gray-800">Dashboard</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition">
+                            <i class="fas fa-plus"></i>
+                            <span>Create Content</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Content -->
+            <div class="p-6">
+                <!-- Welcome Banner -->
+                <div class="gradient-bg rounded-2xl p-8 text-white mb-8">
+                    <h2 class="text-3xl font-bold mb-2">Welcome to Martha Gen Alpha</h2>
+                    <p class="text-white/80">AI-powered content generation and social media automation platform.</p>
+                    <div class="mt-6 flex space-x-4">
+                        <a href="/characters" class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition">
+                            Setup Character
+                        </a>
+                        <a href="/content" class="bg-white hover:bg-gray-100 text-indigo-600 px-4 py-2 rounded-lg transition">
+                            Generate Content
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Total Posts</p>
+                                <p class="text-3xl font-bold text-gray-800 mt-1">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-images text-blue-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Published</p>
+                                <p class="text-3xl font-bold text-gray-800 mt-1">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Scheduled</p>
+                                <p class="text-3xl font-bold text-gray-800 mt-1">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-clock text-purple-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-500 text-sm">Drafts</p>
+                                <p class="text-3xl font-bold text-gray-800 mt-1">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-file-alt text-orange-600 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <a href="/characters" class="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-user-plus text-indigo-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-800">Create Character</p>
+                                    <p class="text-sm text-gray-500">Set up your AI influencer</p>
+                                </div>
+                            </a>
+                            <a href="/content" class="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                <div class="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-magic text-pink-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-800">Generate Content</p>
+                                    <p class="text-sm text-gray-500">Create AI images and captions</p>
+                                </div>
+                            </a>
+                            <a href="/scheduler" class="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-calendar-plus text-green-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-800">Schedule Posts</p>
+                                    <p class="text-sm text-gray-500">Plan your content calendar</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Recent Activity</h3>
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="fas fa-history text-4xl mb-3"></i>
+                            <p>No recent activity</p>
+                            <p class="text-sm">Start by creating your first character!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // Check if user is logged in
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+            window.location.href = '/login';
+        }
+        
+        function logout() {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            window.location.href = '/login';
+        }
+        
+        // Load stats from API
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                if (response.ok) {
+                    const stats = await response.json();
+                    // Update stats on page
+                    document.querySelectorAll('.text-3xl').forEach((el, i) => {
+                        const keys = ['total_posts', 'posted', 'scheduled', 'drafts'];
+                        if (stats[keys[i]]) el.textContent = stats[keys[i]];
+                    });
+                }
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+        
+        loadStats();
+    </script>
+</body>
+</html>

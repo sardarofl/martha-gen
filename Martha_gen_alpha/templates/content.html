@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content - Martha Gen Alpha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .sidebar-gradient { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); }
+    </style>
+</head>
+<body class="bg-gray-50" x-data="contentApp()" x-init="init()">
+<div class="min-h-screen flex">
+    <aside class="sidebar-gradient w-64 fixed h-full z-20 transition-transform transform"
+           :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 lg:static'">
+        <div class="p-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                    <i class="fas fa-sparkles text-white text-lg"></i>
+                </div>
+                <span class="text-white font-bold text-xl">Martha Alpha</span>
+            </div>
+        </div>
+        <nav class="mt-6 px-4">
+            <a href="/dashboard" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition">
+                <i class="fas fa-chart-pie w-5"></i><span>Dashboard</span>
+            </a>
+            <a href="/characters" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1">
+                <i class="fas fa-user-circle w-5"></i><span>Characters</span>
+            </a>
+            <a href="/content" class="flex items-center space-x-3 text-white bg-white/10 px-4 py-3 rounded-lg transition mt-1">
+                <i class="fas fa-images w-5"></i><span>Content</span>
+            </a>
+            <a href="/scheduler" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1">
+                <i class="fas fa-calendar-alt w-5"></i><span>Scheduler</span>
+            </a>
+            <a href="/analytics" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1">
+                <i class="fas fa-chart-line w-5"></i><span>Analytics</span>
+            </a>
+            <a href="/settings" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1">
+                <i class="fas fa-cog w-5"></i><span>Settings</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 lg:ml-0">
+        <header class="bg-white shadow-sm sticky top-0 z-10">
+            <div class="px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-600 hover:text-gray-900">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-2xl font-bold text-gray-800">Content Generator</h1>
+                </div>
+                <button @click="resetForm" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition">New Draft</button>
+            </div>
+        </header>
+
+        <div class="p-6 grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="xl:col-span-2 space-y-6">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h2 class="text-lg font-semibold text-gray-800">Generate Content</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <label class="text-sm font-medium text-gray-700">Character</label>
+                            <select x-model="form.character_id" class="w-full mt-2 px-3 py-2 border rounded-lg">
+                                <template x-for="c in characters" :key="c.id">
+                                    <option :value="c.id" x-text="c.name"></option>
+                                </template>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-700">Style</label>
+                            <input x-model="form.style" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="e.g., yoga outfit" />
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-700">Setting</label>
+                            <input x-model="form.setting" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="e.g., Cairo cafe" />
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-700">Schedule</label>
+                            <input type="datetime-local" x-model="form.scheduled_for" class="w-full mt-2 px-3 py-2 border rounded-lg" />
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-3 mt-6">
+                        <button @click="generate()" :disabled="loading" class="gradient-bg text-white px-5 py-2 rounded-lg">
+                            <span x-show="!loading">Generate</span>
+                            <span x-show="loading">Generating...</span>
+                        </button>
+                        <button @click="saveDraft()" class="bg-indigo-50 text-indigo-700 px-5 py-2 rounded-lg">Save Draft</button>
+                        <button @click="schedulePost()" class="bg-purple-50 text-purple-700 px-5 py-2 rounded-lg">Schedule</button>
+                        <button @click="postNow('instagram')" class="bg-pink-50 text-pink-700 px-5 py-2 rounded-lg">Post Instagram</button>
+                        <button @click="postNow('tiktok')" class="bg-gray-100 text-gray-700 px-5 py-2 rounded-lg">Post TikTok</button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm p-6" x-show="currentPost">
+                    <h2 class="text-lg font-semibold text-gray-800">Caption</h2>
+                    <textarea x-model="form.caption" rows="6" class="w-full mt-3 px-3 py-2 border rounded-lg"></textarea>
+                    <textarea x-model="form.hashtags" rows="2" class="w-full mt-3 px-3 py-2 border rounded-lg" placeholder="#hashtags"></textarea>
+                    <div class="flex gap-3 mt-4">
+                        <button @click="copyCaption()" class="bg-gray-100 px-4 py-2 rounded-lg">Copy</button>
+                        <button @click="saveDraft()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg">Update Draft</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h2 class="text-lg font-semibold text-gray-800">Preview</h2>
+                    <div class="mt-4 border rounded-lg overflow-hidden bg-gray-50">
+                        <img x-show="currentPost && currentPost.local_path" :src="imageSrc" class="w-full" />
+                        <div x-show="!currentPost || !currentPost.local_path" class="p-6 text-gray-400 text-center">No image yet</div>
+                    </div>
+                    <div class="mt-4 text-sm text-gray-600" x-text="currentPost ? currentPost.status : ''"></div>
+                    <a x-show="currentPost && currentPost.local_path" :href="imageSrc" download class="inline-block mt-3 text-indigo-600">Download</a>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h2 class="text-lg font-semibold text-gray-800">Recent Drafts</h2>
+                    <div class="mt-4 space-y-3">
+                        <template x-for="p in drafts" :key="p.id">
+                            <div class="p-3 border rounded-lg hover:bg-gray-50 cursor-pointer" @click="loadPost(p)">
+                                <div class="text-sm font-medium" x-text="p.style + ' • ' + p.setting"></div>
+                                <div class="text-xs text-gray-500" x-text="p.status"></div>
+                            </div>
+                        </template>
+                        <div x-show="drafts.length === 0" class="text-sm text-gray-400">No drafts yet</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+function contentApp() {
+    return {
+        sidebarOpen: false,
+        loading: false,
+        characters: [],
+        drafts: [],
+        currentPost: null,
+        form: { character_id: '', style: '', setting: '', caption: '', hashtags: '', scheduled_for: '' },
+        token: localStorage.getItem('access_token'),
+        get imageSrc() {
+            if (!this.currentPost || !this.currentPost.local_path) return '';
+            return '/' + this.currentPost.local_path;
+        },
+        async init() {
+            if (!this.token) return window.location.href = '/login';
+            await this.loadCharacters();
+            await this.loadDrafts();
+        },
+        async api(url, method='GET', body=null) {
+            const opts = { method, headers: { 'Authorization': `Bearer ${this.token}`, 'Content-Type': 'application/json' } };
+            if (body) opts.body = JSON.stringify(body);
+            const res = await fetch(url, opts);
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Request failed');
+            return data;
+        },
+        async loadCharacters() {
+            this.characters = await this.api('/api/characters');
+            if (this.characters.length && !this.form.character_id) this.form.character_id = this.characters[0].id;
+        },
+        async loadDrafts() {
+            this.drafts = await this.api('/api/posts?status=draft');
+        },
+        async generate() {
+            this.loading = true;
+            try {
+                const post = await this.api('/api/posts', 'POST', {
+                    character_id: this.form.character_id,
+                    style: this.form.style,
+                    setting: this.form.setting,
+                    caption: this.form.caption,
+                    hashtags: this.form.hashtags
+                });
+                const generated = await this.api(`/api/posts/${post.id}/generate`, 'POST');
+                this.currentPost = generated.post;
+                this.form.caption = this.currentPost.caption || '';
+                this.form.hashtags = this.currentPost.hashtags || '';
+                await this.loadDrafts();
+            } catch (e) {
+                alert(e.message);
+            } finally {
+                this.loading = false;
+            }
+        },
+        async saveDraft() {
+            if (!this.currentPost) return alert('Generate or load a post first');
+            const updated = await this.api(`/api/posts/${this.currentPost.id}`, 'PUT', {
+                caption: this.form.caption,
+                hashtags: this.form.hashtags,
+                style: this.form.style,
+                setting: this.form.setting
+            });
+            this.currentPost = updated;
+            await this.loadDrafts();
+        },
+        async schedulePost() {
+            if (!this.currentPost) return alert('Generate or load a post first');
+            if (!this.form.scheduled_for) return alert('Pick a schedule time');
+            const updated = await this.api(`/api/posts/${this.currentPost.id}/schedule`, 'POST', {
+                scheduled_for: new Date(this.form.scheduled_for).toISOString()
+            });
+            this.currentPost = updated;
+            await this.loadDrafts();
+        },
+        async postNow(platform) {
+            if (!this.currentPost) return alert('Generate or load a post first');
+            const url = platform === 'instagram' ? `/api/posts/${this.currentPost.id}/post/instagram` : `/api/posts/${this.currentPost.id}/post/tiktok`;
+            try {
+                const result = await this.api(url, 'POST');
+                alert(result.message);
+            } catch (e) {
+                alert(e.message);
+            }
+        },
+        loadPost(p) {
+            this.currentPost = p;
+            this.form.style = p.style || '';
+            this.form.setting = p.setting || '';
+            this.form.caption = p.caption || '';
+            this.form.hashtags = p.hashtags || '';
+        },
+        resetForm() {
+            this.currentPost = null;
+            this.form = { character_id: this.characters[0]?.id || '', style: '', setting: '', caption: '', hashtags: '', scheduled_for: '' };
+        },
+        copyCaption() {
+            const text = (this.form.caption || '') + '\n\n' + (this.form.hashtags || '');
+            navigator.clipboard.writeText(text);
+        }
+    }
+}
+</script>
+</body>
+</html>

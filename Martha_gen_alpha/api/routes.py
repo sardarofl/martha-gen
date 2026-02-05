@@ -1,0 +1,461 @@
+# api/routes.py
+from flask import Blueprint, request, jsonify
+from flask_jwt_extended import jwt_required, get_jwt_identity
+from models import db, User, Character, Post, Settings, ActivityLog
+from utils.ai_generator import AIGenerator
+from datetime import datetime, timedelta
+import os
+
+api_bp = Blueprint('api', __name__, url_prefix='/api')
+
+# Auth routes
+@api_bp.route('/auth/register', methods=['POST'])
+def register():
+    data = request.get_json()
+    
+    if User.query.filter_by(username=data['username']).first():
+        return jsonify({'error': 'Username already exists'}), 400
+    
+    if User.query.filter_by(email=data['email']).first():
+        return jsonify({'error': 'Email already exists'}), 400
+    
+    user = User(username=data['username'], email=data['email'])
+    user.set_password(data['password'])
+    
+    db.session.add(user)
+    db.session.commit()
+    
+    # Log activity
+    log = ActivityLog(action='User registered', details=f"User {user.username} created", status='success')
+    db.session.add(log)
+    db.session.commit()
+    
+    return jsonify({'message': 'User created successfully', 'user': user.to_dict()}), 201
+
+@api_bp.route('/auth/login', methods=['POST'])
+def login():
+    data = request.get_json()
+    user = User.query.filter_by(username=data['username']).first()
+    
+    if user and user.check_password(data['password']):
+        from flask_jwt_extended import create_access_token, create_refresh_token
+        
+        user.last_login = datetime.utcnow()
+        db.session.commit()
+        
+        access_token = create_access_token(identity=user.id)
+        refresh_token = create_refresh_token(identity=user.id)
+        
+        return jsonify({
+            'access_token': access_token,
+            'refresh_token': refresh_token,
+            'user': user.to_dict()
+        }), 200
+    
+    return jsonify({'error': 'Invalid credentials'}), 401
+
+# Character routes
+@api_bp.route('/characters', methods=['GET'])
+@jwt_required()
+def get_characters():
+    user_id = get_jwt_identity()
+    characters = Character.query.filter_by(user_id=user_id).all()
+    return jsonify([c.to_dict() for c in characters]), 200
+
+@api_bp.route('/characters', methods=['POST'])
+@jwt_required()
+def create_character():
+    user_id = get_jwt_identity()
+    data = request.get_json()
+    
+    character = Character(
+        name=data['name'],
+        age=data.get('age'),
+        location=data.get('location'),
+        bio=data.get('bio'),
+        personality=data.get('personality'),
+        instagram_handle=data.get('instagram_handle'),
+        tiktok_handle=data.get('tiktok_handle'),
+        user_id=user_id
+    )
+    
+    db.session.add(character)
+    db.session.commit()
+    
+    return jsonify(character.to_dict()), 201
+
+@api_bp.route('/characters/<int:id>', methods=['GET'])
+@jwt_required()
+def get_character(id):
+    user_id = get_jwt_identity()
+    character = Character.query.filter_by(id=id, user_id=user_id).first_or_404()
+    return jsonify(character.to_dict()), 200
+
+# Post routes
+@api_bp.route('/posts', methods=['GET'])
+@jwt_required()
+def get_posts():
+    user_id = get_jwt_identity()
+    status = request.args.get('status')
+    limit = request.args.get('limit', type=int)
+    sort = request.args.get('sort', 'created_at')
+    order = request.args.get('order', 'desc')
+    
+    query = Post.query.filter_by(user_id=user_id)
+    if status:
+        query = query.filter_by(status=status)
+    
+    sort_col = Post.created_at
+    if sort == 'likes':
+        sort_col = Post.likes
+    elif sort == 'views':
+        sort_col = Post.views
+    
+    if order == 'asc':
+        query = query.order_by(sort_col.asc())
+    else:
+        query = query.order_by(sort_col.desc())
+    
+    if limit:
+        query = query.limit(limit)
+    
+    posts = query.all()
+    return jsonify([p.to_dict() for p in posts]), 200
+
+@api_bp.route('/posts', methods=['POST'])
+@jwt_required()
+def create_post():
+    user_id = get_jwt_identity()
+    data = request.get_json()
+    
+    post = Post(
+        caption=data.get('caption'),
+        hashtags=data.get('hashtags'),
+        style=data.get('style'),
+        setting=data.get('setting'),
+        character_id=data['character_id'],
+        user_id=user_id,
+        status='draft'
+    )
+    
+    db.session.add(post)
+    db.session.commit()
+    
+    return jsonify(post.to_dict()), 201
+
+@api_bp.route('/posts/<int:id>', methods=['PUT'])
+@jwt_required()
+def update_post(id):
+    user_id = get_jwt_identity()
+    post = Post.query.filter_by(id=id, user_id=user_id).first_or_404()
+    data = request.get_json()
+
+    for field in ['caption', 'hashtags', 'style', 'setting', 'status']:
+        if field in data:
+            setattr(post, field, data[field])
+
+    db.session.commit()
+    return jsonify(post.to_dict()), 200
+
+@api_bp.route('/posts/<int:id>', methods=['DELETE'])
+@jwt_required()
+def delete_post(id):
+    user_id = get_jwt_identity()
+    post = Post.query.filter_by(id=id, user_id=user_id).first_or_404()
+    db.session.delete(post)
+    db.session.commit()
+    return jsonify({'message': 'Post deleted'}), 200
+
+@api_bp.route('/posts/<int:id>/schedule', methods=['POST'])
+@jwt_required()
+def schedule_post(id):
+    user_id = get_jwt_identity()
+    post = Post.query.filter_by(id=id, user_id=user_id).first_or_404()
+    data = request.get_json()
+    schedule_time = data.get('scheduled_for')
+    if not schedule_time:
+        return jsonify({'error': 'scheduled_for required'}), 400
+
+    schedule_time = schedule_time.replace('Z','')
+    post.scheduled_for = datetime.fromisoformat(schedule_time)
+    post.status = 'scheduled'
+    db.session.commit()
+    return jsonify(post.to_dict()), 200
+
+@api_bp.route('/posts/<int:id>/post/instagram', methods=['POST'])
+@jwt_required()
+def post_to_ig(id):
+    user_id = get_jwt_identity()
+    post = Post.query.filter_by(id=id, user_id=user_id).first_or_404()
+    caption = (post.caption or '') + '\n\n' + (post.hashtags or '')
+    from utils.social_poster import InstagramPoster
+    ig_user = Settings.get('instagram_username')
+    ig_pass = Settings.get('instagram_password')
+    poster = InstagramPoster(username=ig_user, password=ig_pass)
+    ok, url = poster.post_photo(post.local_path, caption)
+    if ok:
+        post.instagram_posted = True
+        post.instagram_url = url
+        post.instagram_posted_at = datetime.utcnow()
+        post.status = 'posted'
+        post.posted_at = datetime.utcnow()
+        db.session.commit()
+        return jsonify({'message': 'Posted to Instagram', 'url': url}), 200
+    return jsonify({'error': url}), 500
+
+@api_bp.route('/posts/<int:id>/post/tiktok', methods=['POST'])
+@jwt_required()
+def post_to_tt(id):
+    user_id = get_jwt_identity()
+    post = Post.query.filter_by(id=id, user_id=user_id).first_or_404()
+    caption = (post.caption or '') + '\n\n' + (post.hashtags or '')
+    from utils.social_poster import TikTokPoster
+    tt_user = Settings.get('tiktok_username')
+    tt_pass = Settings.get('tiktok_password')
+    poster = TikTokPoster(username=tt_user, password=tt_pass)
+    ok, url = poster.post(post.local_path, caption)
+    if ok:
+        post.tiktok_posted = True
+        post.tiktok_url = url
+        post.tiktok_posted_at = datetime.utcnow()
+        post.status = 'posted'
+        post.posted_at = datetime.utcnow()
+        db.session.commit()
+        return jsonify({'message': 'Posted to TikTok', 'url': url}), 200
+    return jsonify({'error': url}), 500
+
+@api_bp.route('/posts/<int:id>/generate', methods=['POST'])
+@jwt_required()
+def generate_post_content(id):
+    """Generate AI image and caption for a post"""
+    user_id = get_jwt_identity()
+    post = Post.query.filter_by(id=id, user_id=user_id).first_or_404()
+    character = Character.query.get(post.character_id)
+    
+    # Initialize AI generator
+    from flask import current_app
+    replicate_key = Settings.get('replicate_api_token') or current_app.config['REPLICATE_API_TOKEN']
+    gemini_key = Settings.get('google_api_key') or current_app.config['GOOGLE_API_KEY']
+    ai = AIGenerator(replicate_key, gemini_key)
+    
+    # Generate caption if not exists
+    if not post.caption:
+        char_dict = {
+            'name': character.name,
+            'age': character.age,
+            'location': character.location
+        }
+        caption_result = ai.generate_caption(char_dict, post.style, post.setting)
+        if caption_result['success']:
+            post.caption = caption_result['caption']
+            post.hashtags = caption_result['hashtags']
+    
+    # Generate image
+    import time
+    timestamp = int(time.time())
+    output_path = f"uploads/post_{post.id}_{timestamp}.webp"
+    
+    char_dict = {
+        'name': character.name,
+        'age': character.age,
+        'location': character.location
+    }
+    
+    image_result = ai.generate_image(char_dict, post.style, post.setting, output_path)
+    
+    if image_result['success']:
+        post.image_url = image_result['image_url']
+        post.local_path = output_path
+        db.session.commit()
+        
+        return jsonify({
+            'message': 'Content generated successfully',
+            'post': post.to_dict()
+        }), 200
+    else:
+        return jsonify({'error': image_result['error']}), 500
+
+# Dashboard stats
+@api_bp.route('/stats', methods=['GET'])
+@jwt_required()
+def get_stats():
+    user_id = get_jwt_identity()
+    
+    total_posts = Post.query.filter_by(user_id=user_id).count()
+    posted_posts = Post.query.filter_by(user_id=user_id, instagram_posted=True).count()
+    draft_posts = Post.query.filter_by(user_id=user_id, status='draft').count()
+    scheduled_posts = Post.query.filter_by(user_id=user_id, status='scheduled').count()
+    
+    total_likes = db.session.query(db.func.sum(Post.likes)).filter_by(user_id=user_id).scalar() or 0
+    total_comments = db.session.query(db.func.sum(Post.comments)).filter_by(user_id=user_id).scalar() or 0
+    
+    return jsonify({
+        'total_posts': total_posts,
+        'posted': posted_posts,
+        'drafts': draft_posts,
+        'scheduled': scheduled_posts,
+        'total_likes': total_likes,
+        'total_comments': total_comments
+    }), 200
+
+# Activity log
+@api_bp.route('/activity', methods=['GET'])
+@jwt_required()
+def get_activity():
+    user_id = get_jwt_identity()
+    limit = request.args.get('limit', 20, type=int)
+    
+    logs = ActivityLog.query.filter_by(user_id=user_id)\
+        .order_by(ActivityLog.created_at.desc())\
+        .limit(limit).all()
+    
+    return jsonify([log.to_dict() for log in logs]), 200
+
+# Settings
+@api_bp.route('/settings', methods=['GET'])
+@jwt_required()
+def get_settings():
+    return jsonify({
+        'auto_post_enabled': Settings.get('auto_post_enabled', 'true'),
+        'default_character_id': Settings.get('default_character_id'),
+        'site_name': Settings.get('site_name', 'Martha Gen Alpha'),
+        'max_posts_per_day': Settings.get('max_posts_per_day', '5'),
+        'post_times': Settings.get('post_times', '09:00,15:00,21:00'),
+        'replicate_api_token': Settings.get('replicate_api_token', ''),
+        'google_api_key': Settings.get('google_api_key', ''),
+        'instagram_username': Settings.get('instagram_username', ''),
+        'instagram_password': Settings.get('instagram_password', ''),
+        'tiktok_username': Settings.get('tiktok_username', ''),
+        'tiktok_password': Settings.get('tiktok_password', ''),
+    }), 200
+
+@api_bp.route('/settings', methods=['POST'])
+@jwt_required()
+def update_settings():
+    user_id = get_jwt_identity()
+    user = User.query.get(user_id)
+    
+    if not user.is_admin:
+        return jsonify({'error': 'Admin access required'}), 403
+    
+    data = request.get_json()
+    for key, value in data.items():
+        Settings.set(key, value)
+    
+    return jsonify({'message': 'Settings updated'}), 200
+
+@api_bp.route('/settings/test-api', methods=['POST'])
+@jwt_required()
+def test_api_keys():
+    data = request.get_json()
+    test_type = data.get('type')
+    
+    if test_type == 'replicate':
+        token = data.get('token')
+        if not token:
+            return jsonify({'error': 'Token required'}), 400
+        try:
+            import requests
+            resp = requests.get('https://api.replicate.com/v1/account', headers={'Authorization': f'Token {token}'}, timeout=20)
+            if resp.status_code == 200:
+                return jsonify({'message': 'Replicate key valid'}), 200
+            return jsonify({'error': resp.text}), 400
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+    
+    if test_type == 'gemini':
+        key = data.get('key')
+        if not key:
+            return jsonify({'error': 'Key required'}), 400
+        try:
+            import requests
+            url = f'https://generativelanguage.googleapis.com/v1beta/models?key={key}'
+            resp = requests.get(url, timeout=20)
+            if resp.status_code == 200:
+                return jsonify({'message': 'Gemini key valid'}), 200
+            return jsonify({'error': resp.text}), 400
+        except Exception as e:
+            return jsonify({'error': str(e)}), 500
+    
+    return jsonify({'error': 'Invalid test type'}), 400
+
+@api_bp.route('/settings/test-social', methods=['POST'])
+@jwt_required()
+def test_social_login():
+    data = request.get_json()
+    platform = data.get('platform')
+    if platform == 'instagram':
+        from utils.social_poster import InstagramPoster
+        poster = InstagramPoster(username=data.get('username'), password=data.get('password'))
+        ok, msg = poster.login()
+        if ok:
+            return jsonify({'message': 'Instagram login successful'}), 200
+        return jsonify({'error': msg}), 400
+    if platform == 'tiktok':
+        username = data.get('username')
+        password = data.get('password')
+        if username and password:
+            return jsonify({'message': 'TikTok credentials saved'}), 200
+        return jsonify({'error': 'TikTok credentials required'}), 400
+    return jsonify({'error': 'Invalid platform'}), 400
+
+# Analytics
+@api_bp.route('/analytics/overview', methods=['GET'])
+@jwt_required()
+def analytics_overview():
+    user_id = get_jwt_identity()
+    total_posts = Post.query.filter_by(user_id=user_id).count()
+    total_likes = db.session.query(db.func.sum(Post.likes)).filter_by(user_id=user_id).scalar() or 0
+    total_comments = db.session.query(db.func.sum(Post.comments)).filter_by(user_id=user_id).scalar() or 0
+    total_views = db.session.query(db.func.sum(Post.views)).filter_by(user_id=user_id).scalar() or 0
+    posted = Post.query.filter_by(user_id=user_id, status='posted').count()
+    scheduled = Post.query.filter_by(user_id=user_id, status='scheduled').count()
+    drafts = Post.query.filter_by(user_id=user_id, status='draft').count()
+
+    return jsonify({
+        'total_posts': total_posts,
+        'total_likes': total_likes,
+        'total_comments': total_comments,
+        'total_views': total_views,
+        'posted': posted,
+        'scheduled': scheduled,
+        'drafts': drafts
+    }), 200
+
+@api_bp.route('/analytics/posts', methods=['GET'])
+@jwt_required()
+def analytics_posts():
+    user_id = get_jwt_identity()
+    days = request.args.get('days', 30, type=int)
+    start = datetime.utcnow() - timedelta(days=days)
+    posts = Post.query.filter(Post.user_id == user_id, Post.created_at >= start).all()
+    data = {}
+    for p in posts:
+        day = p.created_at.strftime('%Y-%m-%d')
+        data[day] = data.get(day, 0) + 1
+    return jsonify(data), 200
+
+@api_bp.route('/analytics/engagement', methods=['GET'])
+@jwt_required()
+def analytics_engagement():
+    user_id = get_jwt_identity()
+    days = request.args.get('days', 30, type=int)
+    start = datetime.utcnow() - timedelta(days=days)
+    posts = Post.query.filter(Post.user_id == user_id, Post.created_at >= start).all()
+    data = {}
+    for p in posts:
+        day = p.created_at.strftime('%Y-%m-%d')
+        if day not in data:
+            data[day] = {'likes': 0, 'comments': 0, 'views': 0}
+        data[day]['likes'] += p.likes
+        data[day]['comments'] += p.comments
+        data[day]['views'] += p.views
+    return jsonify(data), 200
+
+@api_bp.route('/analytics/status', methods=['GET'])
+@jwt_required()
+def analytics_status():
+    user_id = get_jwt_identity()
+    statuses = ['draft', 'scheduled', 'posted', 'failed']
+    counts = {s: Post.query.filter_by(user_id=user_id, status=s).count() for s in statuses}
+    return jsonify(counts), 200

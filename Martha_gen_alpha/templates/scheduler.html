@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scheduler - Martha Gen Alpha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .sidebar-gradient { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); }
+    </style>
+</head>
+<body class="bg-gray-50" x-data="schedulerApp()" x-init="init()">
+<div class="min-h-screen flex">
+    <aside class="sidebar-gradient w-64 fixed h-full z-20 transition-transform transform"
+           :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 lg:static'">
+        <div class="p-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center">
+                    <i class="fas fa-sparkles text-white text-lg"></i>
+                </div>
+                <span class="text-white font-bold text-xl">Martha Alpha</span>
+            </div>
+        </div>
+        <nav class="mt-6 px-4">
+            <a href="/dashboard" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition"><i class="fas fa-chart-pie w-5"></i><span>Dashboard</span></a>
+            <a href="/characters" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-user-circle w-5"></i><span>Characters</span></a>
+            <a href="/content" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-images w-5"></i><span>Content</span></a>
+            <a href="/scheduler" class="flex items-center space-x-3 text-white bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-calendar-alt w-5"></i><span>Scheduler</span></a>
+            <a href="/analytics" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-chart-line w-5"></i><span>Analytics</span></a>
+            <a href="/settings" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-cog w-5"></i><span>Settings</span></a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 lg:ml-0">
+        <header class="bg-white shadow-sm sticky top-0 z-10">
+            <div class="px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-600 hover:text-gray-900"><i class="fas fa-bars text-xl"></i></button>
+                    <h1 class="text-2xl font-bold text-gray-800">Scheduler</h1>
+                </div>
+                <button @click="openScheduleModal(null)" class="bg-indigo-600 text-white px-4 py-2 rounded-lg">Schedule New</button>
+            </div>
+        </header>
+
+        <div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-xl shadow-sm p-6">
+                <div class="flex items-center justify-between">
+                    <button @click="prevMonth" class="px-3 py-2 bg-gray-100 rounded">Prev</button>
+                    <div class="font-semibold text-gray-800" x-text="monthLabel"></div>
+                    <button @click="nextMonth" class="px-3 py-2 bg-gray-100 rounded">Next</button>
+                </div>
+                <div class="grid grid-cols-7 gap-2 mt-4 text-xs text-gray-500">
+                    <template x-for="d in ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']"><div class="text-center" x-text="d"></div></template>
+                </div>
+                <div class="grid grid-cols-7 gap-2 mt-2">
+                    <template x-for="day in calendarDays" :key="day.date">
+                        <div class="border rounded-lg p-2 min-h-[90px] bg-gray-50" :class="day.current ? 'bg-white border-indigo-200' : ''">
+                            <div class="text-xs text-gray-600" x-text="day.label"></div>
+                            <template x-for="p in day.posts" :key="p.id">
+                                <div class="mt-1 text-xs bg-indigo-50 text-indigo-700 rounded px-1" @click="openScheduleModal(p)" x-text="p.style"></div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h2 class="text-lg font-semibold text-gray-800">Scheduled Queue</h2>
+                <div class="mt-4 space-y-3">
+                    <template x-for="p in scheduled" :key="p.id">
+                        <div class="border rounded-lg p-3">
+                            <div class="text-sm font-medium" x-text="p.style + ' • ' + p.setting"></div>
+                            <div class="text-xs text-gray-500" x-text="new Date(p.scheduled_for).toLocaleString()"></div>
+                            <div class="flex gap-2 mt-2">
+                                <button class="text-xs bg-gray-100 px-2 py-1 rounded" @click="openScheduleModal(p)">Edit</button>
+                                <button class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded" @click="deletePost(p.id)">Delete</button>
+                            </div>
+                        </div>
+                    </template>
+                    <div x-show="scheduled.length===0" class="text-sm text-gray-400">No scheduled posts</div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div x-show="showModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl p-6 w-full max-w-lg" @click.away="showModal=false">
+        <h3 class="text-lg font-semibold">Schedule Post</h3>
+        <div class="mt-4">
+            <label class="text-sm">Post</label>
+            <select x-model="modal.post_id" class="w-full mt-2 px-3 py-2 border rounded-lg">
+                <template x-for="p in drafts" :key="p.id">
+                    <option :value="p.id" x-text="p.style + ' • ' + p.setting"></option>
+                </template>
+            </select>
+        </div>
+        <div class="mt-4">
+            <label class="text-sm">Schedule time</label>
+            <input type="datetime-local" x-model="modal.scheduled_for" class="w-full mt-2 px-3 py-2 border rounded-lg" />
+        </div>
+        <div class="flex gap-3 mt-6">
+            <button class="flex-1 bg-gray-100 py-2 rounded" @click="showModal=false">Cancel</button>
+            <button class="flex-1 bg-indigo-600 text-white py-2 rounded" @click="saveSchedule">Save</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function schedulerApp(){
+    return {
+        sidebarOpen:false,
+        token: localStorage.getItem('access_token'),
+        scheduled: [],
+        drafts: [],
+        showModal:false,
+        modal: { post_id: '', scheduled_for: '' },
+        currentMonth: new Date(),
+        calendarDays: [],
+        get monthLabel(){ return this.currentMonth.toLocaleString('default',{month:'long',year:'numeric'}); },
+        async init(){
+            if(!this.token) return window.location.href='/login';
+            await this.loadPosts();
+            this.buildCalendar();
+        },
+        async api(url, method='GET', body=null){
+            const opts = {method, headers:{'Authorization':`Bearer ${this.token}`,'Content-Type':'application/json'}};
+            if(body) opts.body=JSON.stringify(body);
+            const res = await fetch(url, opts); const data= await res.json();
+            if(!res.ok) throw new Error(data.error||'Request failed');
+            return data;
+        },
+        async loadPosts(){
+            this.scheduled = await this.api('/api/posts?status=scheduled');
+            this.drafts = await this.api('/api/posts?status=draft');
+        },
+        buildCalendar(){
+            const year = this.currentMonth.getFullYear();
+            const month = this.currentMonth.getMonth();
+            const first = new Date(year, month, 1);
+            const start = new Date(first); start.setDate(first.getDate() - first.getDay());
+            this.calendarDays = [];
+            for(let i=0;i<42;i++){
+                const d = new Date(start); d.setDate(start.getDate()+i);
+                const dayPosts = this.scheduled.filter(p => new Date(p.scheduled_for).toDateString()===d.toDateString());
+                this.calendarDays.push({date:d.toISOString(), label:d.getDate(), current:d.getMonth()===month, posts: dayPosts});
+            }
+        },
+        prevMonth(){ this.currentMonth.setMonth(this.currentMonth.getMonth()-1); this.buildCalendar(); },
+        nextMonth(){ this.currentMonth.setMonth(this.currentMonth.getMonth()+1); this.buildCalendar(); },
+        openScheduleModal(p){
+            this.showModal=true;
+            if(p){ this.modal.post_id=p.id; this.modal.scheduled_for=new Date(p.scheduled_for).toISOString().slice(0,16);} 
+            else { this.modal.post_id=this.drafts[0]?.id || ''; this.modal.scheduled_for=''; }
+        },
+        async saveSchedule(){
+            if(!this.modal.post_id||!this.modal.scheduled_for) return alert('Pick post and time');
+            await this.api(`/api/posts/${this.modal.post_id}/schedule`,'POST',{scheduled_for:new Date(this.modal.scheduled_for).toISOString()});
+            this.showModal=false; await this.loadPosts(); this.buildCalendar();
+        },
+        async deletePost(id){
+            await this.api(`/api/posts/${id}`,'DELETE');
+            await this.loadPosts(); this.buildCalendar();
+        }
+    }
+}
+</script>
+</body>
+</html>

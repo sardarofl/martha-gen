@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - Martha Gen Alpha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .sidebar-gradient { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%); }
+    </style>
+</head>
+<body class="bg-gray-50" x-data="analyticsApp()" x-init="init()">
+<div class="min-h-screen flex">
+    <aside class="sidebar-gradient w-64 fixed h-full z-20 transition-transform transform"
+           :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0 lg:static'">
+        <div class="p-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 gradient-bg rounded-lg flex items-center justify-center"><i class="fas fa-sparkles text-white text-lg"></i></div>
+                <span class="text-white font-bold text-xl">Martha Alpha</span>
+            </div>
+        </div>
+        <nav class="mt-6 px-4">
+            <a href="/dashboard" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition"><i class="fas fa-chart-pie w-5"></i><span>Dashboard</span></a>
+            <a href="/characters" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-user-circle w-5"></i><span>Characters</span></a>
+            <a href="/content" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-images w-5"></i><span>Content</span></a>
+            <a href="/scheduler" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-calendar-alt w-5"></i><span>Scheduler</span></a>
+            <a href="/analytics" class="flex items-center space-x-3 text-white bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-chart-line w-5"></i><span>Analytics</span></a>
+            <a href="/settings" class="flex items-center space-x-3 text-gray-300 hover:text-white hover:bg-white/10 px-4 py-3 rounded-lg transition mt-1"><i class="fas fa-cog w-5"></i><span>Settings</span></a>
+        </nav>
+    </aside>
+
+    <main class="flex-1 lg:ml-0">
+        <header class="bg-white shadow-sm sticky top-0 z-10">
+            <div class="px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden text-gray-600 hover:text-gray-900"><i class="fas fa-bars text-xl"></i></button>
+                    <h1 class="text-2xl font-bold text-gray-800">Analytics</h1>
+                </div>
+                <button @click="exportCSV" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg">Export CSV</button>
+            </div>
+        </header>
+
+        <div class="p-6 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <template x-for="card in overviewCards" :key="card.label">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <p class="text-gray-500 text-sm" x-text="card.label"></p>
+                        <p class="text-3xl font-bold text-gray-800" x-text="card.value"></p>
+                    </div>
+                </template>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h2 class="text-lg font-semibold text-gray-800">Posts Over Time</h2>
+                    <canvas id="postsChart" class="mt-4"></canvas>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h2 class="text-lg font-semibold text-gray-800">Engagement</h2>
+                    <canvas id="engagementChart" class="mt-4"></canvas>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h2 class="text-lg font-semibold text-gray-800">Status Distribution</h2>
+                    <canvas id="statusChart" class="mt-4"></canvas>
+                </div>
+                <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h2 class="text-lg font-semibold text-gray-800">Top Posts</h2>
+                    <div class="mt-4 space-y-3">
+                        <template x-for="p in topPosts" :key="p.id">
+                            <div class="border rounded-lg p-3">
+                                <div class="text-sm font-medium" x-text="p.style + ' • ' + p.setting"></div>
+                                <div class="text-xs text-gray-500">Likes: <span x-text="p.likes"></span> • Views: <span x-text="p.views"></span></div>
+                            </div>
+                        </template>
+                        <div x-show="topPosts.length===0" class="text-sm text-gray-400">No data yet</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+function analyticsApp(){
+    return {
+        sidebarOpen:false,
+        token: localStorage.getItem('access_token'),
+        overviewCards: [],
+        topPosts: [],
+        async api(url){
+            const res = await fetch(url, {headers:{'Authorization':`Bearer ${this.token}`}});
+            const data = await res.json();
+            if(!res.ok) throw new Error(data.error||'Request failed');
+            return data;
+        },
+        async init(){
+            if(!this.token) return window.location.href='/login';
+            const overview = await this.api('/api/analytics/overview');
+            this.overviewCards = [
+                {label:'Total Posts', value: overview.total_posts},
+                {label:'Likes', value: overview.total_likes},
+                {label:'Comments', value: overview.total_comments},
+                {label:'Views', value: overview.total_views}
+            ];
+            this.topPosts = await this.api('/api/posts?limit=5&sort=likes');
+            await this.renderCharts();
+        },
+        async renderCharts(){
+            const posts = await this.api('/api/analytics/posts');
+            const engagement = await this.api('/api/analytics/engagement');
+            const status = await this.api('/api/analytics/status');
+
+            const labels = Object.keys(posts).sort();
+            const postCounts = labels.map(l => posts[l]);
+
+            new Chart(document.getElementById('postsChart'), {
+                type:'line',
+                data:{labels, datasets:[{label:'Posts', data: postCounts, borderColor:'#6366f1', fill:false}]}
+            });
+
+            const engLabels = Object.keys(engagement).sort();
+            const likes = engLabels.map(l => engagement[l].likes);
+            const comments = engLabels.map(l => engagement[l].comments);
+            const views = engLabels.map(l => engagement[l].views);
+
+            new Chart(document.getElementById('engagementChart'), {
+                type:'line',
+                data:{labels: engLabels, datasets:[
+                    {label:'Likes', data: likes, borderColor:'#ec4899'},
+                    {label:'Comments', data: comments, borderColor:'#10b981'},
+                    {label:'Views', data: views, borderColor:'#3b82f6'}
+                ]}
+            });
+
+            new Chart(document.getElementById('statusChart'), {
+                type:'pie',
+                data:{labels:Object.keys(status), datasets:[{data:Object.values(status), backgroundColor:['#f59e0b','#8b5cf6','#10b981','#ef4444']}]} 
+            });
+        },
+        exportCSV(){
+            const rows = [['style','setting','likes','views']];
+            this.topPosts.forEach(p => rows.push([p.style,p.setting,p.likes,p.views]));
+            const csv = rows.map(r=>r.join(',')).join('\n');
+            const blob = new Blob([csv], {type:'text/csv'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'analytics.csv';
+            a.click();
+        }
+    }
+}
+</script>
+</body>
+</html>

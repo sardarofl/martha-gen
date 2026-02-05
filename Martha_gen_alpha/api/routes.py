@@ -224,6 +224,34 @@ def post_to_tt(id):
         return jsonify({'message': 'Posted to TikTok', 'url': url}), 200
     return jsonify({'error': url}), 500
 
+@api_bp.route('/prompt', methods=['POST'])
+@jwt_required()
+def preview_prompt():
+    data = request.get_json() or {}
+    character_id = data.get('character_id')
+    style = data.get('style')
+    setting = data.get('setting')
+    if not character_id or not style or not setting:
+        return jsonify({'error': 'character_id, style, and setting are required'}), 400
+
+    user_id = get_jwt_identity()
+    character = Character.query.filter_by(id=character_id, user_id=user_id).first_or_404()
+
+    from flask import current_app
+    replicate_key = Settings.get('replicate_api_token') or current_app.config['REPLICATE_API_TOKEN']
+    gemini_key = Settings.get('google_api_key') or current_app.config['GOOGLE_API_KEY']
+    image_model = Settings.get('image_model') or current_app.config.get('IMAGE_MODEL', 'google/nano-banana')
+    ai = AIGenerator(replicate_key, gemini_key, image_model=image_model)
+
+    char_dict = {
+        'name': character.name,
+        'age': character.age,
+        'location': character.location
+    }
+    prompt = ai.build_image_prompt(char_dict, style, setting, template=character.style_prompt)
+
+    return jsonify({'prompt': prompt, 'model': image_model}), 200
+
 @api_bp.route('/posts/<int:id>/generate', methods=['POST'])
 @jwt_required()
 def generate_post_content(id):
@@ -236,7 +264,8 @@ def generate_post_content(id):
     from flask import current_app
     replicate_key = Settings.get('replicate_api_token') or current_app.config['REPLICATE_API_TOKEN']
     gemini_key = Settings.get('google_api_key') or current_app.config['GOOGLE_API_KEY']
-    ai = AIGenerator(replicate_key, gemini_key)
+    image_model = Settings.get('image_model') or current_app.config.get('IMAGE_MODEL', 'google/nano-banana')
+    ai = AIGenerator(replicate_key, gemini_key, image_model=image_model)
     
     # Generate caption if not exists
     if not post.caption:
@@ -261,7 +290,7 @@ def generate_post_content(id):
         'location': character.location
     }
     
-    image_result = ai.generate_image(char_dict, post.style, post.setting, output_path)
+    image_result = ai.generate_image(char_dict, post.style, post.setting, output_path, prompt_template=character.style_prompt)
     
     if image_result['success']:
         post.image_url = image_result['image_url']
@@ -270,7 +299,9 @@ def generate_post_content(id):
         
         return jsonify({
             'message': 'Content generated successfully',
-            'post': post.to_dict()
+            'post': post.to_dict(),
+            'prompt': image_result.get('prompt'),
+            'model': image_result.get('model')
         }), 200
     else:
         return jsonify({'error': image_result['error']}), 500
@@ -321,6 +352,7 @@ def get_settings():
         'site_name': Settings.get('site_name', 'Martha Gen Alpha'),
         'max_posts_per_day': Settings.get('max_posts_per_day', '5'),
         'post_times': Settings.get('post_times', '09:00,15:00,21:00'),
+        'image_model': Settings.get('image_model', 'google/nano-banana'),
         'replicate_api_token': Settings.get('replicate_api_token', ''),
         'google_api_key': Settings.get('google_api_key', ''),
         'instagram_username': Settings.get('instagram_username', ''),

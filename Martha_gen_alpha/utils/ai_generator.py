@@ -5,14 +5,30 @@ import os
 from datetime import datetime
 
 class AIGenerator:
-    def __init__(self, replicate_token, gemini_key):
+    def __init__(self, replicate_token, gemini_key, image_model=None):
         self.replicate_token = replicate_token
         self.gemini_key = gemini_key
-        
-    def generate_image(self, character, style, setting, output_path):
+        self.image_model = image_model or 'google/nano-banana'
+
+    def build_image_prompt(self, character, style, setting, template=None):
+        prompt_template = template or (
+            "professional photo of {name}, {age} year old Egyptian woman from {area}, "
+            "long dark brown wavy hair, hazel brown eyes, slim toned athletic body, "
+            "wearing {style}, at {setting}, natural lighting, photorealistic, 8k, "
+            "Instagram aesthetic, highly detailed"
+        )
+        return prompt_template.format(
+            name=character.get('name'),
+            age=character.get('age'),
+            area=character.get('location'),
+            style=style,
+            setting=setting
+        )
+
+    def generate_image(self, character, style, setting, output_path, prompt_template=None):
         """Generate AI image using Replicate"""
         
-        prompt = f"professional photo of {character['name']}, {character['age']} year old Egyptian woman from {character['location']}, long dark brown wavy hair, hazel brown eyes, slim toned athletic body, wearing {style}, at {setting}, natural lighting, photorealistic, 8k, Instagram aesthetic, highly detailed"
+        prompt = self.build_image_prompt(character, style, setting, prompt_template)
         
         headers = {
             'Authorization': f'Token {self.replicate_token}',
@@ -20,7 +36,7 @@ class AIGenerator:
         }
         
         data = {
-            'version': 'black-forest-labs/flux-schnell',
+            'version': self.image_model,
             'input': {
                 'prompt': prompt,
                 'num_outputs': 1,
@@ -62,7 +78,9 @@ class AIGenerator:
                         return {
                             'success': True,
                             'image_url': image_url,
-                            'local_path': output_path
+                            'local_path': output_path,
+                            'prompt': prompt,
+                            'model': self.image_model
                         }
                 
                 elif poll['status'] == 'failed':

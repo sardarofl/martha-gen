@@ -92,6 +92,7 @@
                             <span x-show="!loading">Generate</span>
                             <span x-show="loading">Generating...</span>
                         </button>
+                        <button @click="previewPrompt()" class="bg-gray-100 text-gray-700 px-5 py-2 rounded-lg">Preview Prompt</button>
                         <button @click="saveDraft()" class="bg-indigo-50 text-indigo-700 px-5 py-2 rounded-lg">Save Draft</button>
                         <button @click="schedulePost()" class="bg-purple-50 text-purple-700 px-5 py-2 rounded-lg">Schedule</button>
                         <button @click="postNow('instagram')" class="bg-pink-50 text-pink-700 px-5 py-2 rounded-lg">Post Instagram</button>
@@ -122,6 +123,12 @@
                 </div>
 
                 <div class="bg-white rounded-xl shadow-sm p-6">
+                    <h2 class="text-lg font-semibold text-gray-800">Prompt Preview</h2>
+                    <div class="mt-2 text-xs text-gray-500" x-show="promptModel">Model: <span x-text="promptModel"></span></div>
+                    <textarea x-model="promptPreview" rows="6" readonly class="w-full mt-3 px-3 py-2 border rounded-lg text-sm text-gray-700" placeholder="Click ‘Preview Prompt’ to see the exact prompt."></textarea>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm p-6">
                     <h2 class="text-lg font-semibold text-gray-800">Recent Drafts</h2>
                     <div class="mt-4 space-y-3">
                         <template x-for="p in drafts" :key="p.id">
@@ -146,6 +153,8 @@ function contentApp() {
         characters: [],
         drafts: [],
         currentPost: null,
+        promptPreview: '',
+        promptModel: '',
         form: { character_id: '', style: '', setting: '', caption: '', hashtags: '', scheduled_for: '' },
         token: localStorage.getItem('access_token'),
         get imageSrc() {
@@ -175,6 +184,11 @@ function contentApp() {
         async generate() {
             this.loading = true;
             try {
+                if (!this.promptPreview) {
+                    await this.previewPrompt();
+                }
+                const ok = confirm(`Model: ${this.promptModel || 'unknown'}\n\nPrompt:\n${this.promptPreview}\n\nGenerate now?`);
+                if (!ok) return;
                 const post = await this.api('/api/posts', 'POST', {
                     character_id: this.form.character_id,
                     style: this.form.style,
@@ -186,11 +200,26 @@ function contentApp() {
                 this.currentPost = generated.post;
                 this.form.caption = this.currentPost.caption || '';
                 this.form.hashtags = this.currentPost.hashtags || '';
+                if (generated.prompt) this.promptPreview = generated.prompt;
+                if (generated.model) this.promptModel = generated.model;
                 await this.loadDrafts();
             } catch (e) {
                 alert(e.message);
             } finally {
                 this.loading = false;
+            }
+        },
+        async previewPrompt() {
+            try {
+                const preview = await this.api('/api/prompt', 'POST', {
+                    character_id: this.form.character_id,
+                    style: this.form.style,
+                    setting: this.form.setting
+                });
+                this.promptPreview = preview.prompt || '';
+                this.promptModel = preview.model || '';
+            } catch (e) {
+                alert(e.message);
             }
         },
         async saveDraft() {
@@ -232,6 +261,8 @@ function contentApp() {
         },
         resetForm() {
             this.currentPost = null;
+            this.promptPreview = '';
+            this.promptModel = '';
             this.form = { character_id: this.characters[0]?.id || '', style: '', setting: '', caption: '', hashtags: '', scheduled_for: '' };
         },
         copyCaption() {

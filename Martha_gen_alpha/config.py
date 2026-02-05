@@ -25,6 +25,7 @@ class Config:
     # API Keys (Load from environment in production)
     REPLICATE_API_TOKEN = os.environ.get('REPLICATE_API_TOKEN', 'YOUR_REPLICATE_TOKEN')
     GOOGLE_API_KEY = os.environ.get('GOOGLE_API_KEY', 'YOUR_GEMINI_API_KEY')
+    IMAGE_MODEL = os.environ.get('IMAGE_MODEL', 'google/nano-banana')
     
     # Content Settings
     DEFAULT_CHARACTER = {

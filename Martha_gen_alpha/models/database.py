@@ -112,6 +112,7 @@ class Post(db.Model):
             'caption': self.caption,
             'hashtags': self.hashtags,
             'image_url': self.image_url,
+            'local_path': self.local_path,
             'style': self.style,
             'setting': self.setting,
             'status': self.status,

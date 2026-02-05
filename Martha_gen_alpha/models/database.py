@@ -84,6 +84,7 @@ class Post(db.Model):
     local_path = db.Column(db.String(500))
     style = db.Column(db.String(100))  # e.g., "casual summer dress"
     setting = db.Column(db.String(100))  # e.g., "Cairo cafe"
+    setting_image_url = db.Column(db.Text)
     status = db.Column(db.String(20), default='draft')  # draft, scheduled, posted, failed
     
     # Platform status
@@ -118,6 +119,7 @@ class Post(db.Model):
             'local_path': self.local_path,
             'style': self.style,
             'setting': self.setting,
+            'setting_image_url': self.setting_image_url,
             'status': self.status,
             'instagram_posted': self.instagram_posted,
             'instagram_url': self.instagram_url,

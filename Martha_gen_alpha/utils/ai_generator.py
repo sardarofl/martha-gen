@@ -25,7 +25,7 @@ class AIGenerator:
             setting=setting
         )
 
-    def generate_image(self, character, style, setting, output_path, prompt_template=None):
+    def generate_image(self, character, style, setting, output_path, prompt_template=None, extra_images=None):
         """Generate AI image using Replicate"""
         
         prompt = self.build_image_prompt(character, style, setting, prompt_template)
@@ -40,10 +40,15 @@ class AIGenerator:
             'num_outputs': 1,
             'aspect_ratio': '4:5'
         }
+        images = []
         ref_img = character.get('reference_image_url')
         if ref_img:
-            input_payload['input_image'] = [ref_img]
-            input_payload['image_input'] = [ref_img]
+            images.append(ref_img)
+        if extra_images:
+            images.extend([u for u in extra_images if u])
+        if images:
+            input_payload['input_image'] = images
+            input_payload['image_input'] = images
             input_payload['aspect_ratio'] = 'match_input_image'
 
         data = {

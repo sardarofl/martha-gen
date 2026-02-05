@@ -83,6 +83,10 @@
                             <input x-model="form.setting" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="e.g., Cairo cafe" />
                         </div>
                         <div>
+                            <label class="text-sm font-medium text-gray-700">Place Image URL (optional)</label>
+                            <input x-model="form.setting_image_url" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="https://..." />
+                        </div>
+                        <div>
                             <label class="text-sm font-medium text-gray-700">Schedule</label>
                             <input type="datetime-local" x-model="form.scheduled_for" class="w-full mt-2 px-3 py-2 border rounded-lg" />
                         </div>
@@ -169,7 +173,7 @@ function contentApp() {
         referenceImageUrl: '',
         referenceImageOk: null,
         lastPayload: '',
-        form: { character_id: '', style: '', setting: '', caption: '', hashtags: '', scheduled_for: '' },
+        form: { character_id: '', style: '', setting: '', setting_image_url: '', caption: '', hashtags: '', scheduled_for: '' },
         token: localStorage.getItem('access_token'),
         get imageSrc() {
             if (!this.currentPost || !this.currentPost.local_path) return '';
@@ -207,6 +211,7 @@ function contentApp() {
                     character_id: this.form.character_id,
                     style: this.form.style,
                     setting: this.form.setting,
+                    setting_image_url: this.form.setting_image_url,
                     caption: this.form.caption,
                     hashtags: this.form.hashtags
                 });
@@ -246,7 +251,8 @@ function contentApp() {
                 caption: this.form.caption,
                 hashtags: this.form.hashtags,
                 style: this.form.style,
-                setting: this.form.setting
+                setting: this.form.setting,
+                setting_image_url: this.form.setting_image_url
             });
             this.currentPost = updated;
             await this.loadDrafts();
@@ -274,6 +280,7 @@ function contentApp() {
             this.currentPost = p;
             this.form.style = p.style || '';
             this.form.setting = p.setting || '';
+            this.form.setting_image_url = p.setting_image_url || '';
             this.form.caption = p.caption || '';
             this.form.hashtags = p.hashtags || '';
         },
@@ -284,7 +291,7 @@ function contentApp() {
             this.referenceImageUrl = '';
             this.referenceImageOk = null;
             this.lastPayload = '';
-            this.form = { character_id: this.characters[0]?.id || '', style: '', setting: '', caption: '', hashtags: '', scheduled_for: '' };
+            this.form = { character_id: this.characters[0]?.id || '', style: '', setting: '', setting_image_url: '', caption: '', hashtags: '', scheduled_for: '' };
         },
         copyCaption() {
             const text = (this.form.caption || '') + '\n\n' + (this.form.hashtags || '');

@@ -206,6 +206,7 @@ def create_post():
         hashtags=data.get('hashtags'),
         style=data.get('style'),
         setting=data.get('setting'),
+        setting_image_url=data.get('setting_image_url'),
         character_id=data['character_id'],
         user_id=user_id,
         status='draft'
@@ -223,7 +224,7 @@ def update_post(id):
     post = Post.query.filter_by(id=id, user_id=user_id).first_or_404()
     data = request.get_json()
 
-    for field in ['caption', 'hashtags', 'style', 'setting', 'status']:
+    for field in ['caption', 'hashtags', 'style', 'setting', 'setting_image_url', 'status']:
         if field in data:
             setattr(post, field, data[field])
 
@@ -380,7 +381,8 @@ def generate_post_content(id):
         'reference_image_url': character.reference_image_url
     }
     
-    image_result = ai.generate_image(char_dict, post.style, post.setting, output_path, prompt_template=character.style_prompt)
+    extra_images = [post.setting_image_url] if post.setting_image_url else []
+    image_result = ai.generate_image(char_dict, post.style, post.setting, output_path, prompt_template=character.style_prompt, extra_images=extra_images)
     
     if image_result['success']:
         post.image_url = image_result['image_url']

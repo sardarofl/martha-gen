@@ -129,35 +129,22 @@ def upload_reference_image(id):
 
     local_url = request.host_url.rstrip('/') + f"/uploads/{filename}"
 
-    from flask import current_app
-    replicate_key = Settings.get('replicate_api_token') or current_app.config['REPLICATE_API_TOKEN']
-    if not replicate_key or replicate_key == 'YOUR_REPLICATE_TOKEN':
-        return jsonify({'error': 'Replicate API token is missing. Set it in Settings first.'}), 400
-
+    # Upload to R2 if configured
     try:
-        import requests
-        with open(save_path, 'rb') as f:
-            files = {'content': (filename, f, 'application/octet-stream')}
-            headers = {'Authorization': f'Token {replicate_key}'}
-            resp = requests.post('https://api.replicate.com/v1/files', headers=headers, files=files, timeout=30)
-        if resp.status_code not in (200, 201):
-            return jsonify({'error': f'Replicate upload failed: {resp.status_code} {resp.text}'}), 400
-        data = resp.json()
-        reference_url = (data.get('urls') or {}).get('get') or data.get('url')
+        from utils.r2_uploader import upload_file
+        reference_url = upload_file(
+            save_path,
+            key=f"references/char_{character.id}_{int(datetime.utcnow().timestamp())}{ext}",
+            account_id=Settings.get('r2_account_id'),
+            access_key_id=Settings.get('r2_access_key_id'),
+            secret_access_key=Settings.get('r2_secret_access_key'),
+            bucket=Settings.get('r2_bucket'),
+            public_base_url=Settings.get('r2_public_base_url'),
+        )
         if not reference_url:
-            return jsonify({'error': f"Replicate upload failed: no URL returned. Response: {data}"}), 400
-
-        # If we only got the API file URL, fetch the public URL
-        if reference_url.startswith('https://api.replicate.com/v1/files/'):
-            try:
-                file_resp = requests.get(reference_url, headers={'Authorization': f'Token {replicate_key}'}, timeout=20)
-                if file_resp.status_code == 200:
-                    file_data = file_resp.json()
-                    reference_url = (file_data.get('urls') or {}).get('get') or reference_url
-            except Exception:
-                pass
-    except Exception as e:
-        return jsonify({'error': f'Replicate upload error: {str(e)}'}), 400
+            reference_url = local_url
+    except Exception:
+        reference_url = local_url
 
     character.reference_image_url = reference_url
     db.session.commit()
@@ -318,27 +305,19 @@ def generate_caption_ai(id):
     # Ensure a fresh public image URL for OpenAI (replicate.delivery links can expire)
     image_url = None
     if post.local_path:
-        replicate_key = Settings.get('replicate_api_token')
-        if replicate_key:
-            try:
-                import os
-                import requests
-                if os.path.exists(post.local_path):
-                    with open(post.local_path, 'rb') as f:
-                        files = {'content': (os.path.basename(post.local_path), f, 'application/octet-stream')}
-                        headers = {'Authorization': f'Token {replicate_key}'}
-                        upload = requests.post('https://api.replicate.com/v1/files', headers=headers, files=files, timeout=30)
-                    if upload.status_code in (200, 201):
-                        up = upload.json()
-                        image_url = (up.get('urls') or {}).get('get') or up.get('url')
-                        if image_url and image_url.startswith('https://api.replicate.com/v1/files/'):
-                            # resolve to public url
-                            file_resp = requests.get(image_url, headers={'Authorization': f'Token {replicate_key}'}, timeout=20)
-                            if file_resp.status_code == 200:
-                                file_data = file_resp.json()
-                                image_url = (file_data.get('urls') or {}).get('get') or image_url
-            except Exception:
-                image_url = None
+        try:
+            from utils.r2_uploader import upload_file
+            image_url = upload_file(
+                post.local_path,
+                key=f"images/caption_{post.id}.jpg",
+                account_id=Settings.get('r2_account_id'),
+                access_key_id=Settings.get('r2_access_key_id'),
+                secret_access_key=Settings.get('r2_secret_access_key'),
+                bucket=Settings.get('r2_bucket'),
+                public_base_url=Settings.get('r2_public_base_url'),
+            )
+        except Exception:
+            image_url = None
     if not image_url:
         image_url = post.image_url or None
 
@@ -427,22 +406,20 @@ def animate_post(id):
     if not post.local_path:
         return jsonify({'error': 'No local image found to upload for video'}), 400
     try:
-        import os
-        import requests
-        if not os.path.exists(post.local_path):
-            return jsonify({'error': 'Local image file missing'}), 400
-        with open(post.local_path, 'rb') as f:
-            files = {'content': (os.path.basename(post.local_path), f, 'application/octet-stream')}
-            headers = {'Authorization': f'Token {replicate_key}'}
-            upload = requests.post('https://api.replicate.com/v1/files', headers=headers, files=files, timeout=30)
-        if upload.status_code not in (200, 201):
-            return jsonify({'error': f'Replicate file upload failed: {upload.status_code} {upload.text}'}), 400
-        up = upload.json()
-        start_image = (up.get('urls') or {}).get('get') or up.get('url')
+        from utils.r2_uploader import upload_file
+        start_image = upload_file(
+            post.local_path,
+            key=f"images/video_start_{post.id}.jpg",
+            account_id=Settings.get('r2_account_id'),
+            access_key_id=Settings.get('r2_access_key_id'),
+            secret_access_key=Settings.get('r2_secret_access_key'),
+            bucket=Settings.get('r2_bucket'),
+            public_base_url=Settings.get('r2_public_base_url'),
+        )
         if not start_image:
-            return jsonify({'error': f'Replicate upload returned no URL: {up}'}), 400
+            return jsonify({'error': 'R2 upload failed for start image'}), 400
     except Exception as e:
-        return jsonify({'error': f'Replicate upload error: {str(e)}'}), 400
+        return jsonify({'error': f'R2 upload error: {str(e)}'}), 400
 
     payload = {
         'version': 'kwaivgi/kling-v2.5-turbo-pro:18f41bfca7f1997ce37b04b407152c385c9159095681a6f5a4ff47718bc25a57',
@@ -585,6 +562,24 @@ def generate_post_content(id):
     if image_result['success']:
         post.image_url = image_result['image_url']
         post.local_path = output_path
+
+        # Upload to R2 if configured
+        try:
+            from utils.r2_uploader import upload_file
+            r2_url = upload_file(
+                output_path,
+                key=f"images/post_{post.id}_{timestamp}.jpg",
+                account_id=Settings.get('r2_account_id'),
+                access_key_id=Settings.get('r2_access_key_id'),
+                secret_access_key=Settings.get('r2_secret_access_key'),
+                bucket=Settings.get('r2_bucket'),
+                public_base_url=Settings.get('r2_public_base_url'),
+            )
+            if r2_url:
+                post.image_url = r2_url
+        except Exception:
+            pass
+
         db.session.commit()
         
         return jsonify({
@@ -651,6 +646,11 @@ def get_settings():
         'openai_model': Settings.get('openai_model', 'gpt-5.2'),
         'openai_api_key': Settings.get('openai_api_key', ''),
         'openai_model': Settings.get('openai_model', 'gpt-5.2'),
+        'r2_account_id': Settings.get('r2_account_id', ''),
+        'r2_access_key_id': Settings.get('r2_access_key_id', ''),
+        'r2_secret_access_key': Settings.get('r2_secret_access_key', ''),
+        'r2_bucket': Settings.get('r2_bucket', ''),
+        'r2_public_base_url': Settings.get('r2_public_base_url', ''),
         'instagram_username': Settings.get('instagram_username', ''),
         'instagram_password': Settings.get('instagram_password', ''),
         'tiktok_username': Settings.get('tiktok_username', ''),

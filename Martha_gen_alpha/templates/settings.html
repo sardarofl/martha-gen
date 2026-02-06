@@ -74,6 +74,26 @@
                             <option value="google/nano-banana-pro">Nano Banana Pro</option>
                         </select>
                     </div>
+                    <div>
+                        <label class="text-sm">R2 Account ID</label>
+                        <input x-model="settings.r2_account_id" class="w-full mt-2 px-3 py-2 border rounded-lg" />
+                    </div>
+                    <div>
+                        <label class="text-sm">R2 Access Key ID</label>
+                        <input x-model="settings.r2_access_key_id" class="w-full mt-2 px-3 py-2 border rounded-lg" />
+                    </div>
+                    <div>
+                        <label class="text-sm">R2 Secret Access Key</label>
+                        <input x-model="settings.r2_secret_access_key" type="password" class="w-full mt-2 px-3 py-2 border rounded-lg" />
+                    </div>
+                    <div>
+                        <label class="text-sm">R2 Bucket</label>
+                        <input x-model="settings.r2_bucket" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="martha-gen" />
+                    </div>
+                    <div>
+                        <label class="text-sm">R2 Public Base URL</label>
+                        <input x-model="settings.r2_public_base_url" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="https://<public-domain>/" />
+                    </div>
                 </div>
             </div>
 

@@ -407,17 +407,33 @@ function contentApp() {
             this.lastPayload = '';
             this.form = { character_id: this.characters[0]?.id || '', style: '', setting: '', setting_image_url: '', video_prompt: '', caption: '', hashtags: '', scheduled_for: '' };
         },
+        copyToClipboard(text) {
+            if (!text) return;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text);
+                return;
+            }
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+        },
         copyCaption() {
             const text = (this.form.caption || '') + '\n\n' + (this.form.hashtags || '');
-            navigator.clipboard.writeText(text);
+            this.copyToClipboard(text);
         },
         copyCaptionOnly() {
             const text = (this.form.caption || '');
-            navigator.clipboard.writeText(text);
+            this.copyToClipboard(text);
         },
         copyHashtagsOnly() {
             const text = (this.form.hashtags || '');
-            navigator.clipboard.writeText(text);
+            this.copyToClipboard(text);
         }
     }
 }

@@ -67,6 +67,13 @@
                         <label class="text-sm">OpenAI Model</label>
                         <input x-model="settings.openai_model" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="gpt-5.2" />
                     </div>
+                    <div>
+                        <label class="text-sm">Image Model (Replicate)</label>
+                        <select x-model="settings.image_model" class="w-full mt-2 px-3 py-2 border rounded-lg">
+                            <option value="google/nano-banana">Nano Banana</option>
+                            <option value="google/nano-banana-pro">Nano Banana Pro</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 

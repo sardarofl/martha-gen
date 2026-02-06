@@ -64,8 +64,14 @@
         <div class="p-6 grid grid-cols-1 xl:grid-cols-3 gap-6">
             <div class="xl:col-span-2 space-y-6">
                 <div class="bg-white rounded-xl shadow-sm p-6">
-                    <h2 class="text-lg font-semibold text-gray-800">Generate Content</h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-lg font-semibold text-gray-800">Generate Content</h2>
+                        <select x-model="mode" class="px-3 py-2 border rounded-lg text-sm">
+                            <option value="character">Character Generation</option>
+                            <option value="posts">Posts Generation</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4" x-show="mode==='character'">
                         <div>
                             <label class="text-sm font-medium text-gray-700">Character</label>
                             <select x-model="form.character_id" class="w-full mt-2 px-3 py-2 border rounded-lg">
@@ -98,7 +104,7 @@
                             <input type="datetime-local" x-model="form.scheduled_for" class="w-full mt-2 px-3 py-2 border rounded-lg" />
                         </div>
                     </div>
-                    <div class="flex flex-wrap gap-3 mt-6">
+                    <div class="flex flex-wrap gap-3 mt-6" x-show="mode==='character'">
                         <button @click="generate()" :disabled="loading" class="gradient-bg text-white px-5 py-2 rounded-lg">
                             <span x-show="!loading">Generate</span>
                             <span x-show="loading">Generating...</span>
@@ -109,9 +115,62 @@
                         <button @click="postNow('instagram')" class="bg-pink-50 text-pink-700 px-5 py-2 rounded-lg">Post Instagram</button>
                         <button @click="postNow('tiktok')" class="bg-gray-100 text-gray-700 px-5 py-2 rounded-lg">Post TikTok</button>
                     </div>
+
+                    <div class="mt-6" x-show="mode==='posts'">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="md:col-span-2">
+                                <label class="text-sm font-medium text-gray-700">Batch Prompt</label>
+                                <textarea x-model="batchForm.prompt" rows="3" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="e.g., Create 5 healthy morning habits"></textarea>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-gray-700">Count</label>
+                                <select x-model="batchForm.count" class="w-full mt-2 px-3 py-2 border rounded-lg">
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5</option>
+                                    <option value="6">6</option>
+                                    <option value="7">7</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-gray-700">Language</label>
+                                <select x-model="batchForm.language" class="w-full mt-2 px-3 py-2 border rounded-lg">
+                                    <option value="en">English</option>
+                                    <option value="ar">Arabic</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-gray-700">Output Format</label>
+                                <select x-model="batchForm.output_format" class="w-full mt-2 px-3 py-2 border rounded-lg">
+                                    <option value="image_only">Image only</option>
+                                    <option value="image_text">Image + caption text on image</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-gray-700">Style Image (optional)</label>
+                                <div class="mt-2 border rounded-lg p-3 bg-gray-50 cursor-pointer" @click="triggerStyleFile()" @dragover.prevent @drop.prevent="handleStyleDrop($event)">
+                                    <div class="text-sm text-gray-600">Drag & drop image here or click to upload</div>
+                                    <input type="file" id="style-file" accept="image/*" class="hidden" @change="handleStyleSelect($event)" />
+                                    <div class="w-full bg-gray-200 rounded mt-2" x-show="styleUploadProgress > 0">
+                                        <div class="bg-indigo-600 text-xs text-white text-center rounded" :style="`width:${styleUploadProgress}%`" x-text="styleUploadProgress + '%'" ></div>
+                                    </div>
+                                    <div class="text-xs text-gray-500 mt-2" x-show="batchForm.style_image_url">URL: <span x-text="batchForm.style_image_url"></span></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex gap-3 mt-4">
+                            <button @click="generateBatch()" class="bg-gray-900 text-white px-4 py-2 rounded-lg">Generate Batch</button>
+                            <select @change="loadBatchById($event.target.value)" class="px-3 py-2 border rounded-lg text-sm">
+                                <option value="">Batch history…</option>
+                                <template x-for="b in batchHistory" :key="b.id">
+                                    <option :value="b.id" x-text="new Date(b.created_at).toLocaleString() + ' • ' + (b.prompt || '').slice(0,40)"></option>
+                                </template>
+                            </select>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="bg-white rounded-xl shadow-sm p-6" x-show="currentPost">
+                <div class="bg-white rounded-xl shadow-sm p-6" x-show="currentPost && mode==='character'">
                     <h2 class="text-lg font-semibold text-gray-800">Caption</h2>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
                         <div>
@@ -195,7 +254,7 @@
                     </div>
                 </div>
 
-                <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="bg-white rounded-xl shadow-sm p-6" x-show="mode==='character'">
                     <h2 class="text-lg font-semibold text-gray-800">Prompt Preview</h2>
                     <div class="mt-2 text-xs text-gray-500" x-show="promptModel">Model: <span x-text="promptModel"></span></div>
                     <div class="mt-2 text-xs text-gray-500" x-show="referenceImageUrl">
@@ -211,6 +270,20 @@
                         <textarea x-model="lastPayload" rows="6" readonly class="w-full mt-2 px-3 py-2 border rounded-lg text-xs text-gray-700" placeholder="Generate to see the exact payload sent to Replicate."></textarea>
                     </div>
                 </div>
+
+                <div class="bg-white rounded-xl shadow-sm p-6" x-show="mode==='posts'">
+                    <h2 class="text-lg font-semibold text-gray-800">Batch Results</h2>
+                    <div class="mt-4 space-y-4">
+                        <template x-for="item in batchItems" :key="item.id">
+                            <div class="border rounded-lg p-3">
+                                <img :src="item.image_url || ''" class="w-full rounded" />
+                                <div class="text-sm text-gray-700 mt-2" x-text="item.caption"></div>
+                                <a :href="item.image_url" target="_blank" class="text-indigo-600 text-sm mt-2 inline-block">Open Image</a>
+                            </div>
+                        </template>
+                        <div x-show="batchItems.length===0" class="text-sm text-gray-400">No batch results yet</div>
+                    </div>
+                </div>
             </div>
         </div>
     </main>
@@ -221,6 +294,7 @@ function contentApp() {
     return {
         sidebarOpen: false,
         loading: false,
+        mode: 'character',
         characters: [],
         drafts: [],
         currentPost: null,
@@ -228,6 +302,10 @@ function contentApp() {
         animateLoading: false,
         captionLoading: false,
         placeUploadProgress: 0,
+        styleUploadProgress: 0,
+        batchForm: { prompt: '', count: 5, language: 'en', output_format: 'image_only', style_image_url: '' },
+        batchHistory: [],
+        batchItems: [],
         promptPreview: '',
         promptModel: '',
         referenceImageUrl: '',
@@ -257,6 +335,7 @@ function contentApp() {
             if (!this.token) return window.location.href = '/login';
             await this.loadCharacters();
             await this.loadDrafts();
+            await this.loadBatches();
         },
         async api(url, method='GET', body=null) {
             const opts = { method, headers: { 'Authorization': `Bearer ${this.token}`, 'Content-Type': 'application/json' } };
@@ -272,6 +351,84 @@ function contentApp() {
         },
         async loadDrafts() {
             this.drafts = await this.api('/api/posts?status=draft');
+        },
+        async loadBatches() {
+            try {
+                this.batchHistory = await this.api('/api/batches');
+            } catch (e) {
+                this.batchHistory = [];
+            }
+        },
+        async loadBatchById(id) {
+            if (!id) return;
+            const data = await this.api(`/api/batches/${id}`);
+            this.batchItems = data.items || [];
+            if (data.batch) {
+                this.batchForm.prompt = data.batch.prompt || '';
+                this.batchForm.count = data.batch.count || 5;
+                this.batchForm.language = data.batch.language || 'en';
+                this.batchForm.output_format = data.batch.output_format || 'image_only';
+                this.batchForm.style_image_url = data.batch.style_image_url || '';
+            }
+        },
+        triggerStyleFile() {
+            const fileInput = document.getElementById('style-file');
+            if (fileInput) fileInput.click();
+        },
+        handleStyleDrop(e) {
+            const file = e.dataTransfer?.files?.[0];
+            if (file) this.uploadStyleFile(file);
+        },
+        handleStyleSelect(e) {
+            const file = e.target?.files?.[0];
+            if (file) this.uploadStyleFile(file);
+        },
+        uploadStyleFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            this.styleUploadProgress = 1;
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/api/uploads/style-image');
+            xhr.setRequestHeader('Authorization', `Bearer ${this.token}`);
+            xhr.upload.onprogress = (evt) => {
+                if (evt.lengthComputable) {
+                    this.styleUploadProgress = Math.round((evt.loaded / evt.total) * 100);
+                }
+            };
+            xhr.onload = () => {
+                try {
+                    const data = JSON.parse(xhr.responseText || '{}');
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        this.batchForm.style_image_url = data.url;
+                    } else {
+                        alert(data.error || 'Upload failed');
+                    }
+                } catch (e) {
+                    alert('Upload failed');
+                } finally {
+                    setTimeout(() => this.styleUploadProgress = 0, 800);
+                }
+            };
+            xhr.onerror = () => {
+                alert('Upload failed');
+                this.styleUploadProgress = 0;
+            };
+            xhr.send(formData);
+        },
+        async generateBatch() {
+            try {
+                const result = await this.api('/api/batches', 'POST', {
+                    prompt: this.batchForm.prompt,
+                    count: this.batchForm.count,
+                    language: this.batchForm.language,
+                    output_format: this.batchForm.output_format,
+                    style_image_url: this.batchForm.style_image_url
+                });
+                this.batchItems = result.items || [];
+                await this.loadBatches();
+            } catch (e) {
+                alert(e.message);
+            }
         },
         async generate() {
             this.loading = true;

@@ -138,6 +138,51 @@ class Post(db.Model):
             'views': self.views
         }
 
+class Batch(db.Model):
+    __tablename__ = 'batches'
+
+    id = db.Column(db.Integer, primary_key=True)
+    prompt = db.Column(db.Text)
+    language = db.Column(db.String(20))
+    output_format = db.Column(db.String(30))  # image_only | image_text
+    count = db.Column(db.Integer, default=5)
+    style_image_url = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+
+    items = db.relationship('BatchItem', backref='batch', lazy=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'prompt': self.prompt,
+            'language': self.language,
+            'output_format': self.output_format,
+            'count': self.count,
+            'style_image_url': self.style_image_url,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+class BatchItem(db.Model):
+    __tablename__ = 'batch_items'
+
+    id = db.Column(db.Integer, primary_key=True)
+    batch_id = db.Column(db.Integer, db.ForeignKey('batches.id'), nullable=False)
+    caption = db.Column(db.Text)
+    image_url = db.Column(db.String(500))
+    local_path = db.Column(db.String(500))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'batch_id': self.batch_id,
+            'caption': self.caption,
+            'image_url': self.image_url,
+            'local_path': self.local_path,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
 class Settings(db.Model):
     __tablename__ = 'settings'
     

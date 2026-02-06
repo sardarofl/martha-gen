@@ -1,7 +1,7 @@
 # api/routes.py
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from models import db, User, Character, Post, Settings, ActivityLog
+from models import db, User, Character, Post, Settings, ActivityLog, Batch, BatchItem
 from utils.ai_generator import AIGenerator
 from datetime import datetime, timedelta
 import os
@@ -320,6 +320,40 @@ def upload_place_image():
     except Exception as e:
         return jsonify({'error': f'R2 upload error: {str(e)}'}), 400
 
+@api_bp.route('/uploads/style-image', methods=['POST'])
+@jwt_required()
+def upload_style_image():
+    if 'file' not in request.files:
+        return jsonify({'error': 'file required'}), 400
+    file = request.files['file']
+    if not file.filename:
+        return jsonify({'error': 'file required'}), 400
+
+    from flask import current_app
+    upload_folder = current_app.config['UPLOAD_FOLDER']
+    os.makedirs(upload_folder, exist_ok=True)
+    ext = os.path.splitext(file.filename)[1].lower() or '.jpg'
+    filename = f"style_{int(datetime.utcnow().timestamp())}{ext}"
+    save_path = os.path.join(upload_folder, filename)
+    file.save(save_path)
+
+    try:
+        from utils.r2_uploader import upload_file
+        r2_url = upload_file(
+            save_path,
+            key=f"styles/{filename}",
+            account_id=Settings.get('r2_account_id'),
+            access_key_id=Settings.get('r2_access_key_id'),
+            secret_access_key=Settings.get('r2_secret_access_key'),
+            bucket=Settings.get('r2_bucket'),
+            public_base_url=Settings.get('r2_public_base_url'),
+        )
+        if not r2_url:
+            return jsonify({'error': 'R2 upload failed'}), 400
+        return jsonify({'url': r2_url}), 200
+    except Exception as e:
+        return jsonify({'error': f'R2 upload error: {str(e)}'}), 400
+
 @api_bp.route('/posts/<int:id>/caption', methods=['POST'])
 @jwt_required()
 def generate_caption_ai(id):
@@ -626,6 +660,140 @@ def generate_post_content(id):
         }), 200
     else:
         return jsonify({'error': image_result['error']}), 500
+
+@api_bp.route('/batches', methods=['GET'])
+@jwt_required()
+def list_batches():
+    user_id = get_jwt_identity()
+    batches = Batch.query.filter_by(user_id=user_id).order_by(Batch.created_at.desc()).all()
+    return jsonify([b.to_dict() for b in batches]), 200
+
+@api_bp.route('/batches/<int:id>', methods=['GET'])
+@jwt_required()
+def get_batch(id):
+    user_id = get_jwt_identity()
+    batch = Batch.query.filter_by(id=id, user_id=user_id).first_or_404()
+    items = BatchItem.query.filter_by(batch_id=batch.id).order_by(BatchItem.id.asc()).all()
+    return jsonify({'batch': batch.to_dict(), 'items': [i.to_dict() for i in items]}), 200
+
+@api_bp.route('/batches', methods=['POST'])
+@jwt_required()
+def create_batch():
+    user_id = get_jwt_identity()
+    data = request.get_json() or {}
+    prompt = data.get('prompt')
+    count = int(data.get('count', 5))
+    language = data.get('language', 'en')
+    output_format = data.get('output_format', 'image_only')
+    style_image_url = data.get('style_image_url')
+
+    if not prompt:
+        return jsonify({'error': 'prompt required'}), 400
+    if count < 1 or count > 7:
+        return jsonify({'error': 'count must be 1-7'}), 400
+
+    openai_key = Settings.get('openai_api_key')
+    openai_model = Settings.get('openai_model', 'gpt-5.2')
+    if not openai_key:
+        return jsonify({'error': 'OpenAI API key not set in Settings'}), 400
+
+    # Create batch record
+    batch = Batch(
+        prompt=prompt,
+        language=language,
+        output_format=output_format,
+        count=count,
+        style_image_url=style_image_url,
+        user_id=user_id
+    )
+    db.session.add(batch)
+    db.session.commit()
+
+    # Use GPT to generate list of captions/items
+    system = (
+        "You are a social media strategist. Generate a list of post ideas with captions. "
+        "Return JSON array of objects with keys: title, caption."
+    )
+    lang_text = 'Arabic' if language.lower().startswith('ar') else 'English'
+    user_text = f"Create {count} Instagram post ideas in {lang_text} for: {prompt}. Each should be short and catchy."
+
+    payload = {
+        "model": openai_model,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user_text}
+        ],
+        "temperature": 0.7
+    }
+    try:
+        import requests
+        resp = requests.post(
+            'https://api.openai.com/v1/chat/completions',
+            headers={'Authorization': f'Bearer {openai_key}', 'Content-Type': 'application/json'},
+            json=payload,
+            timeout=60
+        )
+        if resp.status_code != 200:
+            return jsonify({'error': f'OpenAI error: {resp.status_code} {resp.text}'}), 400
+        result = resp.json()
+        text = result['choices'][0]['message']['content']
+        import json as _json
+        try:
+            items = _json.loads(text)
+        except Exception:
+            # fallback: split lines
+            items = [{"title": t.strip(), "caption": t.strip()} for t in text.split('\n') if t.strip()][:count]
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+    # Generate images for each item
+    from flask import current_app
+    replicate_key = Settings.get('replicate_api_token') or current_app.config['REPLICATE_API_TOKEN']
+    gemini_key = Settings.get('google_api_key') or current_app.config['GOOGLE_API_KEY']
+    image_model = Settings.get('image_model') or current_app.config.get('IMAGE_MODEL', 'google/nano-banana')
+    ai = AIGenerator(replicate_key, gemini_key, image_model=image_model)
+
+    created_items = []
+    import time
+    for idx, item in enumerate(items[:count]):
+        title = item.get('title') or item.get('caption') or prompt
+        caption = item.get('caption') or title
+        if output_format == 'image_text':
+            img_prompt = f"Instagram post image, {title}. Include headline text '{title}' on the image. Aesthetic, clean, modern." 
+        else:
+            img_prompt = f"Instagram post image about {title}. Aesthetic, clean, modern." 
+
+        output_path = f"uploads/batch_{batch.id}_{idx}_{int(time.time())}.jpg"
+        image_result = ai.generate_image_with_prompt(img_prompt, output_path, extra_images=[style_image_url] if style_image_url else [])
+        if image_result.get('success'):
+            image_url = image_result.get('image_url')
+            # Upload to R2 if configured
+            try:
+                from utils.r2_uploader import upload_file
+                r2_url = upload_file(
+                    output_path,
+                    key=f"batches/{batch.id}/item_{idx}.jpg",
+                    account_id=Settings.get('r2_account_id'),
+                    access_key_id=Settings.get('r2_access_key_id'),
+                    secret_access_key=Settings.get('r2_secret_access_key'),
+                    bucket=Settings.get('r2_bucket'),
+                    public_base_url=Settings.get('r2_public_base_url'),
+                )
+                if r2_url:
+                    image_url = r2_url
+            except Exception:
+                pass
+
+            bi = BatchItem(batch_id=batch.id, caption=caption, image_url=image_url, local_path=output_path)
+            db.session.add(bi)
+            created_items.append(bi)
+        else:
+            bi = BatchItem(batch_id=batch.id, caption=caption, image_url=None, local_path=None)
+            db.session.add(bi)
+            created_items.append(bi)
+    db.session.commit()
+
+    return jsonify({'batch': batch.to_dict(), 'items': [i.to_dict() for i in created_items]}), 200
 
 # Dashboard stats
 @api_bp.route('/stats', methods=['GET'])

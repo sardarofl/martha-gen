@@ -110,6 +110,69 @@ class AIGenerator:
             
         except Exception as e:
             return {'success': False, 'error': str(e)}
+
+    def generate_image_with_prompt(self, prompt, output_path, extra_images=None):
+        """Generate AI image using a raw prompt"""
+        headers = {
+            'Authorization': f'Token {self.replicate_token}',
+            'Content-Type': 'application/json'
+        }
+        input_payload = {
+            'prompt': prompt,
+            'num_outputs': 1,
+            'aspect_ratio': '4:5'
+        }
+        if extra_images:
+            images = [u for u in extra_images if u]
+            if images:
+                input_payload['input_image'] = images
+                input_payload['image_input'] = images
+                input_payload['aspect_ratio'] = '4:5'
+
+        data = {
+            'version': self.image_model,
+            'input': input_payload
+        }
+        try:
+            response = requests.post(
+                'https://api.replicate.com/v1/predictions',
+                headers=headers,
+                json=data,
+                timeout=30
+            )
+            if response.status_code != 201:
+                return {'success': False, 'error': response.text}
+            result = response.json()
+            prediction_id = result['id']
+            poll_url = f'https://api.replicate.com/v1/predictions/{prediction_id}'
+            for _ in range(30):
+                time.sleep(2)
+                poll = requests.get(poll_url, headers=headers, timeout=30).json()
+                if poll['status'] == 'succeeded':
+                    image_url = poll['output'][0] if isinstance(poll['output'], list) else poll['output']
+                    img_response = requests.get(image_url, timeout=30)
+                    if img_response.status_code == 200:
+                        try:
+                            from io import BytesIO
+                            from PIL import Image
+                            img = Image.open(BytesIO(img_response.content)).convert('RGB')
+                            img.save(output_path, format='JPEG', quality=95)
+                        except Exception:
+                            with open(output_path, 'wb') as f:
+                                f.write(img_response.content)
+                        return {
+                            'success': True,
+                            'image_url': image_url,
+                            'local_path': output_path,
+                            'prompt': prompt,
+                            'model': self.image_model,
+                            'request_payload': data
+                        }
+                elif poll['status'] == 'failed':
+                    return {'success': False, 'error': poll.get('error', 'Generation failed')}
+            return {'success': False, 'error': 'Timeout waiting for image'}
+        except Exception as e:
+            return {'success': False, 'error': str(e)}
     
     def generate_caption(self, character, style, setting):
         """Generate caption using Gemini"""

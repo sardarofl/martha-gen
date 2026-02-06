@@ -159,7 +159,10 @@
                             </div>
                         </div>
                         <div class="flex gap-3 mt-4">
-                            <button @click="generateBatch()" class="bg-gray-900 text-white px-4 py-2 rounded-lg">Generate Batch</button>
+                            <button @click="generateBatch()" :disabled="batchLoading" class="bg-gray-900 text-white px-4 py-2 rounded-lg">
+                                <span x-show="!batchLoading">Generate Batch</span>
+                                <span x-show="batchLoading">Generating…</span>
+                            </button>
                             <select @change="loadBatchById($event.target.value)" class="px-3 py-2 border rounded-lg text-sm">
                                 <option value="">Batch history…</option>
                                 <template x-for="b in batchHistory" :key="b.id">
@@ -167,6 +170,7 @@
                                 </template>
                             </select>
                         </div>
+                        <div class="text-xs text-gray-500 mt-2" x-show="batchLoading">Generating batch (this can take 1–3 minutes)…</div>
                     </div>
                 </div>
 
@@ -216,7 +220,7 @@
             </div>
 
             <div class="space-y-6">
-                <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="bg-white rounded-xl shadow-sm p-6" x-show="mode==='character'">
                     <div class="flex items-center justify-between">
                         <h2 class="text-lg font-semibold text-gray-800">Preview</h2>
                         <div class="w-2/3">
@@ -306,6 +310,7 @@ function contentApp() {
         batchForm: { prompt: '', count: 5, language: 'en', output_format: 'image_only', style_image_url: '' },
         batchHistory: [],
         batchItems: [],
+        batchLoading: false,
         promptPreview: '',
         promptModel: '',
         referenceImageUrl: '',
@@ -416,6 +421,7 @@ function contentApp() {
             xhr.send(formData);
         },
         async generateBatch() {
+            this.batchLoading = true;
             try {
                 const result = await this.api('/api/batches', 'POST', {
                     prompt: this.batchForm.prompt,
@@ -428,6 +434,8 @@ function contentApp() {
                 await this.loadBatches();
             } catch (e) {
                 alert(e.message);
+            } finally {
+                this.batchLoading = false;
             }
         },
         async generate() {

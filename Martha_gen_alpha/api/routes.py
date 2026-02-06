@@ -286,6 +286,40 @@ def post_to_tt(id):
         return jsonify({'message': 'Posted to TikTok', 'url': url}), 200
     return jsonify({'error': url}), 500
 
+@api_bp.route('/uploads/place-image', methods=['POST'])
+@jwt_required()
+def upload_place_image():
+    if 'file' not in request.files:
+        return jsonify({'error': 'file required'}), 400
+    file = request.files['file']
+    if not file.filename:
+        return jsonify({'error': 'file required'}), 400
+
+    from flask import current_app
+    upload_folder = current_app.config['UPLOAD_FOLDER']
+    os.makedirs(upload_folder, exist_ok=True)
+    ext = os.path.splitext(file.filename)[1].lower() or '.jpg'
+    filename = f"place_{int(datetime.utcnow().timestamp())}{ext}"
+    save_path = os.path.join(upload_folder, filename)
+    file.save(save_path)
+
+    try:
+        from utils.r2_uploader import upload_file
+        r2_url = upload_file(
+            save_path,
+            key=f"places/{filename}",
+            account_id=Settings.get('r2_account_id'),
+            access_key_id=Settings.get('r2_access_key_id'),
+            secret_access_key=Settings.get('r2_secret_access_key'),
+            bucket=Settings.get('r2_bucket'),
+            public_base_url=Settings.get('r2_public_base_url'),
+        )
+        if not r2_url:
+            return jsonify({'error': 'R2 upload failed'}), 400
+        return jsonify({'url': r2_url}), 200
+    except Exception as e:
+        return jsonify({'error': f'R2 upload error: {str(e)}'}), 400
+
 @api_bp.route('/posts/<int:id>/caption', methods=['POST'])
 @jwt_required()
 def generate_caption_ai(id):

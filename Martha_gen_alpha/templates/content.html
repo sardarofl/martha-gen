@@ -83,8 +83,12 @@
                             <input x-model="form.setting" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="e.g., Cairo cafe" />
                         </div>
                         <div>
-                            <label class="text-sm font-medium text-gray-700">Place Image URL (optional)</label>
-                            <input x-model="form.setting_image_url" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="https://..." />
+                            <label class="text-sm font-medium text-gray-700">Place Image (optional)</label>
+                            <div class="mt-2 border rounded-lg p-3 bg-gray-50">
+                                <input type="file" id="place-file" accept="image/*" class="text-sm" />
+                                <button @click="uploadPlaceImage()" class="ml-2 bg-gray-100 px-3 py-1 rounded-lg text-sm">Upload to R2</button>
+                                <div class="text-xs text-gray-500 mt-2" x-show="form.setting_image_url">URL: <span x-text="form.setting_image_url"></span></div>
+                            </div>
                         </div>
                         <div>
                             <label class="text-sm font-medium text-gray-700">Schedule</label>
@@ -308,6 +312,24 @@ function contentApp() {
                 this.promptModel = preview.model || '';
                 this.referenceImageUrl = preview.reference_image_url || '';
                 this.referenceImageOk = preview.reference_image_ok;
+            } catch (e) {
+                alert(e.message);
+            }
+        },
+        async uploadPlaceImage() {
+            const fileInput = document.getElementById('place-file');
+            if (!fileInput || !fileInput.files.length) return alert('Pick an image file');
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            try {
+                const res = await fetch('/api/uploads/place-image', {
+                    method: 'POST',
+                    headers: {'Authorization': `Bearer ${this.token}`},
+                    body: formData
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Upload failed');
+                this.form.setting_image_url = data.url;
             } catch (e) {
                 alert(e.message);
             }

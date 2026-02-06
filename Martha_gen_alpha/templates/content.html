@@ -84,9 +84,12 @@
                         </div>
                         <div>
                             <label class="text-sm font-medium text-gray-700">Place Image (optional)</label>
-                            <div class="mt-2 border rounded-lg p-3 bg-gray-50">
-                                <input type="file" id="place-file" accept="image/*" class="text-sm" />
-                                <button @click="uploadPlaceImage()" class="ml-2 bg-gray-100 px-3 py-1 rounded-lg text-sm">Upload to R2</button>
+                            <div class="mt-2 border rounded-lg p-3 bg-gray-50 cursor-pointer" @click="triggerPlaceFile()" @dragover.prevent @drop.prevent="handlePlaceDrop($event)">
+                                <div class="text-sm text-gray-600">Drag & drop image here or click to upload</div>
+                                <input type="file" id="place-file" accept="image/*" class="hidden" @change="handlePlaceSelect($event)" />
+                                <div class="w-full bg-gray-200 rounded mt-2" x-show="placeUploadProgress > 0">
+                                    <div class="bg-indigo-600 text-xs text-white text-center rounded" :style="`width:${placeUploadProgress}%`" x-text="placeUploadProgress + '%'" ></div>
+                                </div>
                                 <div class="text-xs text-gray-500 mt-2" x-show="form.setting_image_url">URL: <span x-text="form.setting_image_url"></span></div>
                             </div>
                         </div>
@@ -224,6 +227,7 @@ function contentApp() {
         captionOptions: { cta: '', tone: '', question: '' },
         animateLoading: false,
         captionLoading: false,
+        placeUploadProgress: 0,
         promptPreview: '',
         promptModel: '',
         referenceImageUrl: '',
@@ -316,23 +320,49 @@ function contentApp() {
                 alert(e.message);
             }
         },
-        async uploadPlaceImage() {
+        triggerPlaceFile() {
             const fileInput = document.getElementById('place-file');
-            if (!fileInput || !fileInput.files.length) return alert('Pick an image file');
+            if (fileInput) fileInput.click();
+        },
+        handlePlaceDrop(e) {
+            const file = e.dataTransfer?.files?.[0];
+            if (file) this.uploadPlaceFile(file);
+        },
+        handlePlaceSelect(e) {
+            const file = e.target?.files?.[0];
+            if (file) this.uploadPlaceFile(file);
+        },
+        uploadPlaceFile(file) {
             const formData = new FormData();
-            formData.append('file', fileInput.files[0]);
-            try {
-                const res = await fetch('/api/uploads/place-image', {
-                    method: 'POST',
-                    headers: {'Authorization': `Bearer ${this.token}`},
-                    body: formData
-                });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'Upload failed');
-                this.form.setting_image_url = data.url;
-            } catch (e) {
-                alert(e.message);
-            }
+            formData.append('file', file);
+            this.placeUploadProgress = 1;
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/api/uploads/place-image');
+            xhr.setRequestHeader('Authorization', `Bearer ${this.token}`);
+            xhr.upload.onprogress = (evt) => {
+                if (evt.lengthComputable) {
+                    this.placeUploadProgress = Math.round((evt.loaded / evt.total) * 100);
+                }
+            };
+            xhr.onload = () => {
+                try {
+                    const data = JSON.parse(xhr.responseText || '{}');
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        this.form.setting_image_url = data.url;
+                    } else {
+                        alert(data.error || 'Upload failed');
+                    }
+                } catch (e) {
+                    alert('Upload failed');
+                } finally {
+                    setTimeout(() => this.placeUploadProgress = 0, 800);
+                }
+            };
+            xhr.onerror = () => {
+                alert('Upload failed');
+                this.placeUploadProgress = 0;
+            };
+            xhr.send(formData);
         },
         async generateCaption() {
             if (!this.currentPost) return alert('Generate or load a post first');

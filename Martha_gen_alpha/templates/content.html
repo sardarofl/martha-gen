@@ -141,7 +141,9 @@
                     <textarea x-model="form.caption" rows="6" class="w-full mt-3 px-3 py-2 border rounded-lg"></textarea>
                     <textarea x-model="form.hashtags" rows="2" class="w-full mt-3 px-3 py-2 border rounded-lg" placeholder="#hashtags"></textarea>
                     <div class="flex gap-3 mt-4">
-                        <button @click="copyCaption()" class="bg-gray-100 px-4 py-2 rounded-lg">Copy</button>
+                        <button @click="copyCaption()" class="bg-gray-100 px-4 py-2 rounded-lg">Copy Caption + Hashtags</button>
+                        <button @click="copyCaptionOnly()" class="bg-gray-100 px-4 py-2 rounded-lg">Copy Caption</button>
+                        <button @click="copyHashtagsOnly()" class="bg-gray-100 px-4 py-2 rounded-lg">Copy Hashtags</button>
                         <button @click="saveDraft()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg">Update Draft</button>
                     </div>
                 </div>
@@ -407,6 +409,14 @@ function contentApp() {
         },
         copyCaption() {
             const text = (this.form.caption || '') + '\n\n' + (this.form.hashtags || '');
+            navigator.clipboard.writeText(text);
+        },
+        copyCaptionOnly() {
+            const text = (this.form.caption || '');
+            navigator.clipboard.writeText(text);
+        },
+        copyHashtagsOnly() {
+            const text = (this.form.hashtags || '');
             navigator.clipboard.writeText(text);
         }
     }

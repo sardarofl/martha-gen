@@ -759,9 +759,17 @@ def create_batch():
         title = item.get('title') or item.get('caption') or prompt
         caption = item.get('caption') or title
         if output_format == 'image_text':
-            img_prompt = f"Instagram post image, {title}. Include headline text '{title}' on the image. Aesthetic, clean, modern." 
+            img_prompt = (
+                f"Pastel pink minimal Instagram infographic, soft feminine aesthetic, watercolor doodle icons. "
+                f"Title text at top: '{title}'. One clear habit line below. "
+                f"Use clean handwritten-style lettering, high readability, no code or JSON. "
+                f"Simple layout, generous whitespace, 4:5 portrait, trending IG carousel style." 
+            )
         else:
-            img_prompt = f"Instagram post image about {title}. Aesthetic, clean, modern." 
+            img_prompt = (
+                f"Pastel pink minimal Instagram infographic, soft feminine aesthetic, watercolor doodle icons, "
+                f"clean layout, generous whitespace, 4:5 portrait. No code or JSON text." 
+            )
 
         output_path = f"uploads/batch_{batch.id}_{idx}_{int(time.time())}.jpg"
         image_result = ai.generate_image_with_prompt(img_prompt, output_path, extra_images=[style_image_url] if style_image_url else [])

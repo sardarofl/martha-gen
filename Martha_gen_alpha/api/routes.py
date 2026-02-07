@@ -676,6 +676,49 @@ def get_batch(id):
     items = BatchItem.query.filter_by(batch_id=batch.id).order_by(BatchItem.id.asc()).all()
     return jsonify({'batch': batch.to_dict(), 'items': [i.to_dict() for i in items]}), 200
 
+@api_bp.route('/batches/<int:batch_id>/items/<int:item_id>/render', methods=['POST'])
+@jwt_required()
+def render_batch_item(batch_id, item_id):
+    user_id = get_jwt_identity()
+    batch = Batch.query.filter_by(id=batch_id, user_id=user_id).first_or_404()
+    item = BatchItem.query.filter_by(id=item_id, batch_id=batch.id).first_or_404()
+
+    if 'file' not in request.files:
+        return jsonify({'error': 'file required'}), 400
+    file = request.files['file']
+    if not file.filename:
+        return jsonify({'error': 'file required'}), 400
+
+    from flask import current_app
+    upload_folder = current_app.config['UPLOAD_FOLDER']
+    os.makedirs(upload_folder, exist_ok=True)
+    ext = os.path.splitext(file.filename)[1].lower() or '.jpg'
+    filename = f"batch_{batch.id}_item_{item.id}_{int(datetime.utcnow().timestamp())}{ext}"
+    save_path = os.path.join(upload_folder, filename)
+    file.save(save_path)
+
+    # Upload to R2
+    try:
+        from utils.r2_uploader import upload_file
+        r2_url = upload_file(
+            save_path,
+            key=f"batches/{batch.id}/item_{item.id}_{int(datetime.utcnow().timestamp())}.jpg",
+            account_id=Settings.get('r2_account_id'),
+            access_key_id=Settings.get('r2_access_key_id'),
+            secret_access_key=Settings.get('r2_secret_access_key'),
+            bucket=Settings.get('r2_bucket'),
+            public_base_url=Settings.get('r2_public_base_url'),
+        )
+        if r2_url:
+            item.image_url = r2_url
+    except Exception:
+        pass
+
+    item.local_path = save_path
+    db.session.commit()
+
+    return jsonify({'image_url': item.image_url, 'local_path': item.local_path}), 200
+
 @api_bp.route('/batches', methods=['POST'])
 @jwt_required()
 def create_batch():

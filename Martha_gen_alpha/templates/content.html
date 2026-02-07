@@ -282,12 +282,41 @@
                             <div class="border rounded-lg p-3">
                                 <img :src="item.image_url || ''" class="w-full rounded" />
                                 <div class="text-sm text-gray-700 mt-2" x-text="item.caption"></div>
-                                <a :href="item.image_url" target="_blank" class="text-indigo-600 text-sm mt-2 inline-block">Open Image</a>
+                                <div class="flex gap-3 mt-2">
+                                    <a :href="item.image_url" target="_blank" class="text-indigo-600 text-sm">Open Image</a>
+                                    <button @click="openEditor(item)" class="text-indigo-600 text-sm">Edit Text</button>
+                                </div>
                             </div>
                         </template>
                         <div x-show="batchItems.length===0" class="text-sm text-gray-400">No batch results yet</div>
                     </div>
                 </div>
+
+                <!-- Simple Text Editor Modal -->
+                <div x-show="editorOpen" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" x-transition>
+                    <div class="bg-white rounded-xl w-full max-w-3xl p-4" @click.away="editorOpen=false">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="font-semibold">Edit Text on Image</div>
+                            <button @click="editorOpen=false">✕</button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="md:col-span-2">
+                                <canvas id="editor-canvas" class="w-full border rounded"></canvas>
+                            </div>
+                            <div>
+                                <div class="text-sm font-medium mb-2">Text pieces</div>
+                                <div class="space-y-2">
+                                    <template x-for="t in editorTextParts" :key="t">
+                                        <button @click="addTextItem(t)" class="w-full text-left text-sm bg-gray-100 px-2 py-1 rounded">+ <span x-text="t"></span></button>
+                                    </template>
+                                </div>
+                                <div class="mt-4 text-xs text-gray-500">Drag text on the image. Font: Cairo, size 48, black.</div>
+                                <button @click="saveEditor" class="mt-4 bg-indigo-600 text-white px-3 py-2 rounded">Save</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
             </div>
         </div>
     </main>
@@ -311,6 +340,14 @@ function contentApp() {
         batchHistory: [],
         batchItems: [],
         batchLoading: false,
+        editorOpen: false,
+        editorItem: null,
+        editorTextParts: [],
+        editorTexts: [],
+        editorCanvas: null,
+        editorCtx: null,
+        editorImg: null,
+        dragIndex: -1,
         promptPreview: '',
         promptModel: '',
         referenceImageUrl: '',
@@ -436,6 +473,86 @@ function contentApp() {
                 alert(e.message);
             } finally {
                 this.batchLoading = false;
+            }
+        },
+        openEditor(item) {
+            this.editorItem = item;
+            this.editorOpen = true;
+            const caption = item.caption || '';
+            this.editorTextParts = caption.split('\n').map(s => s.trim()).filter(Boolean);
+            if (this.editorTextParts.length === 0) this.editorTextParts = [caption];
+            this.editorTexts = [];
+            this.$nextTick(() => this.initCanvas());
+        },
+        initCanvas() {
+            const canvas = document.getElementById('editor-canvas');
+            if (!canvas || !this.editorItem?.image_url) return;
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                const ratio = img.width / img.height;
+                const width = 700;
+                const height = Math.round(width / ratio);
+                canvas.width = width;
+                canvas.height = height;
+                this.editorCanvas = canvas;
+                this.editorCtx = canvas.getContext('2d');
+                this.editorImg = img;
+                this.redrawCanvas();
+                canvas.onmousedown = (e) => this.onCanvasDown(e);
+                canvas.onmousemove = (e) => this.onCanvasMove(e);
+                canvas.onmouseup = () => this.onCanvasUp();
+            };
+            img.src = this.editorItem.image_url;
+        },
+        addTextItem(text) {
+            this.editorTexts.push({ text, x: 60, y: 80 + this.editorTexts.length * 60 });
+            this.redrawCanvas();
+        },
+        redrawCanvas() {
+            if (!this.editorCtx || !this.editorImg) return;
+            const ctx = this.editorCtx;
+            ctx.clearRect(0, 0, this.editorCanvas.width, this.editorCanvas.height);
+            ctx.drawImage(this.editorImg, 0, 0, this.editorCanvas.width, this.editorCanvas.height);
+            ctx.fillStyle = '#000000';
+            ctx.font = '48px Cairo, sans-serif';
+            ctx.textBaseline = 'top';
+            this.editorTexts.forEach(t => ctx.fillText(t.text, t.x, t.y));
+        },
+        getMousePos(e) {
+            const rect = this.editorCanvas.getBoundingClientRect();
+            return { x: (e.clientX - rect.left) * (this.editorCanvas.width / rect.width), y: (e.clientY - rect.top) * (this.editorCanvas.height / rect.height) };
+        },
+        onCanvasDown(e) {
+            const pos = this.getMousePos(e);
+            this.dragIndex = this.editorTexts.findIndex(t => pos.x > t.x && pos.x < t.x + 500 && pos.y > t.y && pos.y < t.y + 60);
+        },
+        onCanvasMove(e) {
+            if (this.dragIndex < 0) return;
+            const pos = this.getMousePos(e);
+            this.editorTexts[this.dragIndex].x = pos.x;
+            this.editorTexts[this.dragIndex].y = pos.y;
+            this.redrawCanvas();
+        },
+        onCanvasUp() {
+            this.dragIndex = -1;
+        },
+        async saveEditor() {
+            if (!this.editorCanvas || !this.editorItem) return;
+            const blob = await new Promise(resolve => this.editorCanvas.toBlob(resolve, 'image/jpeg', 0.95));
+            const formData = new FormData();
+            formData.append('file', blob, 'edited.jpg');
+            const res = await fetch(`/api/batches/${this.editorItem.batch_id}/items/${this.editorItem.id}/render`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${this.token}` },
+                body: formData
+            });
+            const data = await res.json();
+            if (res.ok) {
+                this.editorItem.image_url = data.image_url;
+                this.editorOpen = false;
+            } else {
+                alert(data.error || 'Save failed');
             }
         },
         async generate() {

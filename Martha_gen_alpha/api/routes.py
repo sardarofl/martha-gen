@@ -711,11 +711,14 @@ def create_batch():
 
     # Use GPT to generate list of captions/items
     system = (
-        "You are a social media strategist. Generate a list of post ideas with captions. "
-        "Return JSON array of objects with keys: title, caption."
+        "You are a social media strategist. Generate a list of specific habits that EXACTLY match the user topic. "
+        "Return JSON array of objects with keys: habit, caption."
     )
     lang_text = 'Arabic' if language.lower().startswith('ar') else 'English'
-    user_text = f"Create {count} Instagram post ideas in {lang_text} for: {prompt}. Each should be short and catchy."
+    user_text = (
+        f"Create exactly {count} specific habits in {lang_text} for this topic: {prompt}. "
+        "Do NOT introduce unrelated themes. Each habit must clearly match the topic."
+    )
 
     payload = {
         "model": openai_model,
@@ -742,7 +745,7 @@ def create_batch():
             items = _json.loads(text)
         except Exception:
             # fallback: split lines
-            items = [{"title": t.strip(), "caption": t.strip()} for t in text.split('\n') if t.strip()][:count]
+            items = [{"habit": t.strip(), "caption": t.strip()} for t in text.split('\n') if t.strip()][:count]
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -756,19 +759,21 @@ def create_batch():
     created_items = []
     import time
     for idx, item in enumerate(items[:count]):
-        title = item.get('title') or item.get('caption') or prompt
-        caption = item.get('caption') or title
+        habit = item.get('habit') or item.get('title') or item.get('caption') or prompt
+        caption = item.get('caption') or habit
         if output_format == 'image_text':
             img_prompt = (
                 f"Pastel pink minimal Instagram infographic, soft feminine aesthetic, watercolor doodle icons. "
-                f"Title text at top: '{title}'. One clear habit line below. "
+                f"Title text at top: '{prompt}'. "
+                f"Subtitle text: '{habit}'. "
                 f"Use clean handwritten-style lettering, high readability, no code or JSON. "
                 f"Simple layout, generous whitespace, 4:5 portrait, trending IG carousel style." 
             )
         else:
             img_prompt = (
-                f"Pastel pink minimal Instagram infographic, soft feminine aesthetic, watercolor doodle icons, "
-                f"clean layout, generous whitespace, 4:5 portrait. No code or JSON text." 
+                f"Pastel pink minimal Instagram infographic about: {habit}. "
+                f"Soft feminine aesthetic, watercolor doodle icons, clean layout, generous whitespace, 4:5 portrait. "
+                f"No code or JSON text." 
             )
 
         output_path = f"uploads/batch_{batch.id}_{idx}_{int(time.time())}.jpg"

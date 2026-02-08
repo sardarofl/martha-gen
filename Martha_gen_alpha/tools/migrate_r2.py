@@ -45,6 +45,23 @@ def upload_and_get(local_path, settings, key_prefix='uploads'):
     )
 
 
+def upload_from_url(url, settings, key_prefix='uploads'):
+    try:
+        import requests, tempfile
+        resp = requests.get(url, timeout=30)
+        if resp.status_code != 200:
+            return None
+        suffix = os.path.splitext(urlparse(url).path)[1] or '.jpg'
+        fd, tmp = tempfile.mkstemp(suffix=suffix)
+        with os.fdopen(fd, 'wb') as f:
+            f.write(resp.content)
+        new_url = upload_and_get(tmp, settings, key_prefix=key_prefix)
+        os.remove(tmp)
+        return new_url
+    except Exception:
+        return None
+
+
 def main():
     con = sqlite3.connect(DB_PATH)
     cur = con.cursor()
@@ -73,6 +90,8 @@ def main():
         # image_url
         if local_path and (not image_url or not image_url.startswith(settings['r2_public_base_url'])):
             new_url = upload_and_get(local_path, settings, key_prefix='images')
+            if not new_url and image_url and image_url.startswith('http'):
+                new_url = upload_from_url(image_url, settings, key_prefix='images')
             if new_url:
                 cur.execute('UPDATE posts SET image_url=? WHERE id=?', (new_url, pid))
                 updated += 1
@@ -80,6 +99,8 @@ def main():
             fname = filename_from_url(image_url)
             lp = os.path.join(UPLOADS_DIR, fname) if fname else None
             new_url = upload_and_get(lp, settings, key_prefix='images')
+            if not new_url and image_url and image_url.startswith('http'):
+                new_url = upload_from_url(image_url, settings, key_prefix='images')
             if new_url:
                 cur.execute('UPDATE posts SET image_url=? WHERE id=?', (new_url, pid))
                 updated += 1
@@ -96,6 +117,8 @@ def main():
         # video_url from local
         if video_path and (not video_url or not video_url.startswith(settings['r2_public_base_url'])):
             new_url = upload_and_get(video_path, settings, key_prefix='videos')
+            if not new_url and video_url and video_url.startswith('http'):
+                new_url = upload_from_url(video_url, settings, key_prefix='videos')
             if new_url:
                 cur.execute('UPDATE posts SET video_url=? WHERE id=?', (new_url, pid))
                 updated += 1
@@ -105,6 +128,8 @@ def main():
     for bid, image_url, local_path in cur.fetchall():
         if local_path and (not image_url or not image_url.startswith(settings['r2_public_base_url'])):
             new_url = upload_and_get(local_path, settings, key_prefix='batches')
+            if not new_url and image_url and image_url.startswith('http'):
+                new_url = upload_from_url(image_url, settings, key_prefix='batches')
             if new_url:
                 cur.execute('UPDATE batch_items SET image_url=? WHERE id=?', (new_url, bid))
                 updated += 1
@@ -112,6 +137,8 @@ def main():
             fname = filename_from_url(image_url)
             lp = os.path.join(UPLOADS_DIR, fname) if fname else None
             new_url = upload_and_get(lp, settings, key_prefix='batches')
+            if not new_url and image_url and image_url.startswith('http'):
+                new_url = upload_from_url(image_url, settings, key_prefix='batches')
             if new_url:
                 cur.execute('UPDATE batch_items SET image_url=? WHERE id=?', (new_url, bid))
                 updated += 1

@@ -29,7 +29,17 @@ def filename_from_url(url):
     return None
 
 
+def resolve_path(p):
+    if not p:
+        return None
+    if os.path.isabs(p):
+        return p
+    # relative paths are stored like uploads/...
+    return os.path.join('/home/ubuntu/clawd/Martha_gen_alpha', p)
+
+
 def upload_and_get(local_path, settings, key_prefix='uploads'):
+    local_path = resolve_path(local_path)
     if not local_path or not os.path.exists(local_path):
         return None
     filename = os.path.basename(local_path)

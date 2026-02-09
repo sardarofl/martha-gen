@@ -397,8 +397,8 @@ def generate_caption_ai(id):
 
     system = (
         "You are a social media copywriter for Instagram. "
-        "Generate a caption and hashtags in the same voice as the character. "
-        "Return JSON with keys: caption, hashtags (string of hashtags)."
+        "Generate 5 short, trending caption options and one hashtags string. "
+        "Return JSON with keys: captions (array of 5 strings), hashtags (string)."
     )
 
     user_parts = [
@@ -438,20 +438,20 @@ def generate_caption_ai(id):
         result = resp.json()
         text = result['choices'][0]['message']['content']
         import json as _json
-        caption = None
+        captions = None
         hashtags = None
         try:
             parsed = _json.loads(text)
-            caption = parsed.get('caption')
+            captions = parsed.get('captions')
             hashtags = parsed.get('hashtags')
         except Exception:
-            caption = text
-        if caption:
-            post.caption = caption
+            captions = [text]
+        if captions:
+            post.caption = '\n'.join(captions[:5])
         if hashtags:
             post.hashtags = hashtags
         db.session.commit()
-        return jsonify({'caption': post.caption, 'hashtags': post.hashtags}), 200
+        return jsonify({'captions': captions[:5] if captions else [], 'hashtags': post.hashtags}), 200
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 

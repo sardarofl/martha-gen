@@ -672,7 +672,9 @@ function contentApp() {
                     tone: this.captionOptions.tone,
                     question: this.captionOptions.question
                 });
-                this.form.caption = result.caption || '';
+                if (result.captions && result.captions.length) {
+                    this.form.caption = result.captions.join('\n');
+                }
                 this.form.hashtags = result.hashtags || '';
             } catch (e) {
                 alert(e.message);

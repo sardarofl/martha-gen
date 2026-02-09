@@ -904,6 +904,50 @@ def create_batch():
     return jsonify({'batch': batch.to_dict(), 'items': [i.to_dict() for i in created_items]}), 200
 
 # Dashboard stats
+@api_bp.route('/media', methods=['GET'])
+@jwt_required()
+def list_media():
+    user_id = get_jwt_identity()
+    media_type = request.args.get('type')  # images | videos | all
+
+    items = []
+
+    # Post images
+    posts = Post.query.filter_by(user_id=user_id).all()
+    for p in posts:
+        if p.image_url:
+            items.append({
+                'type': 'image',
+                'url': p.image_url,
+                'created_at': p.created_at.isoformat() if p.created_at else None,
+                'label': f"Post {p.id}"
+            })
+        if p.video_url:
+            items.append({
+                'type': 'video',
+                'url': p.video_url,
+                'created_at': p.created_at.isoformat() if p.created_at else None,
+                'label': f"Video {p.id}"
+            })
+
+    # Batch images
+    batch_items = BatchItem.query.join(Batch).filter(Batch.user_id == user_id).all()
+    for b in batch_items:
+        if b.image_url:
+            items.append({
+                'type': 'image',
+                'url': b.image_url,
+                'created_at': b.created_at.isoformat() if b.created_at else None,
+                'label': f"Batch {b.batch_id}" 
+            })
+
+    if media_type == 'images':
+        items = [i for i in items if i['type'] == 'image']
+    elif media_type == 'videos':
+        items = [i for i in items if i['type'] == 'video']
+
+    return jsonify(items), 200
+
 @api_bp.route('/stats', methods=['GET'])
 @jwt_required()
 def get_stats():

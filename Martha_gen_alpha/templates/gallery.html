@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery - Martha Gen Alpha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>body{font-family:'Inter',sans-serif;}</style>
+</head>
+<body class="bg-gray-50" x-data="galleryApp()" x-init="init()">
+<div class="min-h-screen">
+    <header class="bg-white shadow-sm">
+        <div class="px-6 py-4 flex items-center justify-between">
+            <h1 class="text-2xl font-bold text-gray-800">Gallery</h1>
+            <div class="flex gap-2">
+                <button @click="filter='all';load()" class="px-3 py-2 rounded-lg border">All</button>
+                <button @click="filter='images';load()" class="px-3 py-2 rounded-lg border">Images</button>
+                <button @click="filter='videos';load()" class="px-3 py-2 rounded-lg border">Videos</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <template x-for="item in items" :key="item.url">
+                <div class="bg-white rounded-xl shadow-sm p-3">
+                    <template x-if="item.type==='image'">
+                        <img :src="item.url" class="w-full rounded" />
+                    </template>
+                    <template x-if="item.type==='video'">
+                        <video :src="item.url" controls class="w-full rounded"></video>
+                    </template>
+                    <div class="text-xs text-gray-500 mt-2" x-text="item.label"></div>
+                    <a :href="item.url" download class="text-indigo-600 text-sm mt-2 inline-block">Download</a>
+                </div>
+            </template>
+        </div>
+        <div x-show="items.length===0" class="text-gray-400 mt-8">No media yet</div>
+    </main>
+</div>
+
+<script>
+function galleryApp(){
+    return {
+        token: localStorage.getItem('access_token'),
+        items: [],
+        filter: 'all',
+        async api(url){
+            const res = await fetch(url, {headers:{'Authorization':`Bearer ${this.token}`}});
+            const data = await res.json();
+            if(!res.ok) throw new Error(data.error || 'Request failed');
+            return data;
+        },
+        async init(){
+            if(!this.token) return window.location.href='/login';
+            await this.load();
+        },
+        async load(){
+            const q = this.filter==='all' ? '' : `?type=${this.filter}`;
+            this.items = await this.api(`/api/media${q}`);
+        }
+    }
+}
+</script>
+</body>
+</html>

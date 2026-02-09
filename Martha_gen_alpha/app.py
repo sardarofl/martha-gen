@@ -75,6 +75,10 @@ def create_app():
     @app.route('/settings')
     def settings():
         return render_template('settings.html')
+
+    @app.route('/gallery')
+    def gallery():
+        return render_template('gallery.html')
     
     # Serve uploads
     @app.route('/uploads/<path:filename>')

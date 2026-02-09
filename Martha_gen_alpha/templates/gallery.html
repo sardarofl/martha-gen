@@ -18,6 +18,7 @@
                 <button @click="filter='all';load()" class="px-3 py-2 rounded-lg border">All</button>
                 <button @click="filter='images';load()" class="px-3 py-2 rounded-lg border">Images</button>
                 <button @click="filter='videos';load()" class="px-3 py-2 rounded-lg border">Videos</button>
+                <button @click="filter='hidden';load()" class="px-3 py-2 rounded-lg border">Hidden</button>
             </div>
         </div>
     </header>
@@ -33,7 +34,10 @@
                         <video :src="item.url" controls class="w-full rounded"></video>
                     </template>
                     <div class="text-xs text-gray-500 mt-2" x-text="item.label"></div>
-                    <a :href="item.url" download class="text-indigo-600 text-sm mt-2 inline-block">Download</a>
+                    <div class="flex gap-3 mt-2">
+                        <a :href="item.url" download class="text-indigo-600 text-sm">Download</a>
+                        <button @click="toggleHide(item)" class="text-indigo-600 text-sm" x-text="item.hidden ? 'Unhide' : 'Hide'"></button>
+                    </div>
                 </div>
             </template>
         </div>
@@ -60,6 +64,13 @@ function galleryApp(){
         async load(){
             const q = this.filter==='all' ? '' : `?type=${this.filter}`;
             this.items = await this.api(`/api/media${q}`);
+        },
+        async toggleHide(item){
+            const url = item.url;
+            const type = item.type;
+            const endpoint = item.hidden ? '/api/media/unhide' : '/api/media/hide';
+            await this.api(endpoint, 'POST', {url, type});
+            await this.load();
         }
     }
 }

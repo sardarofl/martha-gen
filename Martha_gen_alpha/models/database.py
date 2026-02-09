@@ -189,6 +189,15 @@ class BatchItem(db.Model):
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
 
+class HiddenMedia(db.Model):
+    __tablename__ = 'hidden_media'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    url = db.Column(db.Text, nullable=False)
+    media_type = db.Column(db.String(20))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
 class Settings(db.Model):
     __tablename__ = 'settings'
     

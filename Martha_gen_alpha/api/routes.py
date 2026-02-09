@@ -1,7 +1,7 @@
 # api/routes.py
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from models import db, User, Character, Post, Settings, ActivityLog, Batch, BatchItem
+from models import db, User, Character, Post, Settings, ActivityLog, Batch, BatchItem, HiddenMedia
 from utils.ai_generator import AIGenerator
 from datetime import datetime, timedelta
 import os
@@ -912,6 +912,8 @@ def list_media():
 
     items = []
 
+    hidden = {h.url: h for h in HiddenMedia.query.filter_by(user_id=user_id).all()}
+
     # Post images
     posts = Post.query.filter_by(user_id=user_id).all()
     for p in posts:
@@ -919,6 +921,7 @@ def list_media():
             items.append({
                 'type': 'image',
                 'url': p.image_url,
+                'hidden': p.image_url in hidden,
                 'created_at': p.created_at.isoformat() if p.created_at else None,
                 'label': f"Post {p.id}"
             })
@@ -926,6 +929,7 @@ def list_media():
             items.append({
                 'type': 'video',
                 'url': p.video_url,
+                'hidden': p.video_url in hidden,
                 'created_at': p.created_at.isoformat() if p.created_at else None,
                 'label': f"Video {p.id}"
             })
@@ -937,16 +941,48 @@ def list_media():
             items.append({
                 'type': 'image',
                 'url': b.image_url,
+                'hidden': b.image_url in hidden,
                 'created_at': b.created_at.isoformat() if b.created_at else None,
                 'label': f"Batch {b.batch_id}" 
             })
 
     if media_type == 'images':
-        items = [i for i in items if i['type'] == 'image']
+        items = [i for i in items if i['type'] == 'image' and not i.get('hidden')]
     elif media_type == 'videos':
-        items = [i for i in items if i['type'] == 'video']
+        items = [i for i in items if i['type'] == 'video' and not i.get('hidden')]
+    elif media_type == 'hidden':
+        items = [i for i in items if i.get('hidden')]
+    else:
+        items = [i for i in items if not i.get('hidden')]
 
     return jsonify(items), 200
+
+@api_bp.route('/media/hide', methods=['POST'])
+@jwt_required()
+def hide_media():
+    user_id = get_jwt_identity()
+    data = request.get_json() or {}
+    url = data.get('url')
+    media_type = data.get('type')
+    if not url:
+        return jsonify({'error': 'url required'}), 400
+    if not HiddenMedia.query.filter_by(user_id=user_id, url=url).first():
+        hm = HiddenMedia(user_id=user_id, url=url, media_type=media_type)
+        db.session.add(hm)
+        db.session.commit()
+    return jsonify({'ok': True}), 200
+
+@api_bp.route('/media/unhide', methods=['POST'])
+@jwt_required()
+def unhide_media():
+    user_id = get_jwt_identity()
+    data = request.get_json() or {}
+    url = data.get('url')
+    if not url:
+        return jsonify({'error': 'url required'}), 400
+    HiddenMedia.query.filter_by(user_id=user_id, url=url).delete()
+    db.session.commit()
+    return jsonify({'ok': True}), 200
 
 @api_bp.route('/stats', methods=['GET'])
 @jwt_required()

@@ -721,6 +721,53 @@ def render_batch_item(batch_id, item_id):
 
     return jsonify({'image_url': item.image_url, 'local_path': item.local_path}), 200
 
+@api_bp.route('/presets', methods=['POST'])
+@jwt_required()
+def generate_presets():
+    user_id = get_jwt_identity()
+    data = request.get_json() or {}
+    character_id = data.get('character_id')
+    if not character_id:
+        return jsonify({'error': 'character_id required'}), 400
+    character = Character.query.filter_by(id=character_id, user_id=user_id).first_or_404()
+
+    openai_key = Settings.get('openai_api_key')
+    openai_model = Settings.get('openai_model', 'gpt-5.2')
+    if not openai_key:
+        return jsonify({'error': 'OpenAI API key not set in Settings'}), 400
+
+    system = (
+        "Generate 50 Instagram content presets with keys style and setting. "
+        "Match the character bio/personality and Cairo wellness vibe. Return JSON array."
+    )
+    user_text = f"Character bio: {character.bio or ''}. Personality: {character.personality or ''}."
+
+    payload = {
+        "model": openai_model,
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user_text}
+        ],
+        "temperature": 0.7
+    }
+    try:
+        import requests
+        resp = requests.post(
+            'https://api.openai.com/v1/chat/completions',
+            headers={'Authorization': f'Bearer {openai_key}', 'Content-Type': 'application/json'},
+            json=payload,
+            timeout=60
+        )
+        if resp.status_code != 200:
+            return jsonify({'error': f'OpenAI error: {resp.status_code} {resp.text}'}), 400
+        result = resp.json()
+        text = result['choices'][0]['message']['content']
+        import json as _json
+        presets = _json.loads(text)
+        return jsonify({'presets': presets[:50]}), 200
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 @api_bp.route('/batches', methods=['POST'])
 @jwt_required()
 def create_batch():

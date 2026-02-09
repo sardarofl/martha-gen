@@ -84,6 +84,18 @@
                             <label class="text-sm font-medium text-gray-700">Style</label>
                             <input x-model="form.style" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="e.g., yoga outfit" />
                         </div>
+                        <div class="md:col-span-2">
+                            <label class="text-sm font-medium text-gray-700">Presets</label>
+                            <div class="flex gap-2 mt-2">
+                                <select @change="applyPreset($event.target.value)" class="flex-1 px-3 py-2 border rounded-lg text-sm">
+                                    <option value="">Choose a preset…</option>
+                                    <template x-for="(p, idx) in presets" :key="idx">
+                                        <option :value="idx" x-text="p.style + ' • ' + p.setting"></option>
+                                    </template>
+                                </select>
+                                <button @click="refreshPresets()" class="bg-gray-100 px-3 py-2 rounded-lg text-sm">Refresh (GPT)</button>
+                            </div>
+                        </div>
                         <div>
                             <label class="text-sm font-medium text-gray-700">Aspect Ratio</label>
                             <select x-model="form.aspect_ratio" class="w-full mt-2 px-3 py-2 border rounded-lg">
@@ -355,6 +367,58 @@ function contentApp() {
         batchHistory: [],
         batchItems: [],
         batchLoading: false,
+        presets: [
+            {style:'mint yoga set', setting:'Tagammo3 rooftop sunrise'},
+            {style:'dusty-rose pilates set', setting:'New Cairo studio'},
+            {style:'white linen co-ord', setting:'Zamalek café terrace'},
+            {style:'beige abaya + sneakers', setting:'Cairo Festival City walkway'},
+            {style:'soft hijab + pastel maxi', setting:'Al Azhar park gardens'},
+            {style:'sporty black set', setting:'gym at Lake View'},
+            {style:'satin robe', setting:'home spa in Maadi'},
+            {style:'flowy dress', setting:'Nile corniche golden hour'},
+            {style:'airy kaftan', setting:'poolside in New Cairo'},
+            {style:'blush hoodie set', setting:'early walk in Rehab'},
+            {style:'light cardigan + skirt', setting:'cozy café in Zamalek'},
+            {style:'classic blazer + leggings', setting:'downtown street'},
+            {style:'pastel lounge set', setting:'balcony with plants'},
+            {style:'yoga wrap top', setting:'mat by window with sun rays'},
+            {style:'sporty zip set', setting:'gym mirrors'},
+            {style:'linen jumpsuit', setting:'Tagammo3 rooftop lounge'},
+            {style:'neutral athleisure', setting:'morning coffee kitchen scene'},
+            {style:'soft knit dress', setting:'minimalist apartment'},
+            {style:'black dress', setting:'Nile view terrace'},
+            {style:'camel trench', setting:'Cairo streets in winter'},
+            {style:'floral maxi', setting:'garden café in Maadi'},
+            {style:'pastel cardigan', setting:'bookstore café'},
+            {style:'monochrome white set', setting:'yoga studio'},
+            {style:'satin slip dress', setting:'hotel lobby in Zamalek'},
+            {style:'light scarf + dress', setting:'historic Cairo alley'},
+            {style:'sporty bra + shorts', setting:'sunrise rooftop workout'},
+            {style:'cozy robe + towel', setting:'bathroom skincare routine'},
+            {style:'white blouse + trousers', setting:'co-working space'},
+            {style:'beige knit set', setting:'café window seat'},
+            {style:'soft pink set', setting:'floral wall backdrop'},
+            {style:'neutral hoodie', setting:'morning walk in Sheikh Zayed'},
+            {style:'pastel abaya', setting:'marble lobby'},
+            {style:'linen pants + tank', setting:'warm balcony breeze'},
+            {style:'black athleisure', setting:'pilates reformer studio'},
+            {style:'chic turtleneck', setting:'downtown skyline view'},
+            {style:'beach coverup', setting:'North Coast sand'},
+            {style:'casual tee + shorts', setting:'home balcony plants'},
+            {style:'wrap dress', setting:'sunset rooftop'},
+            {style:'beige cardigan + jeans', setting:'café patio'},
+            {style:'fitness set (olive)', setting:'gym stairwell'},
+            {style:'soft hijab + athleisure', setting:'sunrise park walk'},
+            {style:'silk blouse + skirt', setting:'art gallery café'},
+            {style:'pastel workout set', setting:'airy home studio'},
+            {style:'cozy loungewear', setting:'evening tea on couch'},
+            {style:'linen shirt dress', setting:'indoor plants corner'},
+            {style:'light sweater + jeans', setting:'Cairo mall atrium'},
+            {style:'minimalist black set', setting:'clean white studio'},
+            {style:'mint hoodie set', setting:'early morning street'},
+            {style:'satin pajamas', setting:'night journaling routine'},
+            {style:'soft cardigan + dress', setting:'warm lamp reading nook'}
+        ],
         editorOpen: false,
         editorItem: null,
         editorTextParts: [],
@@ -414,6 +478,23 @@ function contentApp() {
                 this.batchHistory = await this.api('/api/batches');
             } catch (e) {
                 this.batchHistory = [];
+            }
+        },
+        applyPreset(idx) {
+            if (idx === '' || idx === null) return;
+            const p = this.presets[Number(idx)];
+            if (!p) return;
+            this.form.style = p.style || '';
+            this.form.setting = p.setting || '';
+        },
+        async refreshPresets() {
+            try {
+                const result = await this.api('/api/presets', 'POST', { character_id: this.form.character_id });
+                if (result.presets && result.presets.length) {
+                    this.presets = result.presets;
+                }
+            } catch (e) {
+                alert(e.message);
             }
         },
         async loadBatchById(id) {

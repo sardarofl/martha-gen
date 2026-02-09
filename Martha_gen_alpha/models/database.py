@@ -149,6 +149,7 @@ class Batch(db.Model):
     prompt = db.Column(db.Text)
     language = db.Column(db.String(20))
     output_format = db.Column(db.String(30))  # image_only | image_text
+    aspect_ratio = db.Column(db.String(10), default='4:5')
     count = db.Column(db.Integer, default=5)
     style_image_url = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
@@ -162,6 +163,7 @@ class Batch(db.Model):
             'prompt': self.prompt,
             'language': self.language,
             'output_format': self.output_format,
+            'aspect_ratio': self.aspect_ratio,
             'count': self.count,
             'style_image_url': self.style_image_url,
             'created_at': self.created_at.isoformat() if self.created_at else None

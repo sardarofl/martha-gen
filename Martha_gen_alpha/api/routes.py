@@ -777,6 +777,7 @@ def create_batch():
     count = int(data.get('count', 5))
     language = data.get('language', 'en')
     output_format = data.get('output_format', 'image_only')
+    aspect_ratio = data.get('aspect_ratio', '4:5')
     style_image_url = data.get('style_image_url')
 
     if not prompt:
@@ -798,6 +799,8 @@ def create_batch():
         style_image_url=style_image_url,
         user_id=user_id
     )
+    # store aspect ratio
+    batch.aspect_ratio = aspect_ratio
     db.session.add(batch)
     db.session.commit()
 
@@ -869,7 +872,7 @@ def create_batch():
             )
 
         output_path = f"uploads/batch_{batch.id}_{idx}_{int(time.time())}.jpg"
-        image_result = ai.generate_image_with_prompt(img_prompt, output_path, extra_images=[style_image_url] if style_image_url else [], aspect_ratio='4:5')
+        image_result = ai.generate_image_with_prompt(img_prompt, output_path, extra_images=[style_image_url] if style_image_url else [], aspect_ratio=aspect_ratio)
         if image_result.get('success'):
             image_url = image_result.get('image_url')
             # Upload to R2 if configured

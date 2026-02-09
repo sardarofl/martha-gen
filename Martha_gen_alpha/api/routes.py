@@ -532,11 +532,28 @@ def animate_post(id):
                         with open(video_path, 'wb') as f:
                             f.write(vresp.content)
                         post.video_path = video_path
+
+                        # Upload to R2 for stable playback
+                        try:
+                            from utils.r2_uploader import upload_file
+                            r2_url = upload_file(
+                                video_path,
+                                key=f"videos/video_{post.id}_{ts}.mp4",
+                                account_id=Settings.get('r2_account_id'),
+                                access_key_id=Settings.get('r2_access_key_id'),
+                                secret_access_key=Settings.get('r2_secret_access_key'),
+                                bucket=Settings.get('r2_bucket'),
+                                public_base_url=Settings.get('r2_public_base_url'),
+                            )
+                            if r2_url:
+                                post.video_url = r2_url
+                        except Exception:
+                            pass
                 except Exception:
                     video_path = None
 
                 db.session.commit()
-                return jsonify({'video_url': video_url, 'video_path': video_path, 'start_image': start_image}), 200
+                return jsonify({'video_url': post.video_url, 'video_path': video_path, 'start_image': start_image}), 200
             if poll.get('status') == 'failed':
                 return jsonify({'error': poll.get('error', 'Video generation failed')}), 400
         return jsonify({'error': 'Timeout waiting for video'}), 400

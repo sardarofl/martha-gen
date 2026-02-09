@@ -85,6 +85,21 @@
                             <input x-model="form.style" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="e.g., yoga outfit" />
                         </div>
                         <div>
+                            <label class="text-sm font-medium text-gray-700">Aspect Ratio</label>
+                            <select x-model="form.aspect_ratio" class="w-full mt-2 px-3 py-2 border rounded-lg">
+                                <option value="4:5">4:5 (Post)</option>
+                                <option value="9:16">9:16 (Reel)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-gray-700">Image Model</label>
+                            <select x-model="form.image_model" class="w-full mt-2 px-3 py-2 border rounded-lg">
+                                <option value="">Default (Settings)</option>
+                                <option value="google/nano-banana">Nano Banana</option>
+                                <option value="google/nano-banana-pro">Nano Banana Pro</option>
+                            </select>
+                        </div>
+                        <div>
                             <label class="text-sm font-medium text-gray-700">Setting</label>
                             <input x-model="form.setting" class="w-full mt-2 px-3 py-2 border rounded-lg" placeholder="e.g., Cairo cafe" />
                         </div>
@@ -353,7 +368,7 @@ function contentApp() {
         referenceImageUrl: '',
         referenceImageOk: null,
         lastPayload: '',
-        form: { character_id: '', style: '', setting: '', setting_image_url: '', video_prompt: '', caption: '', hashtags: '', scheduled_for: '' },
+        form: { character_id: '', style: '', setting: '', setting_image_url: '', aspect_ratio: '4:5', image_model: '', video_prompt: '', caption: '', hashtags: '', scheduled_for: '' },
         token: localStorage.getItem('access_token'),
         get imageSrc() {
             if (!this.currentPost || !this.currentPost.local_path) return '';
@@ -568,6 +583,8 @@ function contentApp() {
                     style: this.form.style,
                     setting: this.form.setting,
                     setting_image_url: this.form.setting_image_url,
+                    aspect_ratio: this.form.aspect_ratio,
+                    image_model: this.form.image_model,
                     video_prompt: this.form.video_prompt,
                     caption: this.form.caption,
                     hashtags: this.form.hashtags
@@ -694,6 +711,8 @@ function contentApp() {
                 style: this.form.style,
                 setting: this.form.setting,
                 setting_image_url: this.form.setting_image_url,
+                aspect_ratio: this.form.aspect_ratio,
+                image_model: this.form.image_model,
                 video_prompt: this.form.video_prompt
             });
             this.currentPost = updated;
@@ -723,6 +742,8 @@ function contentApp() {
             this.form.style = p.style || '';
             this.form.setting = p.setting || '';
             this.form.setting_image_url = p.setting_image_url || '';
+            this.form.aspect_ratio = p.aspect_ratio || '4:5';
+            this.form.image_model = p.image_model || '';
             this.form.video_prompt = p.video_prompt || '';
             this.form.caption = p.caption || '';
             this.form.hashtags = p.hashtags || '';
@@ -739,7 +760,7 @@ function contentApp() {
             this.referenceImageUrl = '';
             this.referenceImageOk = null;
             this.lastPayload = '';
-            this.form = { character_id: this.characters[0]?.id || '', style: '', setting: '', setting_image_url: '', video_prompt: '', caption: '', hashtags: '', scheduled_for: '' };
+            this.form = { character_id: this.characters[0]?.id || '', style: '', setting: '', setting_image_url: '', aspect_ratio: '4:5', image_model: '', video_prompt: '', caption: '', hashtags: '', scheduled_for: '' };
         },
         copyToClipboard(text) {
             if (!text) return;

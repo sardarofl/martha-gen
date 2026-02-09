@@ -85,6 +85,8 @@ class Post(db.Model):
     style = db.Column(db.String(100))  # e.g., "casual summer dress"
     setting = db.Column(db.String(100))  # e.g., "Cairo cafe"
     setting_image_url = db.Column(db.Text)
+    aspect_ratio = db.Column(db.String(10), default='4:5')
+    image_model = db.Column(db.String(100))
     video_prompt = db.Column(db.Text)
     video_url = db.Column(db.String(500))
     video_path = db.Column(db.String(500))
@@ -123,6 +125,8 @@ class Post(db.Model):
             'style': self.style,
             'setting': self.setting,
             'setting_image_url': self.setting_image_url,
+            'aspect_ratio': self.aspect_ratio,
+            'image_model': self.image_model,
             'video_prompt': self.video_prompt,
             'video_url': self.video_url,
             'video_path': self.video_path,

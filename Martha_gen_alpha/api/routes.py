@@ -194,6 +194,8 @@ def create_post():
         style=data.get('style'),
         setting=data.get('setting'),
         setting_image_url=data.get('setting_image_url'),
+        aspect_ratio=data.get('aspect_ratio') or '4:5',
+        image_model=data.get('image_model'),
         video_prompt=data.get('video_prompt'),
         character_id=data['character_id'],
         user_id=user_id,
@@ -212,7 +214,7 @@ def update_post(id):
     post = Post.query.filter_by(id=id, user_id=user_id).first_or_404()
     data = request.get_json()
 
-    for field in ['caption', 'hashtags', 'style', 'setting', 'setting_image_url', 'video_prompt', 'status']:
+    for field in ['caption', 'hashtags', 'style', 'setting', 'setting_image_url', 'aspect_ratio', 'image_model', 'video_prompt', 'status']:
         if field in data:
             setattr(post, field, data[field])
 
@@ -597,7 +599,7 @@ def generate_post_content(id):
     from flask import current_app
     replicate_key = Settings.get('replicate_api_token') or current_app.config['REPLICATE_API_TOKEN']
     gemini_key = Settings.get('google_api_key') or current_app.config['GOOGLE_API_KEY']
-    image_model = Settings.get('image_model') or current_app.config.get('IMAGE_MODEL', 'google/nano-banana')
+    image_model = post.image_model or Settings.get('image_model') or current_app.config.get('IMAGE_MODEL', 'google/nano-banana')
     ai = AIGenerator(replicate_key, gemini_key, image_model=image_model)
     
     # Generate caption if not exists
@@ -625,7 +627,7 @@ def generate_post_content(id):
     }
     
     extra_images = [post.setting_image_url] if post.setting_image_url else []
-    image_result = ai.generate_image(char_dict, post.style, post.setting, output_path, prompt_template=character.style_prompt, extra_images=extra_images)
+    image_result = ai.generate_image(char_dict, post.style, post.setting, output_path, prompt_template=character.style_prompt, extra_images=extra_images, aspect_ratio=post.aspect_ratio or '4:5')
     
     if image_result['success']:
         post.image_url = image_result['image_url']
@@ -820,7 +822,7 @@ def create_batch():
             )
 
         output_path = f"uploads/batch_{batch.id}_{idx}_{int(time.time())}.jpg"
-        image_result = ai.generate_image_with_prompt(img_prompt, output_path, extra_images=[style_image_url] if style_image_url else [])
+        image_result = ai.generate_image_with_prompt(img_prompt, output_path, extra_images=[style_image_url] if style_image_url else [], aspect_ratio='4:5')
         if image_result.get('success'):
             image_url = image_result.get('image_url')
             # Upload to R2 if configured

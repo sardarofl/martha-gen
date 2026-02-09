@@ -25,7 +25,7 @@ class AIGenerator:
             setting=setting
         )
 
-    def generate_image(self, character, style, setting, output_path, prompt_template=None, extra_images=None):
+    def generate_image(self, character, style, setting, output_path, prompt_template=None, extra_images=None, aspect_ratio='4:5'):
         """Generate AI image using Replicate"""
         
         prompt = self.build_image_prompt(character, style, setting, prompt_template)
@@ -38,7 +38,7 @@ class AIGenerator:
         input_payload = {
             'prompt': prompt,
             'num_outputs': 1,
-            'aspect_ratio': '4:5'
+            'aspect_ratio': aspect_ratio
         }
         images = []
         ref_img = character.get('reference_image_url')
@@ -49,7 +49,7 @@ class AIGenerator:
         if images:
             input_payload['input_image'] = images
             input_payload['image_input'] = images
-            input_payload['aspect_ratio'] = '4:5'
+            input_payload['aspect_ratio'] = aspect_ratio
 
         data = {
             'version': self.image_model,
@@ -111,7 +111,7 @@ class AIGenerator:
         except Exception as e:
             return {'success': False, 'error': str(e)}
 
-    def generate_image_with_prompt(self, prompt, output_path, extra_images=None):
+    def generate_image_with_prompt(self, prompt, output_path, extra_images=None, aspect_ratio='4:5'):
         """Generate AI image using a raw prompt"""
         headers = {
             'Authorization': f'Token {self.replicate_token}',
@@ -127,7 +127,7 @@ class AIGenerator:
             if images:
                 input_payload['input_image'] = images
                 input_payload['image_input'] = images
-                input_payload['aspect_ratio'] = '4:5'
+                input_payload['aspect_ratio'] = aspect_ratio
 
         data = {
             'version': self.image_model,
